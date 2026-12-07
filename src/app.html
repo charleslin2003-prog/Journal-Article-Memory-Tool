@@ -1077,11 +1077,15 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
   function fail(msg){ return new Error(msg); }
   async function body(r){ try { return await r.json(); } catch(e){ return null; } }
   function errMsg(j, r){ return (j && j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status); }
+  // Gemini 模型 ID 只能是小寫英數、點與連字號（例如 gemini-3.8-flash）。使用者常貼上顯示名稱（Gemini-4-Hydrogen-Middle）
+  // 或 AI Studio 的完整路徑（models/gemini-…），先整理成 ID；舊的設定值也會在呼叫時順便整理
+  function gemId(m){ return String(m || '').trim().replace(/^models\//i, '').toLowerCase().replace(/[\s_]+/g, '-'); }
+  window.__lunyiGemId = gemId;
 
   async function gemini(req){
     var key = sec('lunyi-gemini-key');
     if (!key) throw need('已選擇 Gemini，請到「設定 → 進階」貼上 Gemini 金鑰', 'adv');
-    var model = ls('lunyi-gemini-model') || 'gemini-3.8-flash';
+    var model = gemId(ls('lunyi-gemini-model')) || 'gemini-3.8-flash';
     var payload = { contents: req.messages.map(function(m){ return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) }] }; }) };
     if (req.system) payload.systemInstruction = { parts: [{ text: req.system }] };
     var r;
@@ -1091,6 +1095,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     if (r.status === 400 && /API_KEY_INVALID|api.?key/i.test(JSON.stringify(j || ''))) throw need('Gemini 金鑰無效，請到「設定 → 進階」重新貼上', 'adv');
     // 2026-09 起新金鑰不能用 2.5 系列模型，錯誤會長得像金鑰類型不對
     if (r.status === 401 && /ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(JSON.stringify(j || ''))) throw need('這把金鑰不能使用模型「' + model + '」，請到「設定 → 進階」把模型名稱清空（預設 gemini-3.8-flash）', 'adv');
+    if (r.status === 400 && /model name format|invalid model|model is required/i.test(JSON.stringify(j || ''))) throw need('Gemini 模型名稱「' + model + '」格式不對，請到「設定 → 進階」清空模型名稱（使用預設 gemini-3.8-flash），或填 AI Studio 列出的模型 ID', 'adv');
     if (r.status === 403) throw need('Gemini 拒絕這把金鑰（可能被封鎖或缺少限制），請到 AI Studio 重新建立', 'adv');
     if (r.status === 404) throw need('找不到 Gemini 模型「' + model + '」，請到「設定 → 進階」修改', 'adv');
     if (r.status === 429) throw fail('Gemini 免費額度暫時用完，請稍後再試');
@@ -2847,7 +2852,7 @@ class Component extends DCLogic {
   }
   aiMode() {
     const p = this.provider(), tr = this.useBuiltin() ? '翻譯用瀏覽器內建' : '';
-    const ai = p === 'gemini' ? `Google Gemini 金鑰（${this.lsGet('lunyi-gemini-model') || 'gemini-3.8-flash'}）`
+    const ai = p === 'gemini' ? `Google Gemini 金鑰（${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}）`
       : p === 'claude' ? `Claude 金鑰（${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}）` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : '尚未連結雲端 AI';
     return [ai, tr].filter(Boolean).join('；');
   }
@@ -3787,14 +3792,22 @@ class Component extends DCLogic {
 
   // ---- 進階：自備 API 金鑰（存檔前先驗證）----
   async saveGem() {
-    const key = this.state.gemKeyDraft.trim(), model = this.state.gemModelDraft.trim();
+    const key = this.state.gemKeyDraft.trim(), model = (window.__lunyiGemId || (m => m.trim()))(this.state.gemModelDraft);
     if (!key) return this.setState({ gemMsg: '請先貼上金鑰' });
-    this.setState({ gemMsg: '驗證中…' });
+    if (model && !/^[a-z0-9][a-z0-9.-]*$/.test(model)) return this.setState({ gemMsg: `模型名稱「${this.state.gemModelDraft.trim()}」格式不對：只能有小寫英文、數字、點和連字號，例如 gemini-3.8-flash。不確定的話清空這一欄，會使用預設模型。` });
+    this.setState({ gemMsg: '驗證中…', gemModelDraft: model });
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key } });
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': key } });
       if (!r.ok) { let j = null; try { j = await r.json(); } catch (e) {} throw new Error(r.status === 400 || r.status === 403 ? '金鑰無效或被拒，請到 AI Studio 重新建立' : (j && j.error && j.error.message) || 'HTTP ' + r.status); }
+      // 順便確認模型真的存在、能產生文字；這把金鑰看得到的模型清單裡沒有，就不儲存並列出可用的
+      let list = [];
+      try { list = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean); } catch (e) {}
+      if (model && list.length && !list.includes(model)) {
+        const pick = [...list.filter(m => /^gemini-/.test(m) && /flash/.test(m)), ...list.filter(m => /^gemini-/.test(m))].filter((m, i, a) => a.indexOf(m) === i).slice(0, 5);
+        return this.setState({ gemMsg: `這把金鑰找不到模型「${model}」。可用的例如：${pick.join('、') || list.slice(0, 5).join('、')}。也可以清空這一欄，使用預設模型。` });
+      }
       this.secSet('lunyi-gemini-key', key); this.lsSet('lunyi-gemini-model', model); this.lsSet('lunyi-ai', 'gemini');
-      this.setState({ gemMsg: '已驗證，AI 改用 Gemini' });
+      this.setState({ gemMsg: `已驗證，AI 改用 Gemini（${model || 'gemini-3.8-flash'}）` });
     } catch (e) { this.setState({ gemMsg: '驗證失敗：' + e.message }); }
   }
   clearGem() { this.secSet('lunyi-gemini-key', ''); if (this.lsGet('lunyi-ai') === 'gemini') this.lsSet('lunyi-ai', ''); this.setState({ gemKeyDraft: '', gemMsg: '已清除' }); }
@@ -4093,7 +4106,7 @@ class Component extends DCLogic {
 
 
   // ---- 1e 比較矩陣：列是論文、欄是比較面向；AI 只根據原文擬稿並附段落出處，使用者確認後才算數 ----
-  aiLabel() { const p = this.provider(); return p === 'gemini' ? `Gemini 金鑰 · ${this.lsGet('lunyi-gemini-model') || 'gemini-3.8-flash'}` : p === 'claude' ? `Claude 金鑰 · ${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : ''; }
+  aiLabel() { const p = this.provider(); return p === 'gemini' ? `Gemini 金鑰 · ${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}` : p === 'claude' ? `Claude 金鑰 · ${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : ''; }
   mxColsAll() { const v = this.state.mxCols; return v && Array.isArray(v.cols) && v.cols.length ? v.cols : MX_DEFAULT; }
   mxVisCols() { return this.mxColsAll().filter(c => !c.hide); }
   setMxCols(fn, extra) { this.setState(st => ({ mxCols: { at: Date.now(), cols: fn(((st.mxCols && st.mxCols.cols) || MX_DEFAULT).map(c => ({ ...c }))) }, ...(extra ? extra(st) : {}) })); }
