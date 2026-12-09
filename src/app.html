@@ -41,6 +41,16 @@ button:focus-visible,a:focus-visible{outline:2px solid oklch(0.45 0.1 200);outli
 .ly-skip{position:absolute;left:-9999px;top:8px;z-index:70;background:#1d1b18;color:#faf9f6;padding:8px 14px;border-radius:6px;font-size:13px;text-decoration:none}.ly-skip:focus{left:8px}
 .ly-pdfpages{overflow-x:auto;max-width:100%;padding:2px 2px 12px}
 .ly-pdfpage canvas{width:100%;height:100%;display:block}
+.ly-article.ly-wide{max-width:none!important}
+.ly-pdfpage.ly-lay{display:flex;gap:12px;justify-content:center;background:transparent!important;box-shadow:none!important}
+.ly-half{position:relative;flex:none;background:#fff;box-shadow:0 1px 4px rgba(29,27,24,.16);overflow:hidden}
+.ly-half[data-side="tr"]{overflow:visible}
+.ly-trb{position:absolute;box-sizing:border-box;overflow:hidden;color:#1d1b18;text-align:justify;word-break:break-word;cursor:pointer;z-index:2;transition:opacity .12s}
+.ly-trb.ly-fit-over{overflow:visible;height:auto!important;z-index:3}
+.ly-trb:hover{outline:1px solid oklch(0.6 0.1 200 / .55)}
+.ly-trb.ly-peek{opacity:0}
+.ly-trb.ly-peek:hover{opacity:.12}
+.ly-lnk{position:absolute;pointer-events:none;background:oklch(0.85 0.09 200 / .28);outline:1px solid oklch(0.55 0.1 200 / .6);z-index:2}
 .ly-pdfbar button,.ly-pdfbar a{border:1px solid #d6d0c4;background:#fff;border-radius:5px;padding:4px 10px;font-size:12px;color:#1d1b18;text-decoration:none;display:inline-flex;align-items:center;min-height:28px}
 .ly-pdfbar button[aria-disabled="true"]{opacity:.45;cursor:default}
 .ly-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -338,6 +348,8 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                     <button sc-camel-on-click="{{ pdfOut }}" aria-disabled="{{ pdfOutOff }}" aria-label="縮小">−</button>
                     <button sc-camel-on-click="{{ pdfFit }}" aria-label="{{ pdfFitAria }}" title="符合寬度">{{ pdfZoomText }}</button>
                     <button sc-camel-on-click="{{ pdfIn }}" aria-disabled="{{ pdfInOff }}" aria-label="放大">＋</button>
+                    <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layToggleOrig }}">{{ layOrigLabel }}</button></sc-if>
+                    <sc-if value="{{ laySwapOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ laySwap }}" title="交換原文與譯文的左右位置">{{ laySwapLabel }}</button></sc-if>
                     <div style="flex:1"></div>
                     <a href="{{ pdfUrl }}" target="_blank" rel="noopener">在新分頁開啟</a>
                     <a href="{{ pdfUrl }}" download="{{ pdfName }}">下載</a>
@@ -354,6 +366,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                     <sc-if value="{{ pdfDrive }}" hint-placeholder-val="{{ false }}"><a href="{{ pdfDriveUrl }}" target="_blank" rel="noopener" style="font-size:12.5px;color:oklch(0.42 0.1 200)">在 Google 雲端硬碟開啟原本那份</a></sc-if>
                   </div>
                 </sc-if>
+                <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#625d55;line-height:1.6">{{ layNote }}</div></sc-if>
                 <div class="ly-pdfpages"></div>
                 <div style="font-size:11.5px;color:#625d55;line-height:1.6">{{ pdfWhere }}原始檔不會放進 JSON 備份。原始檔是頁面影像：要複製文字、畫螢光或用螢幕閱讀器，請切回「對照」或「原文」。</div>
               </div>
@@ -1359,7 +1372,7 @@ const loadScript = src => scriptLoads[src] || (scriptLoads[src] = new Promise((o
   el.onerror = () => { delete scriptLoads[src]; el.remove(); fail(new Error('無法載入 Google 登入元件，請檢查網路')); };
   document.head.appendChild(el);
 }));
-const SYS_TR = '你是學術論文翻譯。使用者會給一個 JSON 字串陣列，每個元素是一段論文原文（可能是任何語言）。逐段翻譯成繁體中文（台灣學術用語），專有名詞首次出現時於括號保留原文。只輸出同樣長度的 JSON 字串陣列，不要任何說明。';
+const SYS_TR = '你是學術論文翻譯。使用者會給一個 JSON 字串陣列，每個元素是一段論文原文（可能是任何語言）。逐段翻譯成繁體中文（台灣學術用語），專有名詞首次出現時於括號保留原文。引用標記一律照原樣保留、不要翻譯或改寫，位置跟著它修飾的內容：方括號編號如 [12]、[3, 5–7]，作者年份如 (Smith et al., 2020)、Smith and Lee (2019)，以及黏在字後的上標編號如 shown previously12,13。只輸出同樣長度的 JSON 字串陣列，不要任何說明。';
 const SYS_META = '閱讀論文開頭文字，只輸出 JSON：{"title":"原文標題","authors":"第一作者姓, 名縮寫 等","journal":"期刊或會議","year":"年份","language":"原文語言（繁中名稱）","keywords":["5–8 個英文小寫學術關鍵詞"],"tags":["1–3 個繁中領域標籤"]}';
 // 整理書目資訊：只根據論文原文擷取，找不到就留空（不准用記憶補，避免編造書目）
 const SYS_BIB = '你是書目資料整理員。使用者會給一篇論文的原文開頭（含標題、作者、單位、頁首頁尾等）。只根據這段文字擷取書目資料，只輸出 JSON：{"title":"原文標題","authors":"全部作者，APA 格式：姓, 名縮寫., 姓, 名縮寫., & 姓, 名縮寫.（超過 20 位時列前 19 位、…、最後一位）","journal":"期刊或會議全名","year":"出版年（四位數）","volume":"卷","issue":"期","pages":"起訖頁或文章編號","doi":"10. 開頭的 DOI","keywords":["5–8 個英文小寫學術關鍵詞"]}。中文、日文、韓文作者照原文寫法，用「、」分隔，不要轉成拼音或縮寫；標題用原文、不要翻譯。除了 keywords，文字裡找不到的欄位一律填空字串，絕對不要猜，也不要用你記得的資料補。';
@@ -1610,6 +1623,31 @@ function paraPages(paras, pageTexts) {
   });
 }
 const PDF_ZOOM = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+// ---- 版面對照：PDF 上的文字區塊 ↔ 已經翻好的段落（不用再呼叫 AI，不多花 token） ----
+// 比對用的字串：只留字母、數字與中日韓文字（連字號、空白、標點、合字都拿掉）
+const layKey = t => String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+// 區塊的字拆成一小段一小段去段落裡找：過半找得到就是那一段；回傳在段落裡的起訖比例
+function layMatch(key, cand, pn) {
+  const L = key.length; if (L < 14) return null;
+  const n = 12, st = L < 40 ? 4 : 8, offs = []; for (let o = 0; o + n <= L; o += st) offs.push(o);
+  let best = null;
+  for (const k of cand) {
+    const P = pn[k]; if (!P || P.length < n) continue;
+    const pos = []; for (const o of offs) { const q = P.indexOf(key.slice(o, o + n)); if (q >= 0) pos.push(q - o); }
+    if (pos.length / offs.length < 0.5 || (best && pos.length <= best.h)) continue;
+    pos.sort((a, b) => a - b); const s0 = Math.max(0, pos[pos.length >> 1]);
+    best = { k, h: pos.length, s: s0 / P.length, e: Math.min(1, (s0 + L) / P.length) };
+  }
+  return best;
+}
+// 照比例在譯文裡找切點，盡量切在附近的標點後面；不切在 [12] 這類引用或英文字中間
+function layCut(zh, f) {
+  const Z = zh.length; if (f <= 0.03) return 0; if (f >= 0.97) return Z;
+  const at = Math.round(f * Z), win = Math.max(6, Math.round(Z * 0.12)); let best = -1, bd = 1e9;
+  for (let j = Math.max(1, at - win); j <= Math.min(Z - 1, at + win); j++) if (/[。！？；：，、.!?;,）)」』]/.test(zh[j - 1]) && !/[\]）)」』]/.test(zh[j]) && Math.abs(j - at) < bd) { bd = Math.abs(j - at); best = j; }
+  if (best >= 0) return best;
+  let j = at; while (j < Z && /[A-Za-z0-9\[\]]/.test(zh[j]) && /[A-Za-z0-9\[]/.test(zh[j - 1])) j++; return j;
+}
 // 參考文獻的標題：容許編號（7. ／VII.）、小型大寫字被拆開（R EFERENCES）、中英並列、冒號
 const REF_HEAD = /^(?:\d+\.?|[ivxlc]+\.)?(?:references|referencesandnotes|bibliography|workscited|literaturecited|literatur|literaturverzeichnis|références|bibliographie|referencias|bibliografía|參考文獻|参考文献|參考資料|参考资料|引用文獻|引用文献)+[:：]?$/i;
 // 目錄裡也會出現「參考文獻」：取文件後段的第一個；長文件的最前面不算
@@ -1928,7 +1966,7 @@ class Component extends DCLogic {
     // 文獻庫在 componentDidMount 時從 IndexedDB 讀進來（boot）；讀完以前是空的，畫面蓋著「正在開啟文獻庫」，也不會存檔或同步
     const d = { papers: [] };
     return { papers: d.papers, links: d.links || [], notes: d.notes || [], qa: d.qa || [], gone: d.gone || [], sel: d.papers[0] && d.papers[0].id,
-      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
+      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
       ask: '', asking: false, busy: {}, tAll: null, showAdd: false, showSet: false, keyDraft: '', codeDraft: '', addTab: 'pdf', form: { ...EMPTY_FORM }, pdf: null, pdfStatus: '', importStatus: '',
       linkTarget: '', linkNote: '', toast: '', toastAct: '', chatLive: '', editMeta: null, intro: !this.lsGet('lunyi-intro-seen'), ...this.gInitState(), tokenDraft: '', gistDraft: '', syncStatus: '', toastLink: '', aiDraft: 'claude', gemKeyDraft: '', gemModelDraft: '', clientDraft: '', syncTarget: 'drive',
       gUser: null, driveQ: '', driveFiles: [], driveMsg: '', drivePicked: '', planOpen: false, planAt: '', hov: null, kw: '', kwFocus: false, fslots: d.fslots || {},
@@ -2528,23 +2566,38 @@ class Component extends DCLogic {
     if (s.pdfState !== 'ready' || !p || p.pid !== pid || !box) return;
     // 桌機是 main 在捲動，預先載入的範圍要算在 main 上；手機是整頁捲動
     const sc = box.closest('.ly-main'), root = sc && /auto|scroll/.test(getComputedStyle(sc).overflowY) ? sc : null;
-    const W = Math.max(160, Math.round(((box.parentElement && box.parentElement.clientWidth) || 700) * (s.pdfZoom || 1)) - 4), key = pid + '|' + W + (root ? '|m' : '|d');
+    const lay = this.layMode(), W = Math.max(160, Math.round(((box.parentElement && box.parentElement.clientWidth) || 700) * (s.pdfZoom || 1)) - 4);
+    const key = pid + '|' + W + (lay ? `|L${lay.orig ? 1 : 0}${lay.swap ? 1 : 0}` : '') + (root ? '|m' : '|d');
     if (this._pdfBuilt !== key || this._pdfBox !== box) {
       // 只是寬度變了（收側欄、轉手機、捲軸出現）：重排後回到原本看的那一頁的同一個位置
       const same = this._pdfBox === box && this._pdfBuilt && this._pdfBuilt.startsWith(pid + '|') && this._pdfBuilt.slice(-2) === key.slice(-2) && !s.pdfGo;
       let keep = null;
       if (same) { const el = box.querySelector(`.ly-pdfpage[data-pg="${s.pdfPg || 1}"]`), top0 = root ? root.getBoundingClientRect().top : 0; if (el) { const rc = el.getBoundingClientRect(); keep = { g: s.pdfPg || 1, f: rc.height ? (top0 - rc.top) / rc.height : 0 }; } }
-      this.pdfBuild(box, W, key, root);
+      this.pdfBuild(box, W, key, root, lay);
       if (keep) { const el = box.querySelector(`.ly-pdfpage[data-pg="${keep.g}"]`), top0 = root ? root.getBoundingClientRect().top : 0; if (el) { const rc = el.getBoundingClientRect(), d = rc.top - top0 + keep.f * rc.height; if (root) root.scrollTop += d; else window.scrollBy(0, d); } }
     }
     if (s.pdfGo) { const g = Math.max(1, Math.min(p.n, s.pdfGo)), el = box.querySelector(`.ly-pdfpage[data-pg="${g}"]`); if (el) el.scrollIntoView({ block: 'start' }); this.setState({ pdfGo: null, pdfGoPid: null, pdfPg: g }); }
+    // 版面對照：翻譯有變（翻完一批、重新翻譯）就重畫已經畫好的譯文頁
+    if (lay) { const cur = this.find(pid), sig = cur ? cur.paras.map(x => (x.zh || '').length).join(',') : ''; if (p.zsig !== sig) { const first = p.zsig == null; p.zsig = sig; if (!first) box.querySelectorAll('.ly-pdfpage').forEach(el => { if (el._cv) this.layPaint(+el.dataset.pg, el); }); } }
   }
-  pdfBuild(box, W, key, root) {
-    const p = this._pdf; this.pdfUnwatch(); if (this._pdfBox && this._pdfBox !== box) this.pdfClearBox(); this._pdfBox = box; this.pdfClearBox(); this._pdfBuilt = key; this._pdfBox = box; p.W = W;
+  // 版面對照目前的設定：原文那一邊要不要顯示（手機預設只看譯文）、左右要不要交換
+  layMode() { const s = this.state; if (!(s.pdfOn && s.pdfLay)) return null; return { orig: s.layOrig == null ? !s.narrow : !!s.layOrig, swap: !!s.laySwap }; }
+  pdfBuild(box, W, key, root, lay) {
+    const p = this._pdf; this.pdfUnwatch(); if (this._pdfBox && this._pdfBox !== box) this.pdfClearBox(); this._pdfBox = box; this.pdfClearBox(); this._pdfBuilt = key; this._pdfBox = box;
+    // 版面對照：每一頁是一列，左右兩半（原文頁、譯文頁）同高，所以兩邊一定一起捲動、對齊同一頁
+    p.lay = lay || null; p.W = lay && lay.orig ? Math.max(120, Math.floor((W - 12) / 2)) : W;
     p.live.forEach(i => p.live.delete(i));
+    const half = (d, side, i) => { const h = document.createElement('div'); h.className = 'ly-half'; h.dataset.side = side; h.style.cssText = `width:${p.W}px;height:${Math.round(p.W * (p.sizes[i] || p.ratio))}px`;
+      if (side === 'or') { h.setAttribute('role', 'img'); h.setAttribute('aria-label', `原始檔第 ${i} 頁`); } else h.setAttribute('aria-label', `第 ${i} 頁譯文`); d.appendChild(h); };
     for (let i = 1; i <= p.n; i++) {
-      const d = document.createElement('div'); d.className = 'ly-pdfpage'; d.dataset.pg = i; d.setAttribute('role', 'img'); d.setAttribute('aria-label', `原始檔第 ${i} 頁`);
-      d.style.cssText = `width:${W}px;height:${Math.round(W * (p.sizes[i] || p.ratio))}px;margin:0 auto 14px;background:#fff;box-shadow:0 1px 4px rgba(29,27,24,.16);scroll-margin-top:64px`;
+      const d = document.createElement('div'); d.className = 'ly-pdfpage'; d.dataset.pg = i;
+      if (lay) {
+        d.classList.add('ly-lay'); d.style.cssText = `margin:0 auto 14px;scroll-margin-top:64px`;
+        const sides = lay.orig ? (lay.swap ? ['tr', 'or'] : ['or', 'tr']) : ['tr']; sides.forEach(sd => half(d, sd, i));
+      } else {
+        d.setAttribute('role', 'img'); d.setAttribute('aria-label', `原始檔第 ${i} 頁`);
+        d.style.cssText = `width:${W}px;height:${Math.round(W * (p.sizes[i] || p.ratio))}px;margin:0 auto 14px;background:#fff;box-shadow:0 1px 4px rgba(29,27,24,.16);scroll-margin-top:64px`;
+      }
       box.appendChild(d);
     }
     const near = new IntersectionObserver(es => es.forEach(e => { const i = +e.target.dataset.pg; if (e.isIntersecting) this.pdfRender(i, e.target); else this.pdfDrop(i, e.target); }), { root, rootMargin: '900px 0px' });
@@ -2562,8 +2615,8 @@ class Component extends DCLogic {
     let cv = null;
     try {
       const page = await p.doc.getPage(i); if (this._pdf !== p || !p.live.has(i) || !el.isConnected) return;
-      const v1 = page.getViewport({ scale: 1 }), r = v1.height / v1.width;
-      if (Math.abs((p.sizes[i] || p.ratio) - r) > 0.002) { p.sizes[i] = r; el.style.height = Math.round(p.W * r) + 'px'; }
+      const v1 = page.getViewport({ scale: 1 }), r = v1.height / v1.width, halves = [...el.querySelectorAll('.ly-half')];
+      if (Math.abs((p.sizes[i] || p.ratio) - r) > 0.002) { p.sizes[i] = r; (halves.length ? halves : [el]).forEach(h => { h.style.height = Math.round(p.W * r) + 'px'; }); }
       // 畫布像素有上限（iPhone／iPad 約 1,600 萬像素，超過就畫不出來）：放大很多時降低解析度，用 CSS 拉大
       const dpr = Math.min(2, window.devicePixelRatio || 1), ios = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), lim = ios ? 16e6 : 32e6;
       let sc = p.W / v1.width * dpr; const area = v1.width * v1.height * sc * sc; if (area > lim) sc *= Math.sqrt(lim / area);
@@ -2571,13 +2624,75 @@ class Component extends DCLogic {
       cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
       const task = page.render({ canvasContext: cv.getContext('2d'), viewport: vp }); el._task = task; await task.promise; el._task = null;
       if (this._pdf !== p || !p.live.has(i)) { cv.width = cv.height = 0; return; }
-      el.textContent = ''; el.appendChild(cv);
+      if (!halves.length) { el.textContent = ''; el.appendChild(cv); return; }
+      // 版面對照：同一張畫布複製一份當譯文頁的底（圖、表、公式都在），再把翻好的段落疊在原本的文字位置
+      el._cv = cv; el._page = page;
+      halves.forEach(h => { h.textContent = ''; if (h.dataset.side === 'or') { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(cv, 0, 0); h.appendChild(c2); } else { cv.setAttribute('aria-hidden', 'true'); h.appendChild(cv); } });
+      await this.layPaint(i, el);
     } catch (e) { if (cv) cv.width = cv.height = 0; p.live.delete(i); }
+  }
+  // 從 pdf.js 的文字項目組出文字區塊（一欄裡連續的幾行）；座標用 scale 1 的頁面單位，存起來重畫時不用再讀
+  async layBlocks(i, page) {
+    const p = this._pdf; if (p.blocks && p.blocks[i]) return p.blocks[i];
+    const tc = await page.getTextContent(), v1 = page.getViewport({ scale: 1 }), T = v1.transform, lines = [];
+    const fontOf = n => { let fam = (tc.styles[n] && tc.styles[n].fontFamily) || '', name = ''; try { if (page.commonObjs.has(n)) name = page.commonObjs.get(n).name || ''; } catch (e) {} return { serif: /serif/i.test(fam) && !/sans/i.test(fam) || /times|roman|serif|minion|georgia|garamond|cmr|nimbus ?rom|stix|charter|palatino|baskerville|caslon|mincho|song|ming/i.test(name) && !/sans|arial|helv/i.test(name), mono: /mono/i.test(fam) || /courier|mono|cmtt/i.test(name), bold: /bold|black|heavy|semibold|demi|cmbx/i.test(name) }; };
+    let ln = null;
+    for (const it of tc.items) {
+      const str = it.str || ''; if (!str.trim()) { if (it.hasEOL) ln = null; continue; }
+      const m = it.transform, a = T[0] * m[0] + T[2] * m[1], b = T[1] * m[0] + T[3] * m[1], c = T[0] * m[2] + T[2] * m[3], d = T[1] * m[2] + T[3] * m[3];
+      if (Math.abs(b) > 0.01 * Math.abs(a) + 0.01 || Math.abs(c) > 0.01 * Math.abs(d) + 0.01) { ln = null; continue; } // 旋轉的字（側邊浮水印、轉向的表格）不動
+      const fh = Math.abs(d) || Math.abs(m[3]) || 10, x = T[0] * m[4] + T[2] * m[5] + T[4], y = T[1] * m[4] + T[3] * m[5] + T[5], w = Math.abs(it.width) || str.length * fh * 0.5;
+      if (ln && Math.abs(y - ln.y) < fh * 0.45 && x >= ln.x1 - fh * 0.6 && x <= ln.x1 + fh * 2.2) { ln.x1 = Math.max(ln.x1, x + w); ln.t += (ln.sp ? ' ' : '') + str; ln.fh = Math.max(ln.fh, fh); ln.ch += str.length; }
+      else { ln = { x0: x, x1: x + w, y, fh, t: str, ch: str.length, f: fontOf(it.fontName) }; lines.push(ln); }
+      ln.sp = / $/.test(str) || !!it.hasEOL; if (it.hasEOL) ln = null;
+    }
+    const blocks = [];
+    for (const l of lines) {
+      const b = blocks.find(b => { const L = b.ls[b.ls.length - 1], gap = (l.y - l.fh) - L.y, r = l.fh / L.fh;
+        return gap > -L.fh * 0.4 && gap < Math.max(L.fh, l.fh) * 0.95 && r > 0.92 && r < 1.09 && l.f.bold === L.f.bold && l.x0 < b.x1 + L.fh && l.x1 > b.x0 - L.fh && (Math.abs(l.x0 - b.x0) < L.fh * 3.5 || l.x0 > b.x0) && l.x0 < b.x1 - L.fh; });
+      if (b) { b.ls.push(l); b.x0 = Math.min(b.x0, l.x0); b.x1 = Math.max(b.x1, l.x1); b.y1 = Math.max(b.y1, l.y + l.fh * 0.25); }
+      else blocks.push({ ls: [l], x0: l.x0, x1: l.x1, y0: l.y - l.fh * 0.92, y1: l.y + l.fh * 0.25 });
+    }
+    const out = blocks.map(b => { const fs = b.ls.map(l => l.fh).sort((x, y) => x - y)[b.ls.length >> 1], n = b.ls.length;
+      const pitch = n > 1 ? (b.ls[n - 1].y - b.ls[0].y) / (n - 1) : fs * 1.2, bold = b.ls.filter(l => l.f.bold).length > n / 2;
+      return { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, fs, pitch, n, bold, serif: b.ls.filter(l => l.f.serif).length >= n / 2, mono: b.ls.filter(l => l.f.mono).length > n / 2, key: layKey(b.ls.map(l => l.t).join(' ')) }; });
+    (p.blocks = p.blocks || {})[i] = out; return out;
+  }
+  // 把翻好的段落畫到譯文頁：每個文字區塊找出它屬於哪一段、在那段的哪個位置，取中文翻譯對應的那一截
+  async layPaint(i, el) {
+    const p = this._pdf, cv = el._cv, page = el._page, h = el.querySelector('.ly-half[data-side="tr"]'), cur = p && this.find(p.pid);
+    if (!p || !cv || !page || !h || !cur) return;
+    let blocks; try { blocks = await this.layBlocks(i, page); } catch (e) { return; }
+    if (this._pdf !== p || !h.isConnected) return;
+    const pn = p.pn && p.pnFor === cur.paras ? p.pn : (p.pnFor = cur.paras, p.pn = cur.paras.map(x => layKey(x.en)));
+    const cand = cur.paras.map((x, k) => k).filter(k => !cur.paras[k].pg || (cur.paras[k].pg >= i - 1 && cur.paras[k].pg <= i));
+    const hits = blocks.map(b => layMatch(b.key, cand, pn)).map((m, bi) => m && { ...m, b: blocks[bi] }).filter(Boolean);
+    // 同一頁、同一段接連的區塊（例如跨欄）：前一塊的結尾就是後一塊的開頭，切點才不會重複或漏字
+    const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
+    Object.values(byP).forEach(ms => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e; });
+    h.querySelectorAll('.ly-trb,.ly-lnk').forEach(x => x.remove());
+    const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
+    const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: '#fff', dark: false }; };
+    const made = [];
+    for (const m of hits) {
+      const zh = cur.paras[m.k].zh; if (!zh) continue;
+      const t = zh.slice(layCut(zh, m.s), layCut(zh, m.e)).trim(), b = m.b; if (!t) continue;
+      const L = b.x0 * sc - 1, T = b.y0 * sc - 1, W = (b.x1 - b.x0) * sc + 2, H = (b.y1 - b.y0) * sc + 2, col = bg(L - 2, T - 2, L + W + 2, T + H + 2);
+      const d = document.createElement('div'); d.className = 'ly-trb'; d.textContent = t; d.dataset.pi = m.k; d.title = '點一下暫時看原文，再點一下換回譯文';
+      const fam = b.mono ? "'IBM Plex Mono',monospace" : b.serif ? "'Noto Serif TC','Songti TC','PMingLiU',serif" : "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+      const fs = Math.max(6, b.fs * sc * 0.96), lh = Math.max(1.2, Math.min(1.7, b.pitch / b.fs));
+      d.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px;background:${col.c};font-family:${fam};font-weight:${b.bold ? 600 : 400};font-size:${fs}px;line-height:${lh};${col.dark ? 'color:#fff;' : ''}${b.n === 1 ? 'text-align:left;' : ''}`;
+      d._fs = fs; d._b = b; h.appendChild(d); made.push(d);
+      d.addEventListener('click', () => d.classList.toggle('ly-peek'));
+      if (orig) { d.addEventListener('mouseenter', () => { const k = document.createElement('div'); k.className = 'ly-lnk'; k.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px`; orig.appendChild(k); d._lnk = k; }); d.addEventListener('mouseleave', () => { if (d._lnk) d._lnk.remove(); d._lnk = null; }); }
+    }
+    // 字放不下就縮小（最小到原字級的 55%），還是放不下才讓它往下多佔一點
+    made.forEach(d => { let fs = d._fs; for (let k = 0; k < 12 && d.scrollHeight > d.clientHeight + 1 && fs > d._fs * 0.55; k++) { fs *= 0.93; d.style.fontSize = fs + 'px'; } if (d.scrollHeight > d.clientHeight + 1) d.classList.add('ly-fit-over'); });
   }
   pdfDrop(i, el) {
     const p = this._pdf; if (!p || !p.live.has(i)) return; p.live.delete(i);
     if (el._task) { try { el._task.cancel(); } catch (e) {} el._task = null; }
-    el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; c.remove(); });
+    el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; c.remove(); }); el.querySelectorAll('.ly-trb,.ly-lnk').forEach(x => x.remove()); el._cv = el._page = null;
   }
   pdfZoomBy(d) { const z = this.state.pdfZoom || 1, k = PDF_ZOOM.indexOf(z), n = PDF_ZOOM[Math.max(0, Math.min(PDF_ZOOM.length - 1, (k < 0 ? 2 : k) + d))]; if (n !== z) this.setState(st => ({ pdfZoom: n, pdfGo: st.pdfPg, pdfGoPid: this._shown })); }
   // 之前匯入的論文（或貼上文字的）：附加同一份 PDF，順便對出每段的頁碼
@@ -5378,8 +5493,8 @@ class Component extends DCLogic {
       curTags: cur ? cur.tags || [] : [],
       curKeywords: cur ? cur.keywords.map(k => ({ label: k, onClick: () => this.setState({ kw: norm(k) }) })) : [],
       penBtns: [['y', '黃'], ['b', '藍']].map(([k, label]) => ({ label, sw: MK[k], pressed: String(s.pen === k), bg: s.pen === k ? '#fff' : 'transparent', aria: `螢光筆（${label}色）`, title: s.pen === k ? `螢光筆（${label}色）開著：在原文或中文上拖曳就畫上去，再按一次關閉` : `開啟螢光筆（${label}色）：在原文或中文上拖曳就畫上去`, onClick: () => this.setState(st => ({ pen: st.pen === k ? null : k, hlPick: null })) })),
-      readHint: s.pdfOn ? '原始檔：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen ? `螢光筆（${s.pen === 'y' ? '黃' : '藍'}色）開著：${this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色' : '在原文或中文上拖曳就畫上去'}，有翻譯時另一邊對應的詞句也會一起畫。再按一次「螢光筆」關閉。` : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字可以用螢光筆畫起來，另一邊對應的詞句也會一起畫。',
-      articleCls: s.pen ? 'ly-article ly-penon' : 'ly-article', readHintColor: s.pen ? 'oklch(0.36 0.09 200)' : '#625d55', mkY: MK.y, mkB: MK.b,
+      readHint: s.pdfOn && s.pdfLay ? '版面對照：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? '原始檔：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen ? `螢光筆（${s.pen === 'y' ? '黃' : '藍'}色）開著：${this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色' : '在原文或中文上拖曳就畫上去'}，有翻譯時另一邊對應的詞句也會一起畫。再按一次「螢光筆」關閉。` : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字可以用螢光筆畫起來，另一邊對應的詞句也會一起畫。',
+      articleCls: (s.pen ? 'ly-article ly-penon' : 'ly-article') + (s.pdfOn && s.pdfLay && cur ? ' ly-wide' : ''), readHintColor: s.pen ? 'oklch(0.36 0.09 200)' : '#625d55', mkY: MK.y, mkB: MK.b,
       keepSel: e => e.preventDefault(),
       ...(() => { const h = s.hlPick, W = window.innerWidth; if (!h) return { hlPickOn: false, hlPickX: '0px', hlPickY: '0px', hlPickTf: 'none', hlPickCanClear: false, hlPickYellow: () => {}, hlPickBlue: () => {}, hlPickClear: () => {} };
         const p = this.find(h.pid), x = p && p.paras[h.i], can = !!(x && (x.marks || []).some(o => markOver(x, o, h.side, h.s, h.e))), pl = popAt(h.top, h.bottom, 44);
@@ -5396,10 +5511,13 @@ class Component extends DCLogic {
         return { hlEditOn: true, hlEditX: Math.max(170, Math.min(W - 170, h.x)) + 'px', hlEditY: pl.y + 'px', hlEditTf: up ? 'translate(-50%,-100%)' : 'translate(-50%,0)',
           hlEditText: (t => t.length > 160 ? t.slice(0, 159) + '…' : t)(mine || pair), hlEditHasPair: !!(mine && pair), hlEditPair: `對應的${m.src === 'zh' ? '原文' : '中文'}：「${pair.length > 120 ? pair.slice(0, 119) + '…' : pair}」${how}`,
           hlEditIsY: String(m.c === 'y'), hlEditIsB: String(m.c === 'b'), hlEditYellow: color('y'), hlEditBlue: color('b'), hlEditDel: () => this.delMark(h.pid, h.i, m.id), hlEditClose: () => this.setState({ hlEdit: null }) }; })(),
-      modeBtns: [['both', '對照'], ['en', '原文'], ['zh', '中文'], ['pdf', '原始檔']].map(([k, label]) => { const on = k === 'pdf' ? !!s.pdfOn : !s.pdfOn && s.mode === k;
-        return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(k === 'pdf' ? { pdfOn: true, hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}) } : { mode: k, pdfOn: false }) }; }),
-      ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file;
-        return { pdfOn: on, textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
+      modeBtns: [['both', '對照'], ['en', '原文'], ['zh', '中文'], ['pdf', '原始檔'], ['lay', '版面對照']].map(([k, label]) => { const pk = k === 'pdf' || k === 'lay', on = pk ? !!s.pdfOn && !!s.pdfLay === (k === 'lay') : !s.pdfOn && s.mode === k;
+        return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(pk ? { pdfOn: true, pdfLay: k === 'lay', hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}), ...(s.pdfOn && !!s.pdfLay !== (k === 'lay') ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) } : { mode: k, pdfOn: false }) }; }),
+      ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
+        return { pdfOn: on, layOn: !!lay, layOrigLabel: lay && lay.orig ? '只看譯文' : '並排原文', laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
+          layToggleOrig: () => this.setState({ layOrig: !(lay && lay.orig), pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }),
+          laySwap: () => { const v = !s.laySwap; try { localStorage.setItem('lunyi-lay-swap', v ? '1' : '0'); } catch (e) {} this.setState({ laySwap: v }); },
+          layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式和沒翻譯的段落保留原樣；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以暫時看原文。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
           pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
           pdfNoneText: f ? `這台裝置沒有這篇的原始檔「${f.name}」${s.pdfCloudErr ? `，從雲端硬碟也沒有載入：${s.pdfCloudErr}` : this.pdfCloudOk() ? '' : '（登入 Google 並用雲端硬碟同步，原始檔會存到雲端硬碟「論憶/PDF 庫」，各台裝置都能開）'}。可以在這裡附加同一份 PDF。` : '這篇沒有保存原始檔（之前匯入的論文，或是貼上文字建立的）。附加 PDF 之後就能在這裡瀏覽，段落也會標出在第幾頁。',
           pdfDrive: !!(f && f.drive && !f.lib), pdfWhere: f && f.lib ? '原始檔也存在你的雲端硬碟「論憶/PDF 庫」，登入同一個帳號的裝置都能開。' : this.pdfCloudOk() ? '用雲端硬碟同步時，原始檔會上傳到雲端硬碟「論憶/PDF 庫」，別台裝置也能開。' : '原始檔只存在這台裝置的瀏覽器裡；登入 Google 並用雲端硬碟同步，就會存到雲端硬碟「論憶/PDF 庫」。', pdfCloudBtn: !!(f && this.pdfCloudOk()), pdfFromCloud: () => this.pdfLoad(cur.id, true), pdfDriveUrl: f && f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '',
