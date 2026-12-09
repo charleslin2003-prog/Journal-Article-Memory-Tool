@@ -51,6 +51,7 @@ button:focus-visible,a:focus-visible{outline:2px solid oklch(0.45 0.1 200);outli
 .ly-trb.ly-peek{opacity:0}
 .ly-miss{position:absolute;pointer-events:none;outline:1.5px dashed oklch(0.6 0.12 60);background:oklch(0.97 0.04 80 / .35);z-index:1}
 .ly-trpage{position:absolute;top:8px;right:8px;z-index:6;border:1px solid oklch(0.45 0.1 200);background:#fff;color:oklch(0.36 0.09 200);border-radius:5px;padding:3px 10px;font-size:12px;box-shadow:0 1px 4px rgba(29,27,24,.15)}
+.ly-trpage.ly-retr{opacity:0;transition:opacity .15s}.ly-half:hover .ly-trpage.ly-retr,.ly-trpage.ly-retr:focus-visible,.ly-trpage.ly-retr:disabled{opacity:1}
 .ly-trb.ly-sel{outline:2px solid #1d1b18;outline-offset:1px}
 .ly-laybar{position:absolute;z-index:6;display:flex;gap:4px;transform:translateY(-100%);padding-bottom:4px}
 .ly-laybar button{border:1px solid #d6d0c4;background:#fff;border-radius:5px;padding:3px 9px;font-size:12px;color:#1d1b18;box-shadow:0 1px 4px rgba(29,27,24,.18);white-space:nowrap}
@@ -355,6 +356,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                     <button sc-camel-on-click="{{ pdfFit }}" aria-label="{{ pdfFitAria }}" title="符合寬度">{{ pdfZoomText }}</button>
                     <button sc-camel-on-click="{{ pdfIn }}" aria-disabled="{{ pdfInOff }}" aria-label="放大">＋</button>
                     <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layToggleOrig }}">{{ layOrigLabel }}</button></sc-if>
+                    <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layRetrAll }}" aria-disabled="{{ layRetrOff }}" title="段落不變，整篇重新翻譯">全部重新翻譯</button><button sc-camel-on-click="{{ layReparse }}" aria-disabled="{{ layRetrOff }}" title="用原始 PDF 重新切段落（修正缺漏、跑版），再整篇翻譯">{{ layReparseLabel }}</button></sc-if>
                     <sc-if value="{{ laySwapOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ laySwap }}" title="交換原文與譯文的左右位置">{{ laySwapLabel }}</button></sc-if>
                     <div style="flex:1"></div>
                     <a href="{{ pdfUrl }}" target="_blank" rel="noopener">在新分頁開啟</a>
@@ -2735,6 +2737,10 @@ class Component extends DCLogic {
     if (miss.size) { const ks = [...miss], bt = document.createElement('button'); bt.className = 'ly-trpage'; const busy = ks.some(k => this.state.busy[cur.id + ':' + k]);
       bt.textContent = busy ? '翻譯中…' : `翻譯這頁（${ks.length} 段未翻）`; bt.disabled = busy;
       bt.addEventListener('click', async e => { e.stopPropagation(); bt.textContent = '翻譯中…'; bt.disabled = true; for (let j = 0; j < ks.length; j += 5) if (!(await this.translateIdx(cur.id, ks.slice(j, j + 5)))) break; if (bt.isConnected) { bt.disabled = false; bt.textContent = '再試一次'; } }); h.appendChild(bt); }
+    // 都翻好了：同一個位置放「重新翻譯這頁」（翻得不好、或是改過翻譯設定想重翻）
+    else if (made.length) { const ks = [...new Set(made.map(d => +d.dataset.pi))], bt = document.createElement('button'); bt.className = 'ly-trpage ly-retr';
+      bt.textContent = this.state.tAll === cur.id ? '翻譯中…' : '重新翻譯這頁'; bt.disabled = this.state.tAll === cur.id; bt.title = `重新翻譯這頁的 ${ks.length} 段`;
+      bt.addEventListener('click', e => { e.stopPropagation(); this.retranslate(cur.id, ks, `第 ${i} 頁`); }); h.appendChild(bt); }
     // 有筆記的段落：在這頁它的第一個區塊右上角標 ✎ 和則數，滑過看內容，點一下打開筆記
     const nmap = {}; this.state.notes.forEach(n => { if (n.paperId === cur.id && n.para != null) (nmap[n.para] = nmap[n.para] || []).push(n); });
     const firstOf = {}; made.forEach(d => { const k = +d.dataset.pi; if (nmap[k] && !firstOf[k]) firstOf[k] = d; });
@@ -2748,6 +2754,7 @@ class Component extends DCLogic {
     const bar = document.createElement('div'); bar.className = 'ly-laybar'; bar.style.left = d.style.left; bar.style.top = d.style.top;
     const btn = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); bar.appendChild(b); };
     btn('寫筆記', () => { bar.remove(); this.layNote(k); });
+    btn('重新翻譯', () => { bar.remove(); const p = this._pdf; if (p) this.retranslate(p.pid, [k], '這一段'); });
     btn(d.classList.contains('ly-peek') ? '看譯文' : '看原文', () => { const on = !d.classList.contains('ly-peek'); h.querySelectorAll(`.ly-trb[data-pi="${k}"]`).forEach(x => x.classList.toggle('ly-peek', on)); bar.remove(); });
     btn('✕', () => { bar.remove(); this.setState({ selPara: null }); });
     h.appendChild(bar); this.setState({ selPara: k });
@@ -3673,6 +3680,17 @@ class Component extends DCLogic {
     this.setState(s => { const b = { ...s.busy }; keys.forEach(k => delete b[k]); return { busy: b }; });
     return ok;
   }
+  // 重新翻譯（蓋掉原本的譯文；失敗的那批保留舊譯文）：段落、整頁或整篇，超過 5 段先說大概會用多少 token
+  async retranslate(pid, idxs, what) {
+    const p = this.find(pid); if (!p || !idxs.length || this.state.tAll) return false;
+    if (idxs.length > 5) {
+      const ch = idxs.reduce((n, i) => n + (p.paras[i].en || '').length, 0), tin = Math.round(ch / 4 + idxs.length * 20 + Math.ceil(idxs.length / 5) * 150), tout = Math.round(tin * 1.6);
+      if (!window.confirm(`重新翻譯${what}（${idxs.length} 段）？原本的譯文會被新的取代，筆記與螢光不受影響。\n用 AI 翻譯大約會用 ${Math.round(tin / 1000)}k 輸入、${Math.round(tout / 1000)}k 輸出 token（算在你的金鑰帳號）。`)) return false;
+    }
+    this.setState({ tAll: pid }); let ok = true;
+    for (let j = 0; j < idxs.length; j += 5) if (!(await this.translateIdx(pid, idxs.slice(j, j + 5), this.hasCloud() ? 'ai' : undefined))) { ok = false; break; }
+    this.setState({ tAll: null }); if (ok) this.toast(`已重新翻譯${what}`); return ok;
+  }
   async translateAll(pid) {
     if (this.state.tAll) return;
     this.setState({ tAll: pid });
@@ -3691,11 +3709,20 @@ class Component extends DCLogic {
     if (!file) return;
     this.setState({ pdf: null, pdfStatus: '載入解析器…' });
     try {
+      const { n, numPages, pages, paras, refs, ocrN, scanN } = await this.pdfExtract(file, m => this.setState({ pdfStatus: m }));
+      const ocrNote = ocrN ? ` · OCR ${ocrN} 頁${scanN > ocrN ? `（掃描頁超過 ${OCR_MAX} 頁，其餘略過）` : ''}` : '';
+      // 原始檔一起留著（存檔時放進這台瀏覽器）；每段記下在第幾頁
+      this.setState({ pdf: { name: file.name, file, drive: drive || '', pages: numPages, pg: paraPages(paras, pages.map(l => l.join(' '))), paras, refs, full: paras.join('\n\n'), head: pages.flat().join('\n').slice(0, 3000) }, pdfStatus: `已解析 ${n} 頁 · ${paras.length} 段${refs ? ' · 含參考文獻' : ''}${ocrNote}` });
+    } catch (e) { this.setState({ pdfStatus: '無法解析此 PDF，請改用貼上文字' }); }
+  }
+  // 讀 PDF 的文字並切段落（匯入與「重新辨識」共用）；掃描頁用 OCR
+  async pdfExtract(file, status) {
+    {
       const lib = await this.pdfLib();
       const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
       const n = Math.min(doc.numPages, 150), pages = [], scan = [];
       for (let i = 1; i <= n; i++) {
-        this.setState({ pdfStatus: `解析第 ${i} / ${n} 頁…` });
+        status(`解析第 ${i} / ${n} 頁…`);
         const pg = await doc.getPage(i), tc = await pg.getTextContent();
         // 依版面切：同一欄連續的行是一塊，標題、縮排、段落間距都會分開；版面讀不出來時退回逐行
         let lines; try { lines = blockLines(pdfBlocks(tc, pg.getViewport({ scale: 1 }).transform)); } catch (e) { lines = null; }
@@ -3705,7 +3732,7 @@ class Component extends DCLogic {
       }
       const ocrN = Math.min(scan.length, OCR_MAX);
       if (ocrN) {
-        this.setState({ pdfStatus: `有 ${scan.length} 頁是掃描影像，載入文字辨識（OCR）…` });
+        status(`有 ${scan.length} 頁是掃描影像，載入文字辨識（OCR）…`);
         await loadScript(TESS);
         // 語言檔下載失敗時 Tesseract 只會呼叫 errorHandler、不會 reject，要自己接住避免一直卡住
         let fail;
@@ -3715,7 +3742,7 @@ class Component extends DCLogic {
         try {
           for (let k = 0; k < ocrN; k++) {
             const i = scan[k];
-            this.setState({ pdfStatus: `OCR 辨識第 ${i} 頁（${k + 1} / ${ocrN}），每頁約需數秒…` });
+            status(`OCR 辨識第 ${i} 頁（${k + 1} / ${ocrN}），每頁約需數秒…`);
             const page = await doc.getPage(i), vp = page.getViewport({ scale: 2 });
             const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
             await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
@@ -3728,10 +3755,32 @@ class Component extends DCLogic {
       // 頁尾那句沒結束：跟下一頁接成同一段（頁首頁尾已經拿掉）
       let cont = false; const { paras, refs } = splitParas(dropRunning(pages).flatMap(l => { if (cont) { const k = l.findIndex(Boolean); l = k > 0 ? l.slice(k) : l; } const last = [...l].reverse().find(Boolean); cont = !!last && !PDF_END(last); return cont ? l : [...l, '']; }));
       if (!paras.length) throw new Error('empty');
-      const ocrNote = ocrN ? ` · OCR ${ocrN} 頁${scan.length > ocrN ? `（掃描頁超過 ${OCR_MAX} 頁，其餘略過）` : ''}` : '';
-      // 原始檔一起留著（存檔時放進這台瀏覽器）；每段記下在第幾頁
-      this.setState({ pdf: { name: file.name, file, drive: drive || '', pages: doc.numPages, pg: paraPages(paras, pages.map(l => l.join(' '))), paras, refs, full: paras.join('\n\n'), head: pages.flat().join('\n').slice(0, 3000) }, pdfStatus: `已解析 ${n} 頁 · ${paras.length} 段${refs ? ' · 含參考文獻' : ''}${ocrNote}` });
-    } catch (e) { this.setState({ pdfStatus: '無法解析此 PDF，請改用貼上文字' }); }
+      const numPages = doc.numPages; doc.destroy();
+      return { n, numPages, pages, paras, refs, ocrN, scanN: scan.length };
+    }
+  }
+  // 重新辨識並翻譯：用存著的原始 PDF 重新切段落（新的版面分段），整篇重新翻譯。
+  // 筆記、整段螢光、詞句螢光搬到內容對應的新段落；找不到的筆記改成整篇的筆記
+  async reparse(pid) {
+    const p = this.find(pid); if (!p || this.state.tAll) return;
+    let blob = null; try { blob = await fileGet(pid); } catch (e) {}
+    if (!blob && p.file && this.pdfCloudOk()) { try { blob = await this.pdfFromDrive(p, true); } catch (e) {} }
+    if (!blob) return this.toast('這台裝置沒有這篇的原始 PDF，先在「原始檔」附加或從雲端硬碟載入');
+    const ch = p.paras.reduce((n, x) => n + (x.en || '').length, 0), tin = Math.round(ch / 4 + p.paras.length * 20 + Math.ceil(p.paras.length / 5) * 150), tout = Math.round(tin * 1.6);
+    if (!window.confirm(`用原始 PDF 重新辨識段落，再整篇重新翻譯？\n・段落會重新切分，原本的譯文全部換掉\n・筆記和螢光會搬到內容對應的新段落；對不到的筆記改成整篇筆記\n・${this.hasCloud() ? `AI 翻譯大約 ${Math.round(tin / 1000)}k 輸入、${Math.round(tout / 1000)}k 輸出 token（算在你的金鑰帳號）` : '會用瀏覽器內建翻譯'}`)) return;
+    this.setState({ tAll: pid });
+    let r; try { r = await this.pdfExtract(blob, m => this.setState({ reparseMsg: m })); } catch (e) { this.setState({ tAll: null, reparseMsg: '' }); return this.toast('重新辨識失敗：' + ((e && e.message) === 'empty' ? '這份 PDF 讀不到文字' : (e && e.message) || '這個檔案打不開')); }
+    const cur = this.find(pid); if (!cur) { this.setState({ tAll: null, reparseMsg: '' }); return; }
+    const pg = paraPages(r.paras, r.pages.map(l => l.join(' '))), nk = r.paras.map(layKey), all = r.paras.map((x, i) => i);
+    const map = cur.paras.map(x => { const k = layKey(x.en); if (k.length < 14) return null; const m = layMatch(k.slice(0, 160), all, nk) || layMatch(k.slice(-160), all, nk); return m ? m.k : null; });
+    const np = r.paras.map((en, i) => pg[i] ? { en, zh: '', pg: pg[i] } : { en, zh: '' });
+    cur.paras.forEach((x, i) => { const j = map[i]; if (j == null) return; const y = np[j];
+      if (x.hl && !y.hl) y.hl = x.hl;
+      (x.marks || []).forEach(m => { const at = m.et ? y.en.indexOf(m.et) : -1; if (at >= 0) (y.marks = y.marks || []).push({ ...m, en: [at, at + m.et.length], zh: null, zt: '', fit: 'none' }); }); });
+    this.upd(pid, q => ({ ...q, paras: np, ...(r.refs ? { refText: r.refs.slice(0, 60000) } : {}), file: q.file ? { ...q.file, pages: r.numPages } : q.file }));
+    let lost = 0;
+    this.setState(st => ({ tAll: null, reparseMsg: '', selPara: null, notes: st.notes.map(n => { if (n.paperId !== pid || n.para == null) return n; const j = map[n.para]; if (j == null) { lost++; return { ...n, para: null }; } return j === n.para ? n : { ...n, para: j }; }) }),
+      () => { this.toast(`已重新辨識成 ${np.length} 段（原本 ${cur.paras.length} 段）${lost ? `；${lost} 則筆記對不到段落，改成整篇筆記` : ''}，開始翻譯…`, '', 8000); this.translateAll(pid); });
   }
 
   async addPaper() {
@@ -5583,9 +5632,10 @@ class Component extends DCLogic {
         return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(pk ? { pdfOn: true, pdfLay: k === 'lay', hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}), ...(s.pdfOn && !!s.pdfLay !== (k === 'lay') ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) } : { mode: k, pdfOn: false }) }; }),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
         return { pdfOn: on, layOn: !!lay, layOrigLabel: lay && lay.orig ? '只看譯文' : '並排原文', laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
+          layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : s.tAll === (cur && cur.id) ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
           layToggleOrig: () => this.setState({ layOrig: !(lay && lay.orig), pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }),
           laySwap: () => { const v = !s.laySwap; try { localStorage.setItem('lunyi-lay-swap', v ? '1' : '0'); } catch (e) {} this.setState({ laySwap: v }); },
-          layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）或暫時看原文；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
+          layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、重新翻譯那一段或暫時看原文；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
           pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
           pdfNoneText: f ? `這台裝置沒有這篇的原始檔「${f.name}」${s.pdfCloudErr ? `，從雲端硬碟也沒有載入：${s.pdfCloudErr}` : this.pdfCloudOk() ? '' : '（登入 Google 並用雲端硬碟同步，原始檔會存到雲端硬碟「論憶/PDF 庫」，各台裝置都能開）'}。可以在這裡附加同一份 PDF。` : '這篇沒有保存原始檔（之前匯入的論文，或是貼上文字建立的）。附加 PDF 之後就能在這裡瀏覽，段落也會標出在第幾頁。',
           pdfDrive: !!(f && f.drive && !f.lib), pdfWhere: f && f.lib ? '原始檔也存在你的雲端硬碟「論憶/PDF 庫」，登入同一個帳號的裝置都能開。' : this.pdfCloudOk() ? '用雲端硬碟同步時，原始檔會上傳到雲端硬碟「論憶/PDF 庫」，別台裝置也能開。' : '原始檔只存在這台裝置的瀏覽器裡；登入 Google 並用雲端硬碟同步，就會存到雲端硬碟「論憶/PDF 庫」。', pdfCloudBtn: !!(f && this.pdfCloudOk()), pdfFromCloud: () => this.pdfLoad(cur.id, true), pdfDriveUrl: f && f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '',
