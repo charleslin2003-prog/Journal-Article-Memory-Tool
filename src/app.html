@@ -349,12 +349,13 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                 <sc-if value="{{ pdfNone }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e2ddd3;border-radius:8px;padding:16px;font-size:13px;line-height:1.7">
                     <div>{{ pdfNoneText }}</div>
+                    <sc-if value="{{ pdfCloudBtn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ pdfFromCloud }}" style="border:1px solid #d6d0c4;padding:7px 14px;border-radius:5px;background:#fff;font-size:12px">從雲端硬碟載入</button></sc-if>
                     <label style="display:inline-flex;align-items:center;gap:8px;border:0;padding:7px 14px;border-radius:5px;background:#1d1b18;color:#faf9f6;font-size:12px;cursor:pointer">附加 PDF<input class="ly-pdfattach ly-sr" type="file" accept="application/pdf,.pdf" sc-camel-on-change="{{ onPdfAttach }}" aria-label="附加這篇論文的原始 PDF"></label>
                     <sc-if value="{{ pdfDrive }}" hint-placeholder-val="{{ false }}"><a href="{{ pdfDriveUrl }}" target="_blank" rel="noopener" style="font-size:12.5px;color:oklch(0.42 0.1 200)">在 Google 雲端硬碟開啟原本那份</a></sc-if>
                   </div>
                 </sc-if>
                 <div class="ly-pdfpages"></div>
-                <div style="font-size:11.5px;color:#625d55;line-height:1.6">原始檔只存在這台裝置的瀏覽器裡，不會同步到雲端，也不會放進 JSON 備份。原始檔是頁面影像：要複製文字、畫螢光或用螢幕閱讀器，請切回「對照」或「原文」。</div>
+                <div style="font-size:11.5px;color:#625d55;line-height:1.6">{{ pdfWhere }}原始檔不會放進 JSON 備份。原始檔是頁面影像：要複製文字、畫螢光或用螢幕閱讀器，請切回「對照」或「原文」。</div>
               </div>
             </sc-if>
             <sc-if value="{{ textOn }}" hint-placeholder-val="{{ true }}">
@@ -1284,6 +1285,7 @@ const G_OFF_MSG = 'Google 登入暫時還沒開放，可以先不登入直接使
 const GAPI = 'https://www.googleapis.com';
 const G_BASE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const G_DRIVE_RO = 'https://www.googleapis.com/auth/drive.readonly';
+const PDF_DIR = 'PDF 庫';
 const G_CAL = 'https://www.googleapis.com/auth/calendar.events';
 const pad2 = n => String(n).padStart(2, '0');
 const localDT = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
@@ -2329,12 +2331,23 @@ class Component extends DCLogic {
     this.refreshStorage();
   }
   // ---- 原始檔檢視：一頁一個畫布，捲到附近才畫，離開很遠就收掉（大檔案也不會吃光記憶體） ----
-  async pdfLoad(pid) {
+  // ia：使用者按了「從雲端硬碟載入」，權杖過期時可以跳出 Google 登入視窗
+  async pdfLoad(pid, ia) {
     const tok = this._pdfTok = (this._pdfTok || 0) + 1;
-    this.pdfClose(); this.setState({ pdfPid: pid, pdfState: 'loading', pdfErr: '', pdfUrl: '', pdfN: 0, pdfPg: 1 });
+    this.pdfClose(); this.setState({ pdfPid: pid, pdfState: 'loading', pdfCloud: false, pdfCloudErr: '', pdfErr: '', pdfUrl: '', pdfN: 0, pdfPg: 1 });
     let blob = null; try { blob = await fileGet(pid); } catch (e) {}
     if (tok !== this._pdfTok) return;
-    if (!blob) return this.setState({ pdfState: 'none' });
+    // 這台沒有：試著從雲端硬碟「論憶/PDF 庫」下載（在這台按過「移除原始檔」的，這次開啟期間不自動下載）
+    if (!blob && (ia || !(this._noCloud && this._noCloud.has(pid)))) {
+      const p = this.find(pid);
+      if (p && p.file && this.pdfCloudOk()) {
+        this.setState({ pdfCloud: true });
+        try { blob = await this.pdfFromDrive(p, ia); } catch (e) { if (tok === this._pdfTok) this.setState({ pdfCloudErr: (e && e.message) || '下載失敗' }); }
+        if (tok !== this._pdfTok) return;
+        if (blob && ia && this._noCloud) this._noCloud.delete(pid);
+      }
+    }
+    if (!blob) return this.setState({ pdfState: 'none', pdfCloud: false });
     let stage = 'read';
     try {
       const data = new Uint8Array(await blob.arrayBuffer()); stage = 'lib';
@@ -2439,7 +2452,9 @@ class Component extends DCLogic {
   }
   async removePdf() {
     const cur = this._shown && this.find(this._shown); if (!cur) return;
-    if (!window.confirm('從這台裝置移除這篇的原始 PDF？段落、翻譯、螢光與筆記都不受影響；別台裝置上的原始檔也不受影響。')) return;
+    const lib = !!(cur.file && cur.file.lib);
+    if (!window.confirm(`從這台裝置移除這篇的原始 PDF？段落、翻譯、螢光與筆記都不受影響；別台裝置上的原始檔${lib ? '和雲端硬碟「論憶/PDF 庫」裡的那份' : ''}也不受影響。`)) return;
+    (this._noCloud = this._noCloud || new Set()).add(cur.id);
     try { await fileDel(cur.id); } catch (e) {}
     this.pdfClose(); this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')); this.toast('已從這台裝置移除原始檔');
   }
@@ -2842,6 +2857,7 @@ class Component extends DCLogic {
       this._synced = new Map(snap.map(p => [p.id, fpOf(p)])); this.persistSynced();
       this.setState({ syncStatus: `最後上傳：${this.stamp()}` });
       if (!quiet) this.toast(msg);
+      if (drive) this.pdfSyncUp(tok);
       return true;
     } catch (e) { if (quiet) this._pushFailed = true; this.setState({ syncStatus: '上傳失敗：' + e.message }); if (!quiet && !e.switched) this.toast('上傳失敗：' + e.message); return false; }
   }
@@ -3159,6 +3175,69 @@ class Component extends DCLogic {
       const blob = await (await this.gFetch(`/drive/v3/files/${f.id}?alt=media`, {}, G_DRIVE_RO)).blob();
       await this.parsePdf(new File([blob], f.name, { type: 'application/pdf' }), f.id);
     } catch (e) { this.setState({ pdfStatus: '下載失敗：' + e.message }); }
+  }
+
+  // ---- 原始 PDF 存到雲端硬碟「論憶/PDF 庫」：別台裝置登入同一個帳號就能開原始檔 ----
+  // 只用 drive.file 權限：論憶只看得到自己建立的檔案。每份 PDF 用 appProperties 記是哪一篇論文（lunyiPid），
+  // 同步把論文的 file.lib 弄丟時（兩台同時改同一篇），照樣找得回來，不會重複上傳
+  pdfCloudOk() { return !!LIB_ACCT && this.cloudTarget() === 'drive'; }
+  pdfGTok(ia) { try { return this.syncTok(); } catch (e) { if (!ia) throw e; return this.gToken(null, true); } }
+  async drivePdfDir(tok) {
+    if (this._pdfDir && this._pdfDir.acct === LIB_ACCT) return this._pdfDir.id;
+    const q = encodeURIComponent("appProperties has { key='lunyi' and value='pdfs' } and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    const j = await (await this.gFetch(`/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, {}, null, false, tok)).json();
+    let id = j.files && j.files[0] && j.files[0].id;
+    if (!id) {
+      const r = await this.gFetch('/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: PDF_DIR, mimeType: 'application/vnd.google-apps.folder', parents: [await this.driveFolder(false, tok)], appProperties: { lunyi: 'pdfs' } }) }, null, false, tok);
+      id = (await r.json()).id;
+    }
+    this._pdfDir = { acct: LIB_ACCT, id };
+    return id;
+  }
+  // 這篇論文在 PDF 庫裡的那份；size 有給就只認同樣大小的（附加了另一份 PDF 時不會拿到舊的）
+  async drivePdfFind(pid, size, tok) {
+    const v = String(pid).replace(/['\\]/g, '\\$&');
+    const q = encodeURIComponent(`appProperties has { key='lunyiPid' and value='${v}' } and mimeType='application/pdf' and trashed=false`);
+    const j = await (await this.gFetch(`/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,size)&spaces=drive`, { cache: 'no-store' }, null, false, tok)).json();
+    const f = (j.files || []).find(x => !size || Number(x.size) === size);
+    return f ? f.id : null;
+  }
+  // 用可續傳上傳（multipart 只能傳 5 MB 以下）
+  async drivePdfPut(pid, blob, name, tok) {
+    const meta = { name: name || 'paper.pdf', mimeType: 'application/pdf', parents: [await this.drivePdfDir(tok)], appProperties: { lunyi: 'pdf', lunyiPid: String(pid) } };
+    const r = await this.gFetch('/upload/drive/v3/files?uploadType=resumable&fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/pdf', 'X-Upload-Content-Length': String(blob.size) }, body: JSON.stringify(meta) }, null, false, tok);
+    const loc = r.headers.get('Location');
+    if (!loc) throw new Error('雲端硬碟沒有回傳上傳位址');
+    return (await (await this.gFetch(loc, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: blob }, null, false, tok)).json()).id;
+  }
+  // 雲端同步上傳成功後：把這台有、雲端硬碟還沒有的原始 PDF 一篇一篇傳上去（同一次開啟裡失敗過的先跳過）
+  async pdfSyncUp(tok) {
+    if (this._pdfUp || !this.pdfCloudOk()) return;
+    this._pdfUp = true; const bad = this._pdfUpBad = this._pdfUpBad || new Set();
+    try {
+      for (const p0 of this.state.papers.filter(p => p.file && !p.file.lib && !bad.has(p.id))) {
+        let blob = null; try { blob = await fileGet(p0.id); } catch (e) {}
+        if (!blob) continue;
+        try {
+          const id = (await this.drivePdfFind(p0.id, blob.size, tok)) || (await this.drivePdfPut(p0.id, blob, p0.file.name, tok));
+          // 上傳期間這篇換了原始檔（附加另一份）或被刪掉：不記
+          this.upd(p0.id, p => p.file && p.file.at === p0.file.at ? { ...p, file: { ...p.file, lib: id } } : p);
+        } catch (e) { bad.add(p0.id); if (/登入|帳號|權|啟用/.test((e && e.message) || '')) break; }
+      }
+    } finally { this._pdfUp = false; }
+  }
+  // 從 PDF 庫下載這篇的原始檔，順便存在這台，下次不用再下載
+  async pdfFromDrive(p, ia) {
+    const tok = await this.pdfGTok(ia);
+    let id = p.file.lib || await this.drivePdfFind(p.id, p.file.size || 0, tok);
+    if (!id) throw new Error('雲端硬碟裡還沒有這份原始檔（存著它的裝置要登入並同步一次才會上傳）');
+    let r;
+    try { r = await this.gFetch(`/drive/v3/files/${encodeURIComponent(id)}?alt=media`, {}, null, false, tok); }
+    catch (e) { if (!p.file.lib || !/HTTP 404/.test(e.message)) throw e; id = await this.drivePdfFind(p.id, 0, tok); if (!id) throw new Error('雲端硬碟裡的那份原始檔已經被刪除'); r = await this.gFetch(`/drive/v3/files/${encodeURIComponent(id)}?alt=media`, {}, null, false, tok); }
+    const blob = new File([await r.blob()], p.file.name || 'paper.pdf', { type: 'application/pdf' });
+    try { await filePut(p.id, blob); } catch (e) {}
+    if (p.file.lib !== id) this.upd(p.id, q => q.file ? { ...q, file: { ...q.file, lib: id } } : q);
+    return blob;
   }
 
   // ---- Google 文件與日曆 ----
@@ -5093,9 +5172,9 @@ class Component extends DCLogic {
         return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(k === 'pdf' ? { pdfOn: true, hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}) } : { mode: k, pdfOn: false }) }; }),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file;
         return { pdfOn: on, textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
-          pdfMsg: st === 'loading' ? '正在開啟原始檔…' : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
-          pdfNoneText: f ? `這台裝置沒有這篇的原始檔「${f.name}」（原始檔不會同步；在別台裝置匯入或附加過的話，那台還有）。可以在這裡附加同一份 PDF。` : '這篇沒有保存原始檔（之前匯入的論文，或是貼上文字建立的）。附加 PDF 之後就能在這裡瀏覽，段落也會標出在第幾頁。',
-          pdfDrive: !!(f && f.drive), pdfDriveUrl: f && f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '',
+          pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
+          pdfNoneText: f ? `這台裝置沒有這篇的原始檔「${f.name}」${s.pdfCloudErr ? `，從雲端硬碟也沒有載入：${s.pdfCloudErr}` : this.pdfCloudOk() ? '' : '（登入 Google 並用雲端硬碟同步，原始檔會存到雲端硬碟「論憶/PDF 庫」，各台裝置都能開）'}。可以在這裡附加同一份 PDF。` : '這篇沒有保存原始檔（之前匯入的論文，或是貼上文字建立的）。附加 PDF 之後就能在這裡瀏覽，段落也會標出在第幾頁。',
+          pdfDrive: !!(f && f.drive && !f.lib), pdfWhere: f && f.lib ? '原始檔也存在你的雲端硬碟「論憶/PDF 庫」，登入同一個帳號的裝置都能開。' : this.pdfCloudOk() ? '用雲端硬碟同步時，原始檔會上傳到雲端硬碟「論憶/PDF 庫」，別台裝置也能開。' : '原始檔只存在這台裝置的瀏覽器裡；登入 Google 並用雲端硬碟同步，就會存到雲端硬碟「論憶/PDF 庫」。', pdfCloudBtn: !!(f && this.pdfCloudOk()), pdfFromCloud: () => this.pdfLoad(cur.id, true), pdfDriveUrl: f && f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '',
           pdfPgText: `第 ${Math.min(s.pdfPg || 1, n || 1)} / ${n} 頁`, pdfZoomText: Math.round(z * 100) + '%', pdfFitAria: `符合寬度（目前 ${Math.round(z * 100)}%）`, pdfUrl: s.pdfUrl || '', pdfName: (f && f.name) || (cur ? cur.title.slice(0, 60) + '.pdf' : 'paper.pdf'),
           pdfPrevOff: String((s.pdfPg || 1) <= 1), pdfNextOff: String((s.pdfPg || 1) >= n), pdfOutOff: String(z <= PDF_ZOOM[0]), pdfInOff: String(z >= PDF_ZOOM[PDF_ZOOM.length - 1]),
           pdfPrev: () => { if ((s.pdfPg || 1) > 1) this.setState({ pdfGo: (s.pdfPg || 1) - 1, pdfGoPid: cur.id }); }, pdfNext: () => { if ((s.pdfPg || 1) < n) this.setState({ pdfGo: (s.pdfPg || 1) + 1, pdfGoPid: cur.id }); },
