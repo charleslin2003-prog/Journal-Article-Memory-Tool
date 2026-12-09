@@ -52,6 +52,8 @@ button:focus-visible,a:focus-visible{outline:2px solid oklch(0.45 0.1 200);outli
 .ly-miss{position:absolute;pointer-events:none;outline:1.5px dashed oklch(0.6 0.12 60);background:oklch(0.97 0.04 80 / .35);z-index:1}
 .ly-trpage{position:absolute;top:8px;right:8px;z-index:6;border:1px solid oklch(0.45 0.1 200);background:#fff;color:oklch(0.36 0.09 200);border-radius:5px;padding:3px 10px;font-size:12px;box-shadow:0 1px 4px rgba(29,27,24,.15)}
 .ly-trpage.ly-retr{opacity:0;transition:opacity .15s}.ly-half:hover .ly-trpage.ly-retr,.ly-trpage.ly-retr:focus-visible,.ly-trpage.ly-retr:disabled{opacity:1}
+.ly-omk{position:absolute;pointer-events:none;mix-blend-mode:multiply;z-index:1}
+.ly-trb .ly-mk{border-radius:2px}
 .ly-trb.ly-sel{outline:2px solid #1d1b18;outline-offset:1px}
 .ly-laybar{position:absolute;z-index:6;display:flex;gap:4px;transform:translateY(-100%);padding-bottom:4px}
 .ly-laybar button{border:1px solid #d6d0c4;background:#fff;border-radius:5px;padding:3px 9px;font-size:12px;color:#1d1b18;box-shadow:0 1px 4px rgba(29,27,24,.18);white-space:nowrap}
@@ -317,7 +319,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               <div style="display:flex;gap:2px;background:#ece8e0;padding:3px;border-radius:6px">
                 <sc-for list="{{ modeBtns }}" as="m" hint-placeholder-count="3"><button sc-camel-on-click="{{ m.onClick }}" aria-pressed="{{ m.pressed }}" style="border:0;padding:4px 12px;border-radius:4px;font-size:12px;background:{{ m.bg }}">{{ m.label }}</button></sc-for>
               </div>
-              <sc-if value="{{ textOn }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ penOn }}" hint-placeholder-val="{{ true }}">
               <div role="group" aria-label="螢光筆" style="display:flex;align-items:center;gap:2px;background:#ece8e0;padding:3px;border-radius:6px">
                 <span aria-hidden="true" style="font-size:12px;color:#625d55;padding:0 4px 0 6px">螢光筆</span>
                 <sc-for list="{{ penBtns }}" as="pb" hint-placeholder-count="2"><button class="ly-pen" sc-camel-on-click="{{ pb.onClick }}" aria-pressed="{{ pb.pressed }}" aria-label="{{ pb.aria }}" title="{{ pb.title }}" style="border:0;padding:4px 9px;border-radius:4px;font-size:12px;background:{{ pb.bg }};display:inline-flex;align-items:center;gap:5px"><span aria-hidden="true" style="width:11px;height:11px;border-radius:3px;background:{{ pb.sw }};box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12)"></span>{{ pb.label }}</button></sc-for>
@@ -2637,7 +2639,7 @@ class Component extends DCLogic {
     }
     if (s.pdfGo) { const g = Math.max(1, Math.min(p.n, s.pdfGo)), el = box.querySelector(`.ly-pdfpage[data-pg="${g}"]`); if (el) el.scrollIntoView({ block: 'start' }); this.setState({ pdfGo: null, pdfGoPid: null, pdfPg: g }); }
     // 版面對照：翻譯有變（翻完一批、重新翻譯）就重畫已經畫好的譯文頁
-    if (lay) { const cur = this.find(pid), sig = cur ? cur.paras.map(x => (x.zh || '').length).join(',') + '|' + s.notes.filter(n => n.paperId === pid && n.para != null).map(n => n.id + ':' + n.para + ':' + String(n.text || '').length).join(',') : ''; if (p.zsig !== sig) { const first = p.zsig == null; p.zsig = sig; if (!first) box.querySelectorAll('.ly-pdfpage').forEach(el => { if (el._cv) this.layPaint(+el.dataset.pg, el); }); }
+    if (lay) { const cur = this.find(pid), sig = cur ? cur.paras.map(x => (x.zh || '').length + (x.hl || '') + (x.marks || []).map(m => m.id + m.c).join('')).join(',') + '|' + s.notes.filter(n => n.paperId === pid && n.para != null).map(n => n.id + ':' + n.para + ':' + String(n.text || '').length).join(',') : ''; if (p.zsig !== sig) { const first = p.zsig == null; p.zsig = sig; if (!first) box.querySelectorAll('.ly-pdfpage').forEach(el => { if (el._cv) this.layPaint(+el.dataset.pg, el); }); }
       box.querySelectorAll('.ly-trb').forEach(d => d.classList.toggle('ly-sel', +d.dataset.pi === s.selPara)); if (s.selPara == null) box.querySelectorAll('.ly-laybar').forEach(x => x.remove()); }
   }
   // 版面對照目前的設定：原文那一邊要不要顯示（手機預設只看譯文）、左右要不要交換
@@ -2713,22 +2715,29 @@ class Component extends DCLogic {
       // 切點只算一次：相鄰兩塊共用同一個切點；找標點的範圍不超過較短那塊的四成（短短的標題不會吃掉一大截）
       const zh = cur.paras[k].zh || '', Z = zh.length, len = m => Math.max(0, m.e - m.s) * Z;
       ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : layCut(zh, m.s, len(m) * 0.4); m.ce = layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4); if (m.ce < m.cs) m.ce = m.cs; }); });
-    h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage').forEach(x => x.remove());
+    h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
     const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
     const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: '#fff', dark: false }; };
     const made = [], miss = new Set();
     for (const m of hits) {
       const zh = cur.paras[m.k].zh; if (!zh) { miss.add(m.k); const b = m.b, q = document.createElement('div'); q.className = 'ly-miss'; q.style.cssText = `left:${b.x0 * sc - 2}px;top:${b.y0 * sc - 2}px;width:${(b.x1 - b.x0) * sc + 4}px;height:${(b.y1 - b.y0) * sc + 4}px`; h.appendChild(q); continue; }
-      const t = zh.slice(m.cs, m.ce).trim(), b = m.b; if (!t) continue;
+      const raw = zh.slice(m.cs, m.ce), t = raw.trim(), b = m.b; if (!t) continue; const off = m.cs + (raw.length - raw.replace(/^\s+/, '').length), x = cur.paras[m.k];
       const L = b.x0 * sc - 1, T = b.y0 * sc - 1, W = (b.x1 - b.x0) * sc + 2, H = (b.y1 - b.y0) * sc + 2, col = bg(L - 2, T - 2, L + W + 2, T + H + 2);
-      const d = document.createElement('div'); d.className = 'ly-trb'; d.textContent = t; d.dataset.pi = m.k; d.title = '點一下選取這段：可以寫筆記或暫時看原文';
+      const d = document.createElement('div'); d.className = 'ly-trb ly-tx'; d.dataset.pi = m.k; d.dataset.side = 'zh'; d.dataset.off = off;
+      // 詞句螢光：這一截裡被畫到的範圍包成 span；整段螢光：底色換成螢光色
+      const segs = []; (x.marks || []).forEach(mk => { const r = resolveMark(x, mk).zh; if (r && r[1] > off && r[0] < off + t.length) segs.push([Math.max(0, r[0] - off), Math.min(t.length, r[1] - off), mk]); });
+      segs.sort((a, c) => a[0] - c[0]); let at = 0;
+      segs.forEach(([a, e, mk]) => { if (a < at) a = at; if (e <= a) return; if (a > at) d.appendChild(document.createTextNode(t.slice(at, a))); const sp = document.createElement('span'); sp.className = 'ly-mk'; sp.dataset.hid = mk.id; sp.style.background = MK[mk.c] || MK.y; sp.textContent = t.slice(a, e); d.appendChild(sp); at = e; });
+      if (at < t.length) d.appendChild(document.createTextNode(t.slice(at))); d.title = '點一下選取這段：可以寫筆記或暫時看原文';
       const fam = b.mono ? "'IBM Plex Mono',monospace" : b.serif ? "'Noto Serif TC','Songti TC','PMingLiU',serif" : "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
       const fs = Math.max(6, b.fs * sc * 0.96), lh = Math.max(1.2, Math.min(1.7, b.pitch / b.fs));
-      d.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px;background:${col.c};font-family:${fam};font-weight:${b.bold ? 600 : 400};font-size:${fs}px;line-height:${lh};${col.dark ? 'color:#fff;' : ''}${b.n === 1 ? 'text-align:left;' : ''}`;
+      d.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px;background:${x.hl ? HL[x.hl] : col.c};font-family:${fam};font-weight:${b.bold ? 600 : 400};font-size:${fs}px;line-height:${lh};${col.dark ? 'color:#fff;' : ''}${b.n === 1 ? 'text-align:left;' : ''}`;
       d._fs = fs; d._b = b; h.appendChild(d); made.push(d);
       if (m.k === this.state.selPara) d.classList.add('ly-sel');
       // 點譯文區塊：選取這一段（右邊「筆記」分頁就附加到這段），區塊上方出現「寫筆記」「看原文」
-      d.addEventListener('click', () => this.layPick(h, d, m.k));
+      d.addEventListener('click', () => { const g = window.getSelection && window.getSelection(); if ((g && !g.isCollapsed) || this.state.pen) return; this.layPick(h, d, m.k); });
+      // 原文頁上也標出來：整段螢光蓋整塊，詞句螢光依每一行的字數比例畫在那幾行上
+      if (orig) this.layOrigMarks(orig, x, b, m, pn[m.k], sc);
       if (orig) { d.addEventListener('mouseenter', () => { const k = document.createElement('div'); k.className = 'ly-lnk'; k.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px`; orig.appendChild(k); d._lnk = k; }); d.addEventListener('mouseleave', () => { if (d._lnk) d._lnk.remove(); d._lnk = null; }); }
     }
     // 字放不下就縮小（最小到原字級的 55%），還是放不下才讓它往下多佔一點
@@ -2749,12 +2758,27 @@ class Component extends DCLogic {
       bd.style.left = (parseFloat(d.style.left) + parseFloat(d.style.width) - 4) + 'px'; bd.style.top = (parseFloat(d.style.top) - 9) + 'px';
       bd.addEventListener('click', e => { e.stopPropagation(); this.layNote(+k, ns[0].id); }); h.appendChild(bd); });
   }
+  layOrigMarks(orig, x, b, m, P, sc) {
+    const add = (l, t, w, hh, c) => { const q = document.createElement('div'); q.className = 'ly-omk'; q.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${hh}px;background:${c}`; orig.appendChild(q); };
+    if (x.hl) add(b.x0 * sc - 1, b.y0 * sc - 1, (b.x1 - b.x0) * sc + 2, (b.y1 - b.y0) * sc + 2, HL[x.hl]);
+    if (!(x.marks || []).length || !P) return;
+    // 段落原文的字元位置 → 比對用字串（只留字母數字）的位置；區塊在比對字串裡從 s0 開始
+    const k0 = Math.round(m.s * P.length), kpos = t => layKey(t).length;
+    let acc = k0; const spans = b.ls.map(l => { const n = kpos(l.t), r = [acc, acc + n, l]; acc += n; return r; });
+    x.marks.forEach(mk => { const r = resolveMark(x, mk).en; if (!r) return; const ka = kpos(x.en.slice(0, r[0])), kb = kpos(x.en.slice(0, r[1]));
+      spans.forEach(([a, e, l]) => { const lo = Math.max(a, ka), hi = Math.min(e, kb); if (hi <= lo || e <= a) return; const f0 = (lo - a) / (e - a), f1 = (hi - a) / (e - a);
+        add((l.x0 + (l.x1 - l.x0) * f0) * sc, (l.y - l.fh * 0.95) * sc, Math.max(2, (l.x1 - l.x0) * (f1 - f0) * sc), l.fh * 1.2 * sc, MK[mk.c] || MK.y); }); });
+  }
   layPick(h, d, k) {
     document.querySelectorAll('.ly-laybar').forEach(x => x.remove());
     const bar = document.createElement('div'); bar.className = 'ly-laybar'; bar.style.left = d.style.left; bar.style.top = d.style.top;
     const btn = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); bar.appendChild(b); };
     btn('寫筆記', () => { bar.remove(); this.layNote(k); });
     btn('重新翻譯', () => { bar.remove(); const p = this._pdf; if (p) this.retranslate(p.pid, [k], '這一段'); });
+    const setHl = hl => () => { bar.remove(); const p = this._pdf; if (p) this.upd(p.pid, q => ({ ...q, paras: q.paras.map((y, j) => j === k ? { ...y, hl } : y) })); };
+    const hlb = (t, c, fn) => { btn(t, fn); bar.lastChild.style.background = c; };
+    hlb('黃', HL.y, setHl('y')); hlb('藍', HL.b, setHl('b'));
+    const pp = this._pdf && this.find(this._pdf.pid); if (pp && pp.paras[k] && pp.paras[k].hl) btn('清除螢光', setHl(undefined));
     btn(d.classList.contains('ly-peek') ? '看譯文' : '看原文', () => { const on = !d.classList.contains('ly-peek'); h.querySelectorAll(`.ly-trb[data-pi="${k}"]`).forEach(x => x.classList.toggle('ly-peek', on)); bar.remove(); });
     btn('✕', () => { bar.remove(); this.setState({ selPara: null }); });
     h.appendChild(bar); this.setState({ selPara: k });
@@ -2903,7 +2927,8 @@ class Component extends DCLogic {
     const text = ta.textContent; let s0 = pre.toString().length, e0 = toEnd ? text.length : s0 + rg.toString().length;
     while (s0 < e0 && /\s/.test(text[s0])) s0++; while (e0 > s0 && /\s/.test(text[e0 - 1])) e0--;
     if (e0 <= s0) return null;
-    return { side: ta.dataset.side, i: +ta.dataset.pi, s: s0, e: e0, rect: rg.getBoundingClientRect() };
+    const off = +ta.dataset.off || 0; // 版面對照的譯文區塊只是那段譯文的一截
+    return { side: ta.dataset.side, i: +ta.dataset.pi, s: s0 + off, e: e0 + off, rect: rg.getBoundingClientRect() };
   }
   onTextSelect(fromSel) {
     const s = this.state; if (s.layout !== 'reader' || s.showAdd || s.showSet || s.showLogin || s.org) return;
@@ -5632,10 +5657,10 @@ class Component extends DCLogic {
         return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(pk ? { pdfOn: true, pdfLay: k === 'lay', hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}), ...(s.pdfOn && !!s.pdfLay !== (k === 'lay') ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) } : { mode: k, pdfOn: false }) }; }),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
         return { pdfOn: on, layOn: !!lay, layOrigLabel: lay && lay.orig ? '只看譯文' : '並排原文', laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
-          layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : s.tAll === (cur && cur.id) ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
+          penOn: !on || !!lay, layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : s.tAll === (cur && cur.id) ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
           layToggleOrig: () => this.setState({ layOrig: !(lay && lay.orig), pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }),
           laySwap: () => { const v = !s.laySwap; try { localStorage.setItem('lunyi-lay-swap', v ? '1' : '0'); } catch (e) {} this.setState({ laySwap: v }); },
-          layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、重新翻譯那一段或暫時看原文；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
+          layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、整段螢光、重新翻譯或暫時看原文；選取譯文的詞句可以用螢光筆畫，原文頁的對應位置也會標出來；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
           pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
           pdfNoneText: f ? `這台裝置沒有這篇的原始檔「${f.name}」${s.pdfCloudErr ? `，從雲端硬碟也沒有載入：${s.pdfCloudErr}` : this.pdfCloudOk() ? '' : '（登入 Google 並用雲端硬碟同步，原始檔會存到雲端硬碟「論憶/PDF 庫」，各台裝置都能開）'}。可以在這裡附加同一份 PDF。` : '這篇沒有保存原始檔（之前匯入的論文，或是貼上文字建立的）。附加 PDF 之後就能在這裡瀏覽，段落也會標出在第幾頁。',
           pdfDrive: !!(f && f.drive && !f.lib), pdfWhere: f && f.lib ? '原始檔也存在你的雲端硬碟「論憶/PDF 庫」，登入同一個帳號的裝置都能開。' : this.pdfCloudOk() ? '用雲端硬碟同步時，原始檔會上傳到雲端硬碟「論憶/PDF 庫」，別台裝置也能開。' : '原始檔只存在這台裝置的瀏覽器裡；登入 Google 並用雲端硬碟同步，就會存到雲端硬碟「論憶/PDF 庫」。', pdfCloudBtn: !!(f && this.pdfCloudOk()), pdfFromCloud: () => this.pdfLoad(cur.id, true), pdfDriveUrl: f && f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '',
