@@ -359,7 +359,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                     <button sc-camel-on-click="{{ pdfFit }}" aria-label="{{ pdfFitAria }}" title="符合寬度">{{ pdfZoomText }}</button>
                     <button sc-camel-on-click="{{ pdfIn }}" aria-disabled="{{ pdfInOff }}" aria-label="放大">＋</button>
                     <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layToggleOrig }}">{{ layOrigLabel }}</button></sc-if>
-                    <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layRetrAll }}" aria-disabled="{{ layRetrOff }}" title="段落不變，整篇重新翻譯">全部重新翻譯</button><button sc-camel-on-click="{{ layReparse }}" aria-disabled="{{ layRetrOff }}" title="用原始 PDF 重新切段落（修正缺漏、跑版），再整篇翻譯">{{ layReparseLabel }}</button></sc-if>
+                    <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layRetrAll }}" aria-disabled="{{ layRetrOff }}" title="只重翻這一篇：段落不變，整篇重新翻譯；其他論文不受影響">重新翻譯這篇</button><button sc-camel-on-click="{{ layReparse }}" aria-disabled="{{ layRetrOff }}" title="用原始 PDF 重新切段落（修正缺漏、跑版），再整篇翻譯">{{ layReparseLabel }}</button></sc-if>
                     <sc-if value="{{ laySwapOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ laySwap }}" title="交換原文與譯文的左右位置">{{ laySwapLabel }}</button></sc-if>
                     <div style="flex:1"></div>
                     <a href="{{ pdfUrl }}" target="_blank" rel="noopener">在新分頁開啟</a>
