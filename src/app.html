@@ -251,6 +251,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
       </nav></sc-if>
       <div style="flex:1"></div>
       <sc-if value="{{ hasSaveErr }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ showSaveErr }}" title="{{ saveErr }}" style="border:1px solid #f0d2c2;background:#fbeee6;color:#7a2e12;border-radius:999px;padding:4px 11px;font-size:12px;white-space:nowrap;flex-shrink:0">⚠ 尚未儲存</button></sc-if>
+      <sc-if value="{{ useOn }}" hint-placeholder-val="{{ false }}"><button class="ly-usechip" sc-camel-on-click="{{ openUsage }}" title="{{ useTitle }}" aria-label="{{ useAria }}" style="border:0;background:{{ useBg }};color:{{ useColor }};border-radius:999px;padding:4px 9px;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;flex-shrink:0;transition:background .3s,color .3s" style-hover="background:#ece8e0">{{ useChip }}</button></sc-if>
       <button sc-camel-on-click="{{ openAiSettings }}" title="{{ aiChipTitle }}" style="border:1px solid #e2ddd3;background:#fff;border-radius:999px;padding:4px 11px;font-size:12px;display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:84px;max-width:320px;flex-shrink:1" style-hover="border-color:#bdb6a9"><span style="width:8px;height:8px;border-radius:50%;background:{{ aiDot }};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis">{{ aiChip }}</span></button>
       </div>
       <sc-if value="{{ tabsBelow }}" hint-placeholder-val="{{ false }}"><nav class="ly-tabs" aria-label="工作區">
@@ -1078,6 +1079,50 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           <div style="font-size:12px;color:#625d55;line-height:1.6">自動同步開啟時，開啟網站會先下載合併，之後每次變更約 3 秒後自動上傳。{{ syncStatus }}</div>
         </sc-if>
 
+        <sc-if value="{{ setUsage }}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin:0;font-size:20px;font-weight:600">用量</h2>
+          <div style="font-size:12px;color:#625d55;line-height:1.7">每次用你的 Gemini 或 Claude 金鑰呼叫 AI，都會從回應讀出實際的 token 數並記在這台瀏覽器（不會上傳、不跟著文獻庫同步）。費用是依下方單價估算的標準付費價；金鑰在免費額度內時實際不會被收費，正確金額以 Google AI Studio 或 Anthropic Console 的帳單為準。</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <sc-for list="{{ useCards }}" as="uc" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#fff;border:1px solid #e2ddd3;border-radius:10px">
+              <span style="font-size:12px;color:#625d55">{{ uc.label }}</span>
+              <span style="font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace">{{ uc.cost }}</span>
+              <span style="font-size:11px;color:#625d55;font-family:'IBM Plex Mono',monospace">{{ uc.usd }}</span>
+              <span style="font-size:12px;color:#37352f;line-height:1.6">{{ uc.calls }}<br>輸入 {{ uc.tin }} · 輸出 {{ uc.tout }}<br>其中思考 {{ uc.tthink }}</span>
+            </div></sc-for>
+          </div>
+          <sc-if value="{{ useHasLast }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;line-height:1.6;color:#2c2925;background:oklch(0.95 0.025 200);padding:8px 10px;border-radius:6px">最近一次：{{ useLast }}</div></sc-if>
+          <div style="font-size:14px;font-weight:600">本月各功能</div>
+          <sc-if value="{{ useNoRows }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#625d55">這個月還沒有用到 AI。</div></sc-if>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ useRows }}" as="ur" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:12px">
+              <span style="color:#37352f">{{ ur.label }}</span>
+              <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="height:6px;border-radius:3px;background:#ece8e0;overflow:hidden"><span style="display:block;height:100%;width:{{ ur.w }};background:oklch(0.45 0.1 200)"></span></span><span style="font-size:11px;color:#625d55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ur.detail }}</span></span>
+              <span style="text-align:right;font-family:'IBM Plex Mono',monospace">{{ ur.cost }}</span>
+            </div></sc-for>
+          </div>
+          <div style="font-size:14px;font-weight:600">最近 14 天</div>
+          <div role="img" aria-label="{{ useDaysAria }}" style="display:flex;align-items:flex-end;gap:3px;height:80px;padding:8px 10px 0;background:#fff;border:1px solid #e2ddd3;border-radius:10px">
+            <sc-for list="{{ useDays }}" as="ud" hint-placeholder-count="14"><span title="{{ ud.title }}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px"><span style="width:100%;max-width:22px;height:{{ ud.h }};min-height:1px;border-radius:2px 2px 0 0;background:{{ ud.bg }}"></span><span style="font-size:9px;color:#625d55;font-family:'IBM Plex Mono',monospace;line-height:14px">{{ ud.label }}</span></span></sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;padding:14px;background:#fff;border:1px solid #e2ddd3;border-radius:10px">
+            <span style="font-size:14px;font-weight:600">估算用的單價（美元／每百萬 token）</span>
+            <div style="font-size:12px;color:#625d55;line-height:1.6">{{ usePaper }}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px">
+              <sc-for list="{{ usePriceFields }}" as="pf" hint-placeholder-count="11"><label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#625d55">{{ pf.label }}<input value="{{ pf.value }}" sc-camel-on-change="{{ pf.onChange }}" inputmode="decimal" style="padding:6px 8px;border:1px solid #e2ddd3;border-radius:5px;background:#fff;font-size:13px;color:#1d1b18;font-family:'IBM Plex Mono',monospace;outline:none"></label></sc-for>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button sc-camel-on-click="{{ savePrices }}" style="border:0;padding:7px 14px;border-radius:6px;background:#1d1b18;color:#faf9f6;font-size:12px">儲存單價</button>
+              <button sc-camel-on-click="{{ resetPrices }}" style="border:1px solid #d6d0c4;padding:7px 14px;border-radius:6px;background:#fff;font-size:12px">恢復預設</button>
+              <span role="status" style="font-size:12px;color:#625d55">{{ priceMsg }}</span>
+            </div>
+            <div style="font-size:11px;color:#625d55;line-height:1.6">預設值：Gemini 3.x Flash 標準付費價，2026 年底前輸入 $0.75、輸出 $3.75（思考算輸出），2027-01-01 起調漲為 $1.50／$7.50。改單價只影響之後的紀錄（已記下的美元金額不會重算；匯率會套用到全部紀錄）。</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button sc-camel-on-click="{{ resetUsage }}" style="border:1px solid #d6d0c4;padding:7px 14px;border-radius:6px;background:#fff;font-size:12px;color:oklch(0.5 0.15 25)">清除用量紀錄</button>
+            <span style="font-size:11px;color:#625d55">只清這台瀏覽器的計數，不影響文獻庫。</span>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ setAdv }}" hint-placeholder-val="{{ false }}">
           <h2 style="margin:0;font-size:20px;font-weight:600">進階</h2>
           <div style="font-size:12px;color:#625d55;line-height:1.7">直接使用你自己的 API 金鑰，費用算在金鑰所屬的帳號。金鑰只存在這台瀏覽器，不會被匯出或同步。</div>
@@ -1157,6 +1202,33 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
   }
   function isAbort(e){ return e && e.name === 'AbortError'; }
 
+  // ── 用量計數：每次呼叫 Gemini／Claude 後，把回應裡的 token 數記在這台瀏覽器（localStorage），依日期與功能累計 ──
+  // 價格單位：美元／每百萬 token。Gemini 3.x Flash 標準付費價 2027-01-01 起調漲一倍；使用者可在「設定 → 用量」修改
+  var PRICE_DEF = { fx: 32, gIn: 0.75, gOut: 3.75, gCache: 0.075, g2Date: '2027-01-01', g2In: 1.5, g2Out: 7.5, g2Cache: 0.15, cIn: 3, cOut: 15, cCache: 0.3 };
+  function dayKey(d){ d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function prices(){ var p = {}; try { p = JSON.parse(localStorage.getItem('lunyi-price') || '{}') || {}; } catch(e){} var o = {}; for (var k in PRICE_DEF) { var v = p[k]; o[k] = k === 'g2Date' ? (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : PRICE_DEF[k]) : (typeof v === 'number' && isFinite(v) && v >= 0 ? v : PRICE_DEF[k]); } return o; }
+  function setPrices(p){ try { if (p) localStorage.setItem('lunyi-price', JSON.stringify(p)); else localStorage.removeItem('lunyi-price'); } catch(e){} }
+  // 某一天某個服務的單價：[輸入, 輸出（含思考）, 快取讀取]
+  function rate(prov, day){ var p = prices(); if (prov === 'gemini') return (day || dayKey()) >= p.g2Date ? [p.g2In, p.g2Out, p.g2Cache] : [p.gIn, p.gOut, p.gCache]; return [p.cIn, p.cOut, p.cCache]; }
+  function usage(){ var u = null; try { u = JSON.parse(localStorage.getItem('lunyi-usage') || 'null'); } catch(e){} return u && u.d ? u : { d: {}, last: null }; }
+  // u：{ p: 服務, model, tag: 功能, in: 輸入（含快取）, out: 輸出, think: 思考, cache: 快取讀取 }
+  function record(u){
+    if (!u || !(u.in || u.out || u.think)) return;
+    var day = dayKey(), r = rate(u.p, day), cache = Math.min(u.cache || 0, u.in || 0);
+    var usd = (((u.in || 0) - cache) * r[0] + cache * r[2] + ((u.out || 0) + (u.think || 0)) * r[1]) / 1e6;
+    var all = usage(), d = all.d[day] || (all.d[day] = {}), tag = u.tag || 'other', b = d[tag] || (d[tag] = [0, 0, 0, 0, 0, 0]);
+    b[0] += 1; b[1] += u.in || 0; b[2] += u.out || 0; b[3] += u.think || 0; b[4] += cache; b[5] += usd;
+    all.last = { t: Date.now(), p: u.p, model: u.model, tag: tag, in: u.in || 0, out: u.out || 0, think: u.think || 0, cache: cache, usd: usd };
+    // 只留最近 400 天
+    var ks = Object.keys(all.d).sort(); while (ks.length > 400) delete all.d[ks.shift()];
+    try { localStorage.setItem('lunyi-usage', JSON.stringify(all)); } catch(e){}
+    try { window.dispatchEvent(new CustomEvent('lunyi-usage', { detail: all.last })); } catch(e){}
+  }
+  function gemUse(m, model, tag){ if (!m) return; record({ p: 'gemini', model: model, tag: tag, in: m.promptTokenCount || 0, out: m.candidatesTokenCount || 0, think: m.thoughtsTokenCount || 0, cache: m.cachedContentTokenCount || 0 }); }
+  // Claude 的 input_tokens 不含快取讀取；思考算在 output_tokens 裡，分不出來
+  function claudeUse(m, prov, model, tag){ if (!m) return; var c = m.cache_read_input_tokens || 0; record({ p: prov, model: model, tag: tag, in: (m.input_tokens || 0) + c + (m.cache_creation_input_tokens || 0), out: m.output_tokens || 0, cache: c }); }
+  window.__lunyiUsage = { read: usage, prices: prices, setPrices: setPrices, rate: rate, dayKey: dayKey, def: PRICE_DEF, reset: function(){ try { localStorage.removeItem('lunyi-usage'); } catch(e){} try { window.dispatchEvent(new CustomEvent('lunyi-usage')); } catch(e){} } };
+
   async function gemini(req, onText){
     var key = sec('lunyi-gemini-key');
     if (!key) throw need('已選擇 Gemini，請到「設定 → 進階」貼上 Gemini 金鑰', 'adv');
@@ -1167,14 +1239,17 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + (onText ? ':streamGenerateContent?alt=sse' : ':generateContent'), { method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key':key }, body: JSON.stringify(payload), signal: req.signal }); }
     catch(e) { if (isAbort(e)) throw e; throw fail('連不到 Gemini，請檢查網路'); }
     if (onText && r.ok) {
-      var acc = '', fin = '', blocked = '';
-      await sse(r, function(o){
-        if (o.promptFeedback && o.promptFeedback.blockReason) blocked = o.promptFeedback.blockReason;
-        var c0 = (o.candidates || [])[0]; if (!c0) return;
-        if (c0.finishReason) fin = c0.finishReason;
-        var t = (c0.content && c0.content.parts || []).filter(function(x){ return !x.thought; }).map(function(x){ return x.text || ''; }).join('');
-        if (t) { acc += t; onText(acc); }
-      });
+      var acc = '', fin = '', blocked = '', um = null;
+      try {
+        await sse(r, function(o){
+          if (o.usageMetadata) um = o.usageMetadata;
+          if (o.promptFeedback && o.promptFeedback.blockReason) blocked = o.promptFeedback.blockReason;
+          var c0 = (o.candidates || [])[0]; if (!c0) return;
+          if (c0.finishReason) fin = c0.finishReason;
+          var t = (c0.content && c0.content.parts || []).filter(function(x){ return !x.thought; }).map(function(x){ return x.text || ''; }).join('');
+          if (t) { acc += t; onText(acc); }
+        });
+      } finally { gemUse(um, model, req.tag); }
       if (!acc && blocked) throw fail('Gemini 擋下了這次請求（' + blocked + '）');
       if (!acc && (fin === 'MAX_TOKENS' || fin === 'CONTINUATION')) throw fail('Gemini 的回應被截斷，請換一個模型或縮短內容');
       return acc;
@@ -1188,6 +1263,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     if (r.status === 404) throw need('找不到 Gemini 模型「' + model + '」，請到「設定 → 進階」修改', 'adv');
     if (r.status === 429) throw fail('Gemini 免費額度暫時用完，請稍後再試');
     if (!r.ok) throw fail('Gemini：' + errMsg(j, r));
+    gemUse(j && j.usageMetadata, model, req.tag);
     var c = (j && j.candidates || [])[0];
     if (!c && j && j.promptFeedback && j.promptFeedback.blockReason) throw fail('Gemini 擋下了這次請求（' + j.promptFeedback.blockReason + '）');
     var text = (c && c.content && c.content.parts || []).filter(function(x){ return !x.thought; }).map(function(x){ return x.text || ''; }).join('');
@@ -1197,19 +1273,24 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
 
   async function claudeKey(req, key, onText){
     // Claude 5.x 預設會先思考，思考也算在 max_tokens 裡；上限放寬，只依實際用量計費
-    var b = { model: ls('lunyi-claude-model') || CLAUDE_MODEL, max_tokens: Math.max(req.max_tokens || 1500, 8000), messages: req.messages };
+    var cm = ls('lunyi-claude-model') || CLAUDE_MODEL;
+    var b = { model: cm, max_tokens: Math.max(req.max_tokens || 1500, 8000), messages: req.messages };
     if (req.system) b.system = req.system;
     if (onText) b.stream = true;
     var r;
     try { r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{ 'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' }, body: JSON.stringify(b), signal: req.signal }); }
     catch(e) { if (isAbort(e)) throw e; throw fail('連不到 Anthropic，請檢查網路'); }
     if (onText && r.ok) {
-      var acc = '', stop = '', er = '';
-      await sse(r, function(o){
-        if (o.type === 'content_block_delta' && o.delta && o.delta.type === 'text_delta') { acc += o.delta.text || ''; onText(acc); }
-        else if (o.type === 'message_delta' && o.delta && o.delta.stop_reason) stop = o.delta.stop_reason;
-        else if (o.type === 'error') er = (o.error && (o.error.message || o.error.type)) || 'error';
-      });
+      var acc = '', stop = '', er = '', um = null;
+      try {
+        await sse(r, function(o){
+          if (o.type === 'message_start' && o.message && o.message.usage) um = Object.assign({}, o.message.usage);
+          if (o.type === 'message_delta' && o.usage) um = Object.assign(um || {}, o.usage);
+          if (o.type === 'content_block_delta' && o.delta && o.delta.type === 'text_delta') { acc += o.delta.text || ''; onText(acc); }
+          else if (o.type === 'message_delta' && o.delta && o.delta.stop_reason) stop = o.delta.stop_reason;
+          else if (o.type === 'error') er = (o.error && (o.error.message || o.error.type)) || 'error';
+        });
+      } finally { claudeUse(um, 'claude', cm, req.tag); }
       if (er) throw fail(/overloaded/i.test(er) ? 'Claude 目前忙碌，請稍後再試' : 'Claude：' + er);
       if (!acc && stop === 'max_tokens') throw fail('Claude 的回應被截斷，請縮短內容或換模型');
       return acc;
@@ -1219,6 +1300,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     if (r.status === 404) throw need('找不到 Claude 模型，請到「設定 → 進階」修改模型名稱', 'adv');
     if (r.status === 429 || r.status === 529) throw fail('Claude 目前忙碌，請稍後再試');
     if (!r.ok) throw fail('Claude：' + errMsg(j, r));
+    claudeUse(j && j.usage, 'claude', cm, req.tag);
     var out = (j && j.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
     if (!out && j && j.stop_reason === 'max_tokens') throw fail('Claude 的回應被截斷，請縮短內容或換模型');
     return out;
@@ -1236,6 +1318,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     var j = await body(r);
     // 502 是 Anthropic 拒絕了請求（儲值用完、到了每月上限、金鑰沒綁工作區等），把原因顯示出來給管理者看
     if (!r.ok) throw fail('網站後端 AI：' + errMsg(j, r));
+    claudeUse(j && j.usage, 'backend', b.model, req.tag);
     var out = (j && j.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
     if (!out && j && j.stop_reason === 'max_tokens') throw fail('Claude 的回應被截斷，請縮短內容');
     return out;
@@ -1268,7 +1351,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     var key = sec('lunyi-apikey');
     if (p === 'claude' && key) return claudeKey(req, key, onText);
     var out;
-    var bare = req.signal ? Object.assign({}, req) : req; if (req.signal) delete bare.signal;
+    var bare = Object.assign({}, req); delete bare.signal; delete bare.tag;
     if (native && (p === 'native' || p === 'claude')) out = await native.complete(bare);
     else out = await backend(req);
     if (onText && out) onText(out);
@@ -2142,6 +2225,9 @@ class Component extends DCLogic {
     this._bootDirty = !!this.lsGet('lunyi-sync-dirty');
     this._needKey = e => { const d = e.detail || {}; this.toast((typeof d === 'string' ? d : d.msg) || '需要連結 AI'); this.openSettings(d.tab || 'ai'); };
     window.addEventListener('lunyi-need-key', this._needKey);
+    // 每次 AI 呼叫記下用量後更新上方的用量；剛用完的那幾秒顯示這次用了多少
+    this._usage = e => { const d = e && e.detail; clearTimeout(this._useT); if (d && (d.in || d.out)) { this.setState({ useFlash: d }); this._useT = setTimeout(() => this.setState({ useFlash: null }), 4000); } else this.forceUpdate(); };
+    window.addEventListener('lunyi-usage', this._usage);
     // 視窗變窄時側欄改成浮動抽屜
     this._rs = () => { const n = matchMedia('(max-width:900px)').matches, w = matchMedia('(min-width:1100px)').matches; if (n !== this.state.narrow || w !== this.state.wide) { const s = this.state, pg = n !== s.narrow && s.pdfOn && s.pdfState === 'ready' && this._pdf && this._pdf.pid === this._shown; this.setState({ narrow: n, wide: w, sbOpen: w, ...(pg ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) }); } };
     window.addEventListener('resize', this._rs);
@@ -2211,6 +2297,7 @@ class Component extends DCLogic {
     if (this.gClient()) loadScript(GSI).catch(() => {});
     // 其他分頁登入、登出或換帳號：更新頭像；換了文獻庫就跟著換；自動同步被關掉時取消這裡排著的上傳（每次上傳也會再檢查帳號）
     this._store = e => {
+      if (e.key === 'lunyi-usage' || e.key === 'lunyi-price') this.forceUpdate();
       if (e.key === 'lunyi-lib-acct' && (e.newValue || '') !== LIB_ACCT) return this.switchLib(e.newValue || '', null, true);
       if (e.key === 'lunyi-g-user') { let u = null; try { u = JSON.parse(e.newValue || 'null'); } catch (x) {} this.setState({ gUser: u }); }
       if (e.key === libKey('lunyi-sync-auto') && !this.syncOn()) { clearTimeout(this._push); this._push = null; }
@@ -3046,7 +3133,7 @@ class Component extends DCLogic {
     const srcZh = m.src === 'zh', sel = srcZh ? m.zt : m.et;
     let out;
     // 背景的對齊：AI 沒設定好時不跳出設定，這次開啟網站內也不再試
-    try { out = await window.claude.complete({ quiet: true, system: SYS_ALIGN, max_tokens: 300, messages: [{ role: 'user', content: `原文：\n${x.en}\n\n中文翻譯：\n${x.zh}\n\n使用者在${srcZh ? '中文翻譯' : '原文'}畫了：「${sel}」\n請從${srcZh ? '原文' : '中文翻譯'}裡找出意思對應的那一小段。` }] }); } catch (e) { if (e && e.code === 'NO_KEY') this._refineOff = this.aiSig(); return; }
+    try { out = await window.claude.complete({ quiet: true, tag: 'align', system: SYS_ALIGN, max_tokens: 300, messages: [{ role: 'user', content: `原文：\n${x.en}\n\n中文翻譯：\n${x.zh}\n\n使用者在${srcZh ? '中文翻譯' : '原文'}畫了：「${sel}」\n請從${srcZh ? '原文' : '中文翻譯'}裡找出意思對應的那一小段。` }] }); } catch (e) { if (e && e.code === 'NO_KEY') this._refineOff = this.aiSig(); return; }
     const w = String((J(out) || {}).match || '').trim(); if (!w) return;
     const p = this.find(pid), y = p && p.paras[i], mm = y && (y.marks || []).find(o => o.id === id);
     if (!mm || y.en !== x.en || y.zh !== x.zh || mm.fit !== 'sent') return;
@@ -3156,7 +3243,7 @@ class Component extends DCLogic {
     const { map, changed } = slotMap(this.slotNames(), this.state.fslots);
     if (changed) this.setState({ fslots: map });
   }
-  componentWillUnmount() { this.pdfClose(); document.removeEventListener('pointerdown', this._mdn, true); document.removeEventListener('pointerup', this._mup, true); clearTimeout(this._selT); document.removeEventListener('mouseup', this._selUp); document.removeEventListener('touchend', this._selUp); document.removeEventListener('keyup', this._selKey); document.removeEventListener('selectionchange', this._selChg); document.removeEventListener('scroll', this._hlScroll, true); if (this._ro) this._ro.disconnect(); window.removeEventListener('lunyi-need-key', this._needKey); window.removeEventListener('resize', this._rs); window.removeEventListener('resize', this._rsL); cancelAnimationFrame(this._fitL); window.removeEventListener('keydown', this._esc); window.removeEventListener('pointerdown', this._down); window.removeEventListener('storage', this._store); window.removeEventListener('pagehide', this._flush); window.removeEventListener('beforeunload', this._bu); window.removeEventListener('popstate', this._pop); document.removeEventListener('visibilitychange', this._vis); this._flush && this._flush(); clearTimeout(this._push); clearTimeout(this._qT); }
+  componentWillUnmount() { this.pdfClose(); document.removeEventListener('pointerdown', this._mdn, true); document.removeEventListener('pointerup', this._mup, true); clearTimeout(this._selT); document.removeEventListener('mouseup', this._selUp); document.removeEventListener('touchend', this._selUp); document.removeEventListener('keyup', this._selKey); document.removeEventListener('selectionchange', this._selChg); document.removeEventListener('scroll', this._hlScroll, true); if (this._ro) this._ro.disconnect(); window.removeEventListener('lunyi-need-key', this._needKey); window.removeEventListener('lunyi-usage', this._usage); clearTimeout(this._useT); window.removeEventListener('resize', this._rs); window.removeEventListener('resize', this._rsL); cancelAnimationFrame(this._fitL); window.removeEventListener('keydown', this._esc); window.removeEventListener('pointerdown', this._down); window.removeEventListener('storage', this._store); window.removeEventListener('pagehide', this._flush); window.removeEventListener('beforeunload', this._bu); window.removeEventListener('popstate', this._pop); document.removeEventListener('visibilitychange', this._vis); this._flush && this._flush(); clearTimeout(this._push); clearTimeout(this._qT); }
   lsGet(k) { try { return localStorage.getItem(libKey(k)) || ''; } catch (e) { return ''; } }
   lsSet(k, v) { try { k = libKey(k); v ? localStorage.setItem(k, v) : localStorage.removeItem(k); return true; } catch (e) { return false; } }
   openSettings(tab) {
@@ -3773,7 +3860,7 @@ class Component extends DCLogic {
     return `@article{${key},\n  title   = {${bx(p.title)}},\n  author  = {${bx(this.bibAuthors(p.authors))}},\n  journal = {${bx(p.journal)}},\n  year    = {${p.year}}${p.volume ? `,\n  volume  = {${p.volume}}` : ''}${p.issue ? `,\n  number  = {${p.issue}}` : ''}${p.pages ? `,\n  pages   = {${bx(String(p.pages).replace(/[–—]/g, '--'))}}` : ''}${p.doi ? `,\n  doi     = {${p.doi}}` : ''}\n}`;
   }
 
-  async translateIdx(pid, idxs, force) {
+  async translateIdx(pid, idxs, force, tag) {
     const p = this.find(pid);
     if (!p || !idxs.length) return false;
     if (this.useBuiltin(force)) return this.translateBuiltin(pid, idxs);
@@ -3781,7 +3868,7 @@ class Component extends DCLogic {
     this.setState(s => { const b = { ...s.busy }; keys.forEach(k => b[k] = true); return { busy: b }; });
     let ok = false;
     try {
-      const r = await window.claude.complete({ system: SYS_TR, messages: [{ role: 'user', content: JSON.stringify(idxs.map(i => p.paras[i].en)) }], max_tokens: 4000 });
+      const r = await window.claude.complete({ tag: tag || 'translate', system: SYS_TR, messages: [{ role: 'user', content: JSON.stringify(idxs.map(i => p.paras[i].en)) }], max_tokens: 4000 });
       const arr = J(r);
       if (Array.isArray(arr) && arr.length) {
         ok = true;
@@ -3799,7 +3886,7 @@ class Component extends DCLogic {
       if (!window.confirm(`重新翻譯${what}（${idxs.length} 段）？原本的譯文會被新的取代，筆記與螢光不受影響。\n用 AI 翻譯大約會用 ${Math.round(tin / 1000)}k 輸入、${Math.round(tout / 1000)}k 輸出 token（算在你的金鑰帳號）。`)) return false;
     }
     this.setState({ tAll: pid }); let ok = true;
-    for (let j = 0; j < idxs.length; j += 5) if (!(await this.translateIdx(pid, idxs.slice(j, j + 5), this.hasCloud() ? 'ai' : undefined))) { ok = false; break; }
+    for (let j = 0; j < idxs.length; j += 5) if (!(await this.translateIdx(pid, idxs.slice(j, j + 5), this.hasCloud() ? 'ai' : undefined, 'retranslate'))) { ok = false; break; }
     this.setState({ tAll: null }); if (ok) this.toast(`已重新翻譯${what}`); return ok;
   }
   async translateAll(pid) {
@@ -3911,7 +3998,7 @@ class Component extends DCLogic {
     let meta = {}, aiErr = '';
     if (this.hasCloud()) {
       this.setState({ importStatus: 'AI 正在辨識標題、關鍵詞…' });
-      try { meta = J(await window.claude.complete({ system: SYS_META, messages: [{ role: 'user', content: ((head ? head + '\n' : '') + full).slice(0, 6000) }], max_tokens: 800 })) || {}; } catch (e) { aiErr = e.message || 'AI 沒有回應'; }
+      try { meta = J(await window.claude.complete({ tag: 'meta', system: SYS_META, messages: [{ role: 'user', content: ((head ? head + '\n' : '') + full).slice(0, 6000) }], max_tokens: 800 })) || {}; } catch (e) { aiErr = e.message || 'AI 沒有回應'; }
     }
     const id = 'p' + Date.now().toString(36);
     const paper = { id, title: f.title || meta.title || (s.pdf && s.pdf.name.replace(/\.pdf$/i, '')) || '未命名論文', authors: f.authors || meta.authors || '', journal: f.journal || meta.journal || '', year: f.year || String(meta.year || ''),
@@ -3983,7 +4070,7 @@ class Component extends DCLogic {
       patch(it.id, { status: 'run' });
       const src = this.bibText(p);
       let m = null, err = '', stop = false;
-      try { m = J(await window.claude.complete({ system: SYS_BIB, messages: [{ role: 'user', content: src }], max_tokens: 1500 })); } catch (e) { err = (e && e.message) || 'AI 沒有回應'; stop = !!(e && e.code === 'NO_KEY'); }
+      try { m = J(await window.claude.complete({ tag: 'bib', system: SYS_BIB, messages: [{ role: 'user', content: src }], max_tokens: 1500 })); } catch (e) { err = (e && e.message) || 'AI 沒有回應'; stop = !!(e && e.code === 'NO_KEY'); }
       if (!live()) return;
       // 金鑰或存取碼有問題：後面的也一定失敗，先停下來，不要每篇都重開一次設定
       if (stop) return this.setState(st => st.org && this._orgRun === run ? { org: { ...st.org, running: false, list: st.org.list.map(x => x.id === it.id ? { ...x, status: 'err', msg: err } : x.status === 'wait' ? { ...x, status: 'skip' } : x) } } : {});
@@ -4075,7 +4162,7 @@ class Component extends DCLogic {
     const live = () => this._askRun === run;
     let a, last = 0;
     try {
-      a = await window.claude.stream({ system: SYS_ASK, max_tokens: 1500, signal: ctl ? ctl.signal : undefined, messages: [{ role: 'user', content: intro }, { role: 'assistant', content: '了解，我會只根據這些內容回答並標註出處。' }, ...hist, { role: 'user', content: q }] }, t => {
+      a = await window.claude.stream({ tag: 'ask', system: SYS_ASK, max_tokens: 1500, signal: ctl ? ctl.signal : undefined, messages: [{ role: 'user', content: intro }, { role: 'assistant', content: '了解，我會只根據這些內容回答並標註出處。' }, ...hist, { role: 'user', content: q }] }, t => {
         if (!live()) return; const now = Date.now(); if (now - last < 60) { this._askLate = t; return; } last = now; this._askLate = null;
         this.setState({ askPart: t }, () => this.chatBottom());
       });
@@ -4455,7 +4542,7 @@ class Component extends DCLogic {
     const scopeChip = { name: scopeLbl, count: `${nIn} 篇`, real: this.isProj(s.folder), virt: s.folder === NOPROJ, swatch: sHas ? fColor(s.folder) : 'transparent', ring: sHas ? 'none' : 'inset 0 0 0 1px #bdb6a9',
       title: '換範圍：在側欄選全部論文、專案或未分類', aria: `目前範圍：${scopeLbl}，${nIn} 篇${searching ? '符合篩選' : ''}。按此到側欄換範圍`, onClick: () => this.pickScope() };
     // 設定視窗
-    const setTabs = [['account', '我的帳號', '◉'], ['ai', 'AI 模型', '✦'], ['sync', '同步與備份', '⇅'], ['adv', '進階', '⌘']]
+    const setTabs = [['account', '我的帳號', '◉'], ['ai', 'AI 模型', '✦'], ['usage', '用量', '∑'], ['sync', '同步與備份', '⇅'], ['adv', '進階', '⌘']]
       .map(([k, label, icon]) => ({ label, icon, current: s.setTab === k ? 'page' : 'false', bg: s.setTab === k ? '#e2ddd3' : 'transparent', weight: s.setTab === k ? 600 : 400, onClick: () => this.goTab(k) }));
     const tm = this.trMode();
     const trOpts = [['auto', '自動（建議）', '有連結雲端 AI 時用 AI 翻譯；沒有時改用瀏覽器內建翻譯，免登入也能翻。'],
@@ -4491,7 +4578,7 @@ class Component extends DCLogic {
       aiChip: aiShort ? `AI：${s.narrow ? aiShort.split(' ')[0] : aiShort}` : s.narrow ? '設定 AI' : HAS_TR ? '內建翻譯・按此設定 AI' : '設定 AI', aiDot: aiShort ? ACC : '#bdb6a9',
       aiChipTitle: `翻譯：${trName}；問答與自動辨識：${aiShort || '尚未連結'}`, openAiSettings: () => this.openSettings(aiShort ? 'ai' : 'adv'), openAdvSettings: () => this.openSettings('adv'), needCloud: !aiShort,
       openSettings: () => this.openSettings('account'), openBackup: () => this.openSettings('sync'), setTabs,
-      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', setAdv: s.setTab === 'adv',
+      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', setAdv: s.setTab === 'adv', setUsage: s.setTab === 'usage', ...this.usageVals(aiShort),
       goAdv: () => this.goTab('adv'),
       gStatus: g ? `已登入：${g.name}${g.email ? `（${g.email}）` : ''}` : this.gClient() ? '尚未登入 Google' : 'Google 登入暫時還沒開放',
       remember: s.remember, onRemember: e => this.setRemember(!!e.target.checked),
@@ -4649,6 +4736,54 @@ class Component extends DCLogic {
 
 
   // ---- 1e 比較矩陣：列是論文、欄是比較面向；AI 只根據原文擬稿並附段落出處，使用者確認後才算數 ----
+  // 用量：上方的小計數器與「設定 → 用量」分頁要用的值
+  usageVals(aiShort) {
+    const U = window.__lunyiUsage, s = this.state;
+    if (!U) return { useOn: false };
+    const all = U.read(), pr = U.prices(), fx = pr.fx || 32, today = U.dayKey(), month = today.slice(0, 7);
+    const LBL = { translate: '翻譯', retranslate: '重新翻譯', ask: 'AI 對話', matrix: '文獻矩陣', meta: '辨識書目資料', bib: '解析參考文獻', align: '螢光對齊', other: '其他' };
+    const tok = n => n < 1000 ? String(Math.round(n)) : n < 1e6 ? (n / 1000).toFixed(n < 1e4 ? 1 : 0) + 'k' : (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M';
+    const nt = usd => { const v = usd * fx; return 'NT$' + (v === 0 ? '0' : v < 0.1 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v).toLocaleString()); };
+    const sum = pick => { const t = [0, 0, 0, 0, 0, 0], by = {}; Object.keys(all.d).forEach(d => { if (!pick(d)) return; const day = all.d[d]; Object.keys(day).forEach(k => { const b = day[k], o = by[k] || (by[k] = [0, 0, 0, 0, 0, 0]); for (let i = 0; i < 6; i++) { t[i] += b[i] || 0; o[i] += b[i] || 0; } }); }); return { t, by }; };
+    const T = sum(d => d === today), M = sum(d => d.slice(0, 7) === month), A = sum(() => true);
+    const card = (label, x) => ({ label, cost: nt(x.t[5]), usd: `≈ US$${x.t[5].toFixed(x.t[5] < 1 ? 3 : 2)}`, calls: `${x.t[0]} 次呼叫`, tin: tok(x.t[1]), tout: tok(x.t[2] + x.t[3]), tthink: tok(x.t[3]) });
+    const mx = Math.max(1e-9, ...Object.values(M.by).map(b => b[5]));
+    const useRows = Object.entries(M.by).sort((a, b) => b[1][5] - a[1][5]).map(([k, b]) => ({ label: LBL[k] || k, cost: nt(b[5]), w: Math.max(2, Math.round(b[5] / mx * 100)) + '%', detail: `${b[0]} 次 · 輸入 ${tok(b[1])} · 輸出 ${tok(b[2] + b[3])}` }));
+    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = U.dayKey(d), day = all.d[k] || {}; let c = 0, n = 0; Object.values(day).forEach(b => { c += b[5]; n += b[1] + b[2] + b[3]; }); days.push({ k, c, n }); }
+    const dmx = Math.max(1e-9, ...days.map(x => x.c));
+    const useDays = days.map(x => ({ label: x.k.slice(8), h: Math.round(x.c / dmx * 52) + 'px', bg: x.k === today ? 'oklch(0.45 0.1 200)' : '#bdb6a9', title: `${x.k}：${nt(x.c)}，${tok(x.n)} token` }));
+    const L = all.last, ago = L ? Math.round((Date.now() - L.t) / 60000) : 0;
+    const useLast = L ? `${LBL[L.tag] || L.tag}（${L.model || L.p}），輸入 ${tok(L.in)}${L.cache ? `（快取 ${tok(L.cache)}）` : ''}、輸出 ${tok(L.out)}${L.think ? `、思考 ${tok(L.think)}` : ''}，約 ${nt(L.usd)}，${ago < 1 ? '剛剛' : ago < 60 ? ago + ' 分鐘前' : new Date(L.t).toLocaleString()}` : '';
+    // 一篇論文實測約 25k 輸入、42k 輸出
+    const r = U.rate('gemini', today), r2 = U.rate('gemini', pr.g2Date), paper = rr => (25000 * rr[0] + 42000 * rr[1]) / 1e6;
+    const usePaper = `以 Gemini 估算，一篇論文（匯入、翻譯整篇約 25k 輸入、42k 輸出 token）目前約 ${nt(paper(r))}${today < pr.g2Date ? `，${pr.g2Date} 起約 ${nt(paper(r2))}` : ''}。匯率 1 美元 = ${fx} 新台幣。`;
+    const F = [['fx', '匯率（新台幣／美元）'], ['gIn', 'Gemini 輸入'], ['gOut', 'Gemini 輸出＋思考'], ['gCache', 'Gemini 快取讀取'], ['g2Date', 'Gemini 新價格生效日'], ['g2In', '新價格：輸入'], ['g2Out', '新價格：輸出＋思考'], ['g2Cache', '新價格：快取讀取'], ['cIn', 'Claude 輸入'], ['cOut', 'Claude 輸出（含思考）'], ['cCache', 'Claude 快取讀取']];
+    const draft = s.priceDraft || {};
+    const usePriceFields = F.map(([k, label]) => ({ label, value: k in draft ? draft[k] : String(pr[k]), onChange: e => { const v = e.target.value; this.setState(st => ({ priceDraft: { ...(st.priceDraft || {}), [k]: v }, priceMsg: '' })); } }));
+    const savePrices = () => {
+      const o = { ...pr }; let bad = '';
+      F.forEach(([k, label]) => { if (!(k in draft)) return; const v = String(draft[k]).trim();
+        if (k === 'g2Date') { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = v; else bad = bad || `${label}要寫成 2027-01-01 這種格式`; }
+        else { const n = Number(v); if (v !== '' && isFinite(n) && n >= 0 && !(k === 'fx' && n === 0)) o[k] = n; else bad = bad || `「${label}」要填數字`; } });
+      if (bad) return this.setState({ priceMsg: bad });
+      U.setPrices(o); this.setState({ priceDraft: null, priceMsg: '已儲存，之後的呼叫用新單價計算' });
+    };
+    // 上方計數器：本月費用與 token；剛呼叫完的 4 秒顯示這次的量
+    const fl = s.useFlash, mTok = M.t[1] + M.t[2] + M.t[3];
+    const has = !!aiShort || A.t[0] > 0;
+    const useChip = fl ? `+${tok(fl.in + fl.out + fl.think)} tok · ${nt(fl.usd)}` : s.narrow ? nt(M.t[5]) : `本月 ${tok(mTok)} tok · ${nt(M.t[5])}`;
+    return {
+      useOn: has, useChip, useBg: fl ? 'oklch(0.95 0.025 200)' : 'transparent', useColor: fl ? 'oklch(0.36 0.09 200)' : '#625d55',
+      useTitle: `今天：${T.t[0]} 次、${tok(T.t[1])} 輸入／${tok(T.t[2] + T.t[3])} 輸出、約 ${nt(T.t[5])}\n本月：${M.t[0]} 次、${tok(M.t[1])} 輸入／${tok(M.t[2] + M.t[3])} 輸出、約 ${nt(M.t[5])}\n按此看各功能明細與設定單價`,
+      useAria: `AI 用量：本月約 ${tok(mTok)} token、${nt(M.t[5])}。按此看明細`,
+      openUsage: () => this.openSettings('usage'),
+      useCards: [card('今天', T), card(`本月（${month}）`, M), card('全部紀錄', A)],
+      useHasLast: !!L, useLast, useRows, useNoRows: !useRows.length, useDays, useDaysAria: '最近 14 天每天的估算費用：' + days.map(x => `${x.k.slice(5)} ${nt(x.c)}`).join('、'),
+      usePaper, usePriceFields, savePrices, priceMsg: s.priceMsg || '',
+      resetPrices: () => { U.setPrices(null); this.setState({ priceDraft: null, priceMsg: '已恢復預設單價' }); },
+      resetUsage: () => { if (window.confirm('清除這台瀏覽器記下的所有 AI 用量？')) { U.reset(); this.toast('已清除用量紀錄'); } }
+    };
+  }
   aiLabel() { const p = this.provider(); return p === 'gemini' ? `Gemini 金鑰 · ${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}` : p === 'claude' ? `Claude 金鑰 · ${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : ''; }
   mxColsAll() { const v = this.state.mxCols; return v && Array.isArray(v.cols) && v.cols.length ? v.cols : MX_DEFAULT; }
   mxVisCols() { return this.mxColsAll().filter(c => !c.hide); }
@@ -4731,7 +4866,7 @@ class Component extends DCLogic {
     const vocab = Object.fromEntries(cols.filter(c => c.tag).map(c => [c.id, this.mxVocab(c.id)]));
     const spec = cols.map(c => `- ${c.id}｜${c.label}｜${c.ask || '（依欄位名稱判斷）'}｜${c.tag ? `分類：${c.tag}（既有標籤：${vocab[c.id].length ? vocab[c.id].join('、') : '無'}）` : '不需要分類'}`).join('\n');
     const head = src.cut ? `段落（全文共 ${N} 段，以下只附上其中 ${src.cut[0]} 段；沒附上的段落不能引用）：` : `段落（全文共 ${N} 段）：`;
-    const r = await window.claude.complete({ system: SYS_MX, max_tokens: 3000, messages: [{ role: 'user', content: `論文：${p.title}（${shortName(p)}）\n要填的欄位（id｜名稱｜說明｜分類）：\n${spec}\n${head}\n${src.text}` }] });
+    const r = await window.claude.complete({ tag: 'matrix', system: SYS_MX, max_tokens: 3000, messages: [{ role: 'user', content: `論文：${p.title}（${shortName(p)}）\n要填的欄位（id｜名稱｜說明｜分類）：\n${spec}\n${head}\n${src.text}` }] });
     const m = J(r), obj = x => x && typeof x === 'object' && !Array.isArray(x);
     const cells = obj(m) ? (obj(m.cells) ? m.cells : m) : null;
     if (!cells) return { bad: true };
