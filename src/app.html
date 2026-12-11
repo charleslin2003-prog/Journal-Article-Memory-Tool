@@ -136,7 +136,7 @@ html{scroll-padding-top:calc(var(--ly-toph,96px) + 8px)}
 .ly-dash{padding:18px 16px 48px!important}
 .ly-kpis{grid-template-columns:1fr 1fr!important}
 .ly-dash-grid{grid-template-columns:minmax(0,1fr)!important}
-.ly-prow{grid-template-columns:minmax(0,1fr) 128px!important}
+.ly-prow{grid-template-columns:minmax(0,1fr) 72px 110px!important}
 .ly-frow{grid-template-columns:minmax(0,1fr) 72px 84px!important}.ly-pextra{display:none!important}
 .ly-kwrow{grid-template-columns:minmax(118px,40%) minmax(0,1fr)!important}
 .ly-setbox{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 24px)!important}
@@ -180,6 +180,9 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
         <input class="ly-search" sc-camel-on-change="{{ onQ }}" sc-camel-on-key-down="{{ onQKey }}" placeholder="搜尋論文" aria-label="搜尋標題、作者、關鍵詞、內文" style="display:block;width:100%;min-width:0;min-height:34px;border:1px solid #d6d0c4;border-radius:7px;background:#fff;font-size:14px;padding:5px 32px 5px 28px">
         <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ clearQ }}" aria-label="清除搜尋" title="清除搜尋" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#625d55;font-size:12px;width:26px;height:26px;border-radius:4px" style-hover="background:rgba(29,27,24,0.08)">✕</button></sc-if>
       </div>
+      <div class="ly-rfbar" role="group" aria-label="依閱讀狀態篩選" style="display:flex;gap:2px;background:#e6e1d8;padding:2px;border-radius:7px">
+        <sc-for list="{{ rfChips }}" as="rc" hint-placeholder-count="4"><button sc-camel-on-click="{{ rc.onClick }}" aria-pressed="{{ rc.pressed }}" title="{{ rc.title }}" style="flex:1 1 auto;min-width:0;border:0;border-radius:5px;padding:4px 4px;font-size:12px;white-space:nowrap;background:{{ rc.bg }};color:{{ rc.color }};font-weight:{{ rc.weight }};display:inline-flex;align-items:center;justify-content:center;gap:3px"><span aria-hidden="true" style="font-size:10px;color:{{ rc.glyphColor }}">{{ rc.glyph }}</span><span>{{ rc.label }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#625d55">{{ rc.n }}</span></button></sc-for>
+      </div>
     </div>
     <div style="flex:1;min-height:0;overflow:auto;padding:6px 8px 10px;border-top:1px solid #e6e1d8">
       <button class="ly-sbrow" data-scope="全部" data-sel="{{ allProj.sel }}" aria-current="{{ allProj.current }}" sc-camel-on-click="{{ allProj.onClick }}" title="全部論文"><span aria-hidden="true" style="width:18px;text-align:center;color:#625d55;font-weight:400">≡</span><span style="flex:1">全部論文</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#625d55;font-weight:400">{{ allProj.count }}</span></button>
@@ -218,7 +221,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           </sc-if>
           <sc-if value="{{ pj.open }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:1px;padding:1px 0 4px 22px">
-              <sc-for list="{{ pj.papers }}" as="pp" hint-placeholder-count="2"><button class="ly-sbrow ly-paperrow" sc-camel-on-click="{{ pp.onClick }}" title="{{ pp.full }}"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:{{ pp.dot }}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Noto Serif TC',serif;font-weight:{{ pp.weight }};color:{{ pp.color }}">{{ pp.title }}</span><span class="ly-sr">{{ pp.sr }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#625d55;flex-shrink:0">{{ pp.prog }}</span></button></sc-for>
+              <sc-for list="{{ pj.papers }}" as="pp" hint-placeholder-count="2"><button class="ly-sbrow ly-paperrow" sc-camel-on-click="{{ pp.onClick }}" title="{{ pp.full }}"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:{{ pp.dot }}"></span><span aria-hidden="true" title="{{ pp.rdSr }}" style="width:11px;flex-shrink:0;text-align:center;font-size:10px;line-height:1;color:{{ pp.rdColor }}">{{ pp.rdGlyph }}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Noto Serif TC',serif;font-weight:{{ pp.weight }};color:{{ pp.color }}">{{ pp.title }}</span><span class="ly-sr">{{ pp.rdSr }}{{ pp.sr }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#625d55;flex-shrink:0">{{ pp.prog }}</span></button></sc-for>
               <sc-if value="{{ pj.empty }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#625d55;padding:4px 8px">{{ pj.emptyText }}</div></sc-if>
             </div>
           </sc-if>
@@ -263,6 +266,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
         <span style="color:#37352f;font-weight:500">篩選中</span>
         <sc-if value="{{ fbarHasQ }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ fbarClearQ }}" title="清除搜尋" aria-label="{{ fbarQAria }}" style="border:1px solid oklch(0.45 0.1 200);background:#fff;color:oklch(0.36 0.09 200);border-radius:999px;padding:2px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">搜尋「{{ fbarQ }}」</span><span aria-hidden="true">✕</span></button></sc-if>
         <sc-if value="{{ hasKw }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ fbarClearKw }}" title="取消關鍵詞篩選" aria-label="{{ fbarKwAria }}" style="border:1px solid oklch(0.45 0.1 200);background:#fff;color:oklch(0.36 0.09 200);border-radius:999px;padding:2px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">關鍵詞「<span style="font-family:'IBM Plex Mono',monospace">{{ kwLabel }}</span>」</span><span aria-hidden="true">✕</span></button></sc-if>
+        <sc-if value="{{ fbarHasRf }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ fbarClearRf }}" title="取消閱讀狀態篩選" aria-label="取消「{{ fbarRf }}」的篩選" style="border:1px solid oklch(0.45 0.1 200);background:#fff;color:oklch(0.36 0.09 200);border-radius:999px;padding:2px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px"><span>只看{{ fbarRf }}</span><span aria-hidden="true">✕</span></button></sc-if>
         <span style="color:#625d55">{{ fbarCount }}</span>
       </div>
     </sc-if>
@@ -312,6 +316,12 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             </sc-if>
             <h1 class="ly-h1" style="font-family:'Noto Serif TC',serif;font-size:30px;line-height:1.3;font-weight:600;margin:10px 0 8px;text-wrap:pretty">{{ cur.title }}</h1>
             <div style="font-size:14px;color:#625d55">{{ cur.authors }}</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px">
+              <div role="group" aria-label="閱讀狀態" style="display:flex;gap:2px;background:#ece8e0;padding:3px;border-radius:6px">
+                <sc-for list="{{ rdBtns }}" as="rb" hint-placeholder-count="3"><button sc-camel-on-click="{{ rb.onClick }}" aria-pressed="{{ rb.pressed }}" style="border:0;padding:4px 12px;border-radius:4px;font-size:12px;background:{{ rb.bg }};color:{{ rb.color }};font-weight:{{ rb.weight }};display:inline-flex;align-items:center;gap:5px"><span aria-hidden="true" style="font-size:10px;color:{{ rb.glyphColor }}">{{ rb.glyph }}</span>{{ rb.label }}</button></sc-for>
+              </div>
+              <span style="font-size:12px;color:#625d55">{{ rdNote }}</span>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px">
               <sc-for list="{{ curTags }}" as="tg" hint-placeholder-count="2"><span style="font-size:12px;padding:3px 9px;border-radius:4px;background:#1d1b18;color:#faf9f6">{{ tg }}</span></sc-for>
               <sc-for list="{{ curKeywords }}" as="kw" hint-placeholder-count="3"><button sc-camel-on-click="{{ kw.onClick }}" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid #d6d0c4;background:transparent;white-space:nowrap" style-hover="border-color:#1d1b18">{{ kw.label }}</button></sc-for>
@@ -418,6 +428,11 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               </sc-for>
             </div>
             </sc-if>
+            <div class="ly-rdend" style="margin:28px 0 8px;padding:16px 18px;border:1px dashed #d6d0c4;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:13px;color:#37352f">
+              <span style="flex:1 1 220px">{{ rdEndText }}</span>
+              <sc-if value="{{ rdEndBtn }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ rdEndDone }}" class="ly-darkbtn" style="border:0;background:#1d1b18;color:#faf9f6;border-radius:6px;padding:7px 16px;font-size:13px">✓ 讀完了，標為已讀</button></sc-if>
+              <sc-if value="{{ rdEndUndo }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ rdEndBack }}" style="border:1px solid #d6d0c4;background:#fff;border-radius:6px;padding:6px 14px;font-size:12px">改回閱讀中</button></sc-if>
+            </div>
           </article>
         </sc-if>
         <sc-if value="{{ noPaper }}" hint-placeholder-val="{{ false }}"><div style="height:100%;display:grid;place-items:center;color:#625d55;font-size:14px;text-align:center;padding:24px"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:420px;line-height:1.7">{{ noPaperText }}<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button sc-camel-on-click="{{ openAdd }}" style="border:0;padding:8px 16px;border-radius:6px;background:#1d1b18;color:#faf9f6;font-size:13px">＋ 新增論文</button><sc-if value="{{ scopeEmpty }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onScopeEmpty }}" style="border:1px solid #d6d0c4;padding:8px 16px;border-radius:6px;background:#fff;font-size:13px">{{ scopeEmptyLabel }}</button></sc-if></div></div></div></sc-if>
@@ -732,7 +747,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           </div>
         </sc-if>
         <sc-if value="{{ dashStats }}" hint-placeholder-val="{{ true }}">
-        <div class="ly-kpis" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">
+        <div class="ly-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
           <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
             <div style="background:#fff;border:1px solid #e2ddd3;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0">
               <span style="font-size:12px;color:#625d55">{{ k.label }}</span>
@@ -806,19 +821,26 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             {{ kwChart }}
           </section>
           <section style="background:#fff;border:1px solid #e2ddd3;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0">
-            <div><div style="font-size:14px;font-weight:500">閱讀進度</div><div style="font-size:12px;color:#625d55;margin-top:2px">翻譯進度最低的排最上面，點一下在閱讀器開啟</div></div>
+            <div><div style="font-size:14px;font-weight:500">閱讀進度</div><div style="font-size:12px;color:#625d55;margin-top:2px">未讀、閱讀中排前面，再依翻譯進度；點標題在閱讀器開啟，點狀態切換 未讀 → 閱讀中 → 已讀</div></div>
+            <div role="group" aria-label="批次標記閱讀狀態" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#625d55">
+              <span>{{ rdBulkLabel }}</span>
+              <button sc-camel-on-click="{{ rdBulkDone }}" style="border:1px solid #d6d0c4;background:#fff;border-radius:5px;padding:3px 10px;font-size:12px"><span aria-hidden="true" style="color:oklch(0.5 0.11 150)">✓ </span>已讀</button>
+              <button sc-camel-on-click="{{ rdBulkUnread }}" style="border:1px solid #d6d0c4;background:#fff;border-radius:5px;padding:3px 10px;font-size:12px"><span aria-hidden="true" style="color:oklch(0.55 0.14 250)">● </span>未讀</button>
+              <sc-if value="{{ rdGuessOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ rdGuess }}" title="{{ rdGuessTitle }}" style="border:1px solid oklch(0.45 0.1 200);color:oklch(0.36 0.09 200);background:#fff;border-radius:5px;padding:3px 10px;font-size:12px">{{ rdGuessLabel }}</button></sc-if>
+            </div>
             <div style="display:flex;flex-direction:column;max-height:330px;overflow:auto">
-              <div aria-hidden="true" class="ly-prow" style="display:grid;grid-template-columns:minmax(0,1fr) 128px 36px 36px 36px;gap:10px;padding:0 6px 6px;border-bottom:1px solid #e2ddd3;font-size:11px;color:#625d55;position:sticky;top:0;background:#fff">
-                <span>論文</span><span>翻譯</span><span class="ly-pextra" style="text-align:right">螢光</span><span class="ly-pextra" style="text-align:right">筆記</span><span class="ly-pextra" style="text-align:right">被引</span>
+              <div aria-hidden="true" class="ly-prow" style="display:grid;grid-template-columns:minmax(0,1fr) 72px 128px 36px 36px 36px;gap:10px;padding:0 6px 6px;border-bottom:1px solid #e2ddd3;font-size:11px;color:#625d55;position:sticky;top:0;background:#fff">
+                <span>論文</span><span>狀態</span><span>翻譯</span><span class="ly-pextra" style="text-align:right">螢光</span><span class="ly-pextra" style="text-align:right">筆記</span><span class="ly-pextra" style="text-align:right">被引</span>
               </div>
               <sc-for list="{{ dashRows }}" as="r" hint-placeholder-count="4">
-                <button class="ly-prow" sc-camel-on-click="{{ r.onClick }}" title="{{ r.full }}" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:minmax(0,1fr) 128px 36px 36px 36px;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid #efebe4;background:transparent;padding:8px 6px;font-size:13px" style-hover="background:#f4f2ed">
-                  <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:8px;height:8px;border-radius:2px;background:{{ r.swatch }};box-shadow:{{ r.swRing }};flex-shrink:0"></span><span style="font-family:'Noto Serif TC',serif;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span></span>
+                <div class="ly-prow" style="display:grid;grid-template-columns:minmax(0,1fr) 72px 128px 36px 36px 36px;gap:10px;align-items:center;border-bottom:1px solid #efebe4;padding:4px 6px;font-size:13px" style-hover="background:#f4f2ed">
+                  <button sc-camel-on-click="{{ r.onClick }}" title="{{ r.full }}" aria-label="{{ r.aria }}" style="display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;padding:4px 0;text-align:left;font-size:13px"><span style="width:8px;height:8px;border-radius:2px;background:{{ r.swatch }};box-shadow:{{ r.swRing }};flex-shrink:0"></span><span style="font-family:'Noto Serif TC',serif;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span></button>
+                  <button sc-camel-on-click="{{ r.onRd }}" aria-label="{{ r.rdAria }}" title="按一下切換：未讀 → 閱讀中 → 已讀" style="border:1px solid #e2ddd3;background:#fff;border-radius:999px;padding:2px 6px;font-size:11.5px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#37352f"><span aria-hidden="true" style="font-size:10px;color:{{ r.rdColor }}">{{ r.rdGlyph }}</span>{{ r.rdLabel }}</button>
                   <span style="display:flex;align-items:center;gap:7px"><span style="flex:1;height:6px;border-radius:3px;background:oklch(0.92 0.03 200);overflow:hidden"><span style="display:block;height:100%;width:{{ r.pct }};background:oklch(0.45 0.1 200);border-radius:3px"></span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#625d55;font-variant-numeric:tabular-nums;min-width:46px;white-space:nowrap;text-align:right">{{ r.prog }}</span></span>
                   <span class="ly-pextra" style="font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:right;font-variant-numeric:tabular-nums">{{ r.hl }}</span>
                   <span class="ly-pextra" style="font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:right;font-variant-numeric:tabular-nums">{{ r.notes }}</span>
                   <span class="ly-pextra" style="font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:right;font-variant-numeric:tabular-nums">{{ r.cited }}</span>
-                </button>
+                </div>
               </sc-for>
               <sc-if value="{{ dashEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 6px;font-size:13px;color:#625d55">沒有符合的論文。</div></sc-if>
             </div>
@@ -2132,6 +2154,14 @@ const chartEmpty = text => ce('div', { style: { padding: '28px 0', fontSize: 13,
 
 // ---- 專案：論文都在「全部論文」，專案只是挑出跟某個研究方向有關的論文；同一篇可以屬於多個專案 ----
 const NOPROJ = '未分類';
+// 閱讀狀態：p.rd = { s: 'reading' | 'done' | '', at }；沒有 rd 或 s 為空就是未讀（新加入、收件匣進來的論文都是未讀）。
+// 跟著論文同步；兩台裝置都改過時，at 較新的留下
+const RD = { unread: '未讀', reading: '閱讀中', done: '已讀' };
+const RD_NEXT = { unread: 'reading', reading: 'done', done: 'unread' };
+const rdOf = p => p && p.rd && (p.rd.s === 'reading' || p.rd.s === 'done') ? p.rd.s : 'unread';
+const rdAt = p => (p && p.rd && Number(p.rd.at)) || 0;
+const RD_GLYPH = { unread: '●', reading: '◐', done: '✓' };
+const RD_COLOR = { unread: 'oklch(0.55 0.14 250)', reading: 'oklch(0.6 0.13 70)', done: 'oklch(0.5 0.11 150)' };
 const projOf = p => Array.isArray(p.projects) ? p.projects : (p.folder && p.folder !== NOPROJ && p.folder !== '全部' ? [p.folder] : []);
 // 舊資料只有 folder（一篇一個專案）：轉成 projects 陣列；folder 留著給舊版讀
 const normProj = p => { const projects = [...new Set(projOf(p).filter(x => typeof x === 'string' && x && x !== '全部' && x !== NOPROJ))]; return { ...p, projects, folder: projects[0] || NOPROJ }; };
@@ -2208,7 +2238,7 @@ class Component extends DCLogic {
     // 文獻庫在 componentDidMount 時從 IndexedDB 讀進來（boot）；讀完以前是空的，畫面蓋著「正在開啟文獻庫」，也不會存檔或同步
     const d = { papers: [] };
     return { papers: d.papers, links: d.links || [], notes: d.notes || [], qa: d.qa || [], gone: d.gone || [], sel: d.papers[0] && d.papers[0].id,
-      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
+      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', rf: '', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
       ask: '', asking: false, askQ: '', askOne: null, askPart: '', askErr: null, chatOne: false, chatHit: null, busy: {}, tAll: null, showAdd: false, showSet: false, keyDraft: '', codeDraft: '', addTab: 'pdf', form: { ...EMPTY_FORM }, pdf: null, pdfStatus: '', importStatus: '',
       linkTarget: '', linkNote: '', toast: '', toastAct: '', chatLive: '', editMeta: null, intro: !this.lsGet('lunyi-intro-seen'), ...this.gInitState(), tokenDraft: '', gistDraft: '', syncStatus: '', toastLink: '', aiDraft: 'claude', gemKeyDraft: '', gemModelDraft: '', clientDraft: '', syncTarget: 'drive',
       gUser: null, driveQ: '', driveFiles: [], driveMsg: '', drivePicked: '', planOpen: false, planAt: '', hov: null, kw: '', kwFocus: false, fslots: d.fslots || {},
@@ -3261,7 +3291,7 @@ class Component extends DCLogic {
     const { map, changed } = slotMap(this.slotNames(), this.state.fslots);
     if (changed) this.setState({ fslots: map });
   }
-  componentWillUnmount() { this.pdfClose(); document.removeEventListener('pointerdown', this._mdn, true); document.removeEventListener('pointerup', this._mup, true); clearTimeout(this._selT); document.removeEventListener('mouseup', this._selUp); document.removeEventListener('touchend', this._selUp); document.removeEventListener('keyup', this._selKey); document.removeEventListener('selectionchange', this._selChg); document.removeEventListener('scroll', this._hlScroll, true); if (this._ro) this._ro.disconnect(); window.removeEventListener('lunyi-need-key', this._needKey); window.removeEventListener('lunyi-usage', this._usage); clearTimeout(this._useT); window.removeEventListener('resize', this._rs); window.removeEventListener('resize', this._rsL); cancelAnimationFrame(this._fitL); window.removeEventListener('keydown', this._esc); window.removeEventListener('pointerdown', this._down); window.removeEventListener('storage', this._store); window.removeEventListener('pagehide', this._flush); window.removeEventListener('beforeunload', this._bu); window.removeEventListener('popstate', this._pop); document.removeEventListener('visibilitychange', this._vis); this._flush && this._flush(); clearTimeout(this._push); clearTimeout(this._qT); }
+  componentWillUnmount() { this.pdfClose(); document.removeEventListener('pointerdown', this._mdn, true); document.removeEventListener('pointerup', this._mup, true); clearTimeout(this._selT); document.removeEventListener('mouseup', this._selUp); document.removeEventListener('touchend', this._selUp); document.removeEventListener('keyup', this._selKey); document.removeEventListener('selectionchange', this._selChg); document.removeEventListener('scroll', this._hlScroll, true); if (this._ro) this._ro.disconnect(); window.removeEventListener('lunyi-need-key', this._needKey); window.removeEventListener('lunyi-usage', this._usage); clearTimeout(this._useT); window.removeEventListener('resize', this._rs); window.removeEventListener('resize', this._rsL); cancelAnimationFrame(this._fitL); window.removeEventListener('keydown', this._esc); window.removeEventListener('pointerdown', this._down); window.removeEventListener('storage', this._store); window.removeEventListener('pagehide', this._flush); window.removeEventListener('beforeunload', this._bu); window.removeEventListener('popstate', this._pop); document.removeEventListener('visibilitychange', this._vis); this._flush && this._flush(); clearTimeout(this._push); clearTimeout(this._qT); clearTimeout(this._rdT); }
   lsGet(k) { try { return localStorage.getItem(libKey(k)) || ''; } catch (e) { return ''; } }
   lsSet(k, v) { const k0 = k; try { k = libKey(k); v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { return false; } if (PREF_SET.has(k0)) this.prefTouched(k0); return true; }
   openSettings(tab) {
@@ -3369,8 +3399,10 @@ class Component extends DCLogic {
       const edited = l => sy ? sy.has(l.id) && fpOf(l) !== sy.get(l.id) : !!(base && base.get(l.id) !== l);
       const inc = inc0.map(p => { const l = local.get(p.id);
         // 上次同步之後在這台改過、還沒上傳的論文：保留這台的（格子仍逐格合併）
-        if (l && ((o.sync && edited(l)) || (o.keep && o.keep(l)))) { kept.add(p.id); const m = l.mx || p.mx ? mergeMx(l.mx, p.mx) : null; return m && JSON.stringify(m) !== JSON.stringify(l.mx) ? { ...l, mx: m } : l; }
-        const lm = l && l.mx ? Object.fromEntries(Object.entries(l.mx).filter(([, x]) => !(x && x.at === SEED_AT))) : null, q = l && (lm || p.mx) ? { ...p, mx: mergeMx(lm, p.mx) } : p;
+        if (l && ((o.sync && edited(l)) || (o.keep && o.keep(l)))) { kept.add(p.id); const m = l.mx || p.mx ? mergeMx(l.mx, p.mx) : null; const k = m && JSON.stringify(m) !== JSON.stringify(l.mx) ? { ...l, mx: m } : l; return rdAt(p) > rdAt(k) ? { ...k, rd: p.rd } : k; }
+        const lm = l && l.mx ? Object.fromEntries(Object.entries(l.mx).filter(([, x]) => !(x && x.at === SEED_AT))) : null, q0 = l && (lm || p.mx) ? { ...p, mx: mergeMx(lm, p.mx) } : p;
+        // 閱讀狀態取較新的那邊
+        const q = l && rdAt(l) > rdAt(q0) ? { ...q0, rd: l.rd } : q0;
         // 內容完全一樣就沿用原本的物件，存檔時不必重寫這篇
         return l && JSON.stringify(l) === JSON.stringify(q) ? l : q; });
       const ids = new Set(inc.map(p => p.id));
@@ -4006,6 +4038,17 @@ class Component extends DCLogic {
   toast(msg, link, ms) { if (this._toastFn && Date.now() < (this._undoUntil || 0)) return this.setState({ toast: `${msg}；${this._actMsg || ''}`, toastLink: link || '' }); this._toastFn = null; this.setState({ toast: msg, toastLink: link || '', toastAct: '' }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '', toastLink: '' }), ms || (link ? 9000 : 2600)); }
   find(id) { return this.state.papers.find(p => p.id === id); }
   upd(id, fn) { this.setState(s => ({ papers: s.papers.map(p => p.id === id ? fn(p) : p) })); }
+  // 設定閱讀狀態（一篇或多篇）；可以復原，復原也帶新的時間，別台裝置同步時一樣會跟著改回來
+  setRead(ids, st, o = {}) {
+    const want = new Set([].concat(ids)), ch = this.state.papers.filter(p => want.has(p.id) && rdOf(p) !== st);
+    if (!ch.length) { if (!o.quiet) this.toast(want.size > 1 ? `這些論文都已經是「${RD[st]}」` : `已經是「${RD[st]}」`); return 0; }
+    const back = new Map(ch.map(p => [p.id, p.rd ? p.rd.s || '' : ''])), now = Date.now();
+    this.setState(s => ({ papers: s.papers.map(p => back.has(p.id) ? { ...p, rd: { s: st === 'unread' ? '' : st, at: now } } : p) }));
+    if (o.quiet) return ch.length;
+    const msg = ch.length === 1 ? `「${ch[0].title.slice(0, 30)}${ch[0].title.length > 30 ? '…' : ''}」標為${RD[st]}` : `已把 ${ch.length} 篇標為${RD[st]}`;
+    this.toastGo(msg, '復原', () => { const t = Date.now(); this.setState(s => ({ papers: s.papers.map(p => back.has(p.id) ? { ...p, rd: { s: back.get(p.id), at: t } } : p) })); }, 8000);
+    return ch.length;
+  }
   // 打開一篇論文。不在目前範圍的論文要換範圍才看得到（換成點的那個專案，否則全部論文），換了就明白說；
   // AI 對話例外：範圍決定 AI 讀哪些論文，不跟著換，右側照樣顯示原文
   open(id, layout, nm) {
@@ -4015,6 +4058,9 @@ class Component extends DCLogic {
     this._chatOut = L === 'chat' && p && !this.inScope(s.folder)(p) ? id : null;
     this.setState(st => ({ projOpen: p ? { ...st.projOpen, [nm && this.inScope(nm)(p) ? nm : projOf(p).includes(folder) ? folder : projOf(p)[0] || NOPROJ]: true } : st.projOpen, sel: id, selFrom: nm || null, selPara: null, noteDraft: '', layout: L, hov: null, folder }));
     if (folder !== s.folder) this.toast(`這篇不在「${this.scopeName(s.folder)}」裡，已切換範圍到「${this.scopeName(folder)}」`);
+    // 在閱讀器打開一篇未讀的論文、停留 20 秒（分頁在前景）就自動標為「閱讀中」；只點過去看一眼不算
+    clearTimeout(this._rdT);
+    if (L === 'reader' && p && rdOf(p) === 'unread') this._rdT = setTimeout(() => { const q = this.find(id); if (q && rdOf(q) === 'unread' && this.state.sel === id && this.state.layout === 'reader' && document.visibilityState === 'visible') this.setRead(id, 'reading', { quiet: true }); }, 20000);
   }
   scopeName(f) { return f === '全部' || !f ? '全部論文' : f; }
   async copy(text, label) {
@@ -4699,7 +4745,7 @@ class Component extends DCLogic {
       this.setState({ layout: k, hov: null }); };
     const layoutTabs = [['dash', '總覽'], ['reader', '閱讀器'], ['graph', '關聯圖譜'], ['matrix', '比較矩陣'], ['chat', 'AI 對話']]
       .map(([k, label]) => ({ label, current: L === k ? 'page' : 'false', onClick: navTo(k) }));
-    const qIds = new Set(qAll.map(x => x.id)), searching = !!(ql || s.kw);
+    const qIds = new Set(qAll.map(x => x.id)), searching = !!(ql || s.kw || s.rf);
     const treeNames = [...this.projectNames(), ...(s.papers.some(p => !projOf(p).length) || s.folder === NOPROJ ? [NOPROJ] : [])];
     // 目前論文的圓點只標一個分支：剛才點的那個專案，否則是目前範圍、或它的第一個專案
     const branches = p => projOf(p).length ? projOf(p) : [NOPROJ];
@@ -4718,7 +4764,8 @@ class Component extends DCLogic {
         bibLabel: `複製 BibTeX（${inProj.length} 篇）`, onBib: () => { this.setState({ projMenu: null }, () => this.focusSoon(() => { const b = this.projBtn(nm); return b && b.parentElement.querySelector('button[aria-label$="的選項"]'); })); this.copyBibList(inProj, `「${nm}」`, `「${nm}」還沒有論文`); },
         onRenameKey: e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); this.renameProj(nm); } else if (e.key === 'Escape') { e.stopPropagation(); this.setState({ projMenu: null }, () => this.focusSoon(() => { const b = this.projBtn(nm); return b && b.parentElement.querySelector('button[aria-label$="的選項"]'); })); } },
         papers: vis.map(x => { const on = !!cur && cur.id === x.id && nm === curKey, done = x.paras.filter(y => y.zh).length, tot = x.paras.length;
-          return { title: x.title, full: `${x.title}（${shortName(x)}，已譯 ${done}/${tot} 段）`, prog: done < tot ? `待譯 ${tot - done}` : '', dot: on ? ACC : 'transparent', weight: on ? 600 : 400, color: on ? '#1d1b18' : '#37352f', sr: on ? '（目前論文）' : '', onClick: () => this.openPaper(x.id, nm) }; }),
+          const rs = rdOf(x);
+          return { title: x.title, full: `${x.title}（${shortName(x)}，${RD[rs]}，已譯 ${done}/${tot} 段）`, rdGlyph: RD_GLYPH[rs], rdColor: RD_COLOR[rs], rdSr: `（${RD[rs]}）`, prog: done < tot ? `待譯 ${tot - done}` : '', dot: on ? ACC : 'transparent', weight: on ? 600 : 400, color: on ? '#1d1b18' : '#37352f', sr: on ? '（目前論文）' : '', onClick: () => this.openPaper(x.id, nm) }; }),
         empty: !vis.length, emptyText: inProj.length ? '沒有符合搜尋的論文' : virt ? '還沒有論文' : '還沒有論文：到「總覽」從推薦加入' };
     });
     // 上方的範圍按鈕：目前在看哪些論文；按了到側欄換
@@ -5569,7 +5616,7 @@ class Component extends DCLogic {
       mxBusy: false, mxStop: () => {}, mxAiNote: '', mxNeedKey: false, mxStatus: '', mxRetryOn: false, mxRetry: () => {}, mxRetryLabel: '', mxColsOpen: false, mxColsPanel: null, mxMdOpen: false, mxMdPanel: null, mxStrip: null, mxBody: null, mxPanelOn: false, mxPanel: null };
     if (s.layout !== 'matrix') { this._mxMemoKey = null; return off; }
     const ai = this.aiLabel();
-    const key = [s.papers, s.notes, s.mxCols, s.folder, s.kw, ql, s.mxSort, s.mxTodo, s.mxTag, s.mxView, s.narrow, s.wide, s.mxSel, s.mxEv, s.mxSug, s.mxSugBusy, s.mxAllParas, s.mxRun, s.mxRedo, s.mxSrc, s.mxGapA, s.mxGapB, s.mxColsOpen, s.mxMdOpen, s.mxMd, s.mxNarrowCol, s.sel, s.fslots, s.mxView !== 'table' ? s.hov : null, ai, this._mxVer, this._mxColVer];
+    const key = [s.papers, s.notes, s.mxCols, s.folder, s.kw, s.rf, ql, s.mxSort, s.mxTodo, s.mxTag, s.mxView, s.narrow, s.wide, s.mxSel, s.mxEv, s.mxSug, s.mxSugBusy, s.mxAllParas, s.mxRun, s.mxRedo, s.mxSrc, s.mxGapA, s.mxGapB, s.mxColsOpen, s.mxMdOpen, s.mxMd, s.mxNarrowCol, s.sel, s.fslots, s.mxView !== 'table' ? s.hov : null, ai, this._mxVer, this._mxColVer];
     if (this._mxMemoKey && this._mxMemoKey.length === key.length && this._mxMemoKey.every((x, i) => x === key[i])) return this._mxMemoVal;
     const cols = this.mxVisCols(), allCols = this.mxColsAll(), rows = this.mxRowsOf(filtered, cols), scope = s.folder === '全部' ? '全部論文' : s.folder;
     this._mxRowIds = rows.map(p => p.id);
@@ -5816,7 +5863,9 @@ class Component extends DCLogic {
     this._adopt = L === 'reader' && cur && cur.id !== s.sel ? cur.id : null;
     const ql = s.q.trim().toLowerCase();
     // 篩選三層：專案範圍、關鍵詞（完全相同才算）、搜尋字（全文）
-    const match = p => (!s.kw || p.keywords.some(k => norm(k) === s.kw)) && (!ql || [p.title, p.authors, p.journal, ...(p.tags || []), ...p.keywords, ...p.paras.map(x => x.en + x.zh)].join(' ').toLowerCase().includes(ql));
+    const match0 = p => (!s.kw || p.keywords.some(k => norm(k) === s.kw)) && (!ql || [p.title, p.authors, p.journal, ...(p.tags || []), ...p.keywords, ...p.paras.map(x => x.en + x.zh)].join(' ').toLowerCase().includes(ql));
+    // 第四層：閱讀狀態（側欄的 全部／未讀／閱讀中／已讀）
+    const match = p => match0(p) && (!s.rf || rdOf(p) === s.rf);
     const qAll = s.papers.filter(match);
     const filtered = qAll.filter(inScope);
     const folderNames = this.projectNames();
@@ -6004,16 +6053,19 @@ class Component extends DCLogic {
     const tPct = pTot ? Math.floor(pDone / pTot * 100) : 0;
     const kpis = [
       { label: '論文', value: `${filtered.length} 篇`, sub: this.isProj(s.folder) ? `${filtered.filter(p => projOf(p).length > 1).length} 篇也在其他專案` : `分布在 ${new Set(filtered.flatMap(projOf)).size} 個專案` },
+      (() => { const n = filtered.length, d = filtered.filter(p => rdOf(p) === 'done').length, g = filtered.filter(p => rdOf(p) === 'reading').length;
+        return { label: '已讀', value: `${d} / ${n}`, sub: `閱讀中 ${g} · 未讀 ${n - d - g}`, hasMeter: true, pct: (n ? Math.round(d / n * 100) : 0) + '%' }; })(),
       { label: '翻譯進度', value: `${tPct}%`, sub: `已譯 ${pDone} / ${pTot} 段`, hasMeter: true, pct: tPct + '%' },
       { label: '螢光標記', value: `${hlY + hlB} 段`, sub: `黃色 ${hlY} · 藍色 ${hlB}${nMk ? ` · 詞句 ${nMk} 處` : ''}` },
       { label: '筆記', value: `${dNotes.length} 則`, sub: `${new Set(dNotes.map(x => x.paperId)).size} 篇有筆記` },
       { label: '串聯', value: `${citeN + manN} 條`, sub: `引用 ${citeN} · 手動 ${manN}` }
     ].map(k => ({ hasMeter: false, pct: '0%', ...k }));
     const dashCited = citedIn(filtered);
-    const dashRows = filtered.map(p => { const done = p.paras.filter(x => x.zh).length, tot = p.paras.length; return { p, r: tot ? done / tot : 0, done, tot }; })
-      .sort((a, b) => a.r - b.r || a.p.title.localeCompare(b.p.title))
-      .map(({ p, r, done, tot }) => { const f = pKey(p), sw = fSlot(f) >= 0; return { title: p.title, full: `${p.title}（${shortName(p)} · ${projText(p)}）`, swatch: sw ? fColor(f) : 'transparent', swRing: sw ? 'none' : 'inset 0 0 0 1px #bdb6a9', pct: Math.floor(r * 100) + '%', prog: `${done}/${tot}`,
-        aria: `${p.title}：已譯 ${done}/${tot} 段，螢光 ${p.paras.filter(x => x.hl).length}、筆記 ${s.notes.filter(x => x.paperId === p.id).length}、被引 ${dashCited(p.id)}。在閱讀器開啟`,
+    const RD_ORD = { reading: 0, unread: 1, done: 2 };
+    const dashRows = filtered.map(p => { const done = p.paras.filter(x => x.zh).length, tot = p.paras.length; return { p, r: tot ? done / tot : 0, done, tot, o: RD_ORD[rdOf(p)] }; })
+      .sort((a, b) => a.o - b.o || a.r - b.r || a.p.title.localeCompare(b.p.title))
+      .map(({ p, r, done, tot }) => { const f = pKey(p), sw = fSlot(f) >= 0, rs = rdOf(p); return { rdGlyph: RD_GLYPH[rs], rdColor: RD_COLOR[rs], rdLabel: RD[rs], rdAria: `「${p.title}」目前${RD[rs]}，按一下改成${RD[RD_NEXT[rs]]}`, onRd: () => this.setRead(p.id, RD_NEXT[rs]), title: p.title, full: `${p.title}（${shortName(p)} · ${projText(p)}）`, swatch: sw ? fColor(f) : 'transparent', swRing: sw ? 'none' : 'inset 0 0 0 1px #bdb6a9', pct: Math.floor(r * 100) + '%', prog: `${done}/${tot}`,
+        aria: `${p.title}：${RD[rdOf(p)]}，已譯 ${done}/${tot} 段，螢光 ${p.paras.filter(x => x.hl).length}、筆記 ${s.notes.filter(x => x.paperId === p.id).length}、被引 ${dashCited(p.id)}。在閱讀器開啟`,
         hl: String(p.paras.filter(x => x.hl).length), notes: String(s.notes.filter(x => x.paperId === p.id).length), cited: String(dashCited(p.id)), onClick: () => this.open(p.id, 'reader') }; });
     // 關閉的連線類型：灰字、刪除線、線條變淡，看得出是「關」
     const efBtn = (k, label, swatch, dash) => ({ label, swatch, dash, bg: s.ef[k] ? '#fff' : 'transparent', line: s.ef[k] ? '#1d1b18' : '#d6d0c4', color: s.ef[k] ? '#1d1b18' : '#625d55', deco: s.ef[k] ? 'none' : 'line-through', op: s.ef[k] ? 1 : 0.35, pressed: String(!!s.ef[k]), title: `${s.ef[k] ? '隱藏' : '顯示'}${label}的連線`, onClick: () => this.gPref({ ef: { ...s.ef, [k]: !s.ef[k] } }) });
@@ -6050,7 +6102,7 @@ class Component extends DCLogic {
       isA: L === 'reader', isB: L === 'graph', isC: L === 'chat', isD: L === 'dash', isE: L === 'matrix',
       dashProj: this.isProj(s.folder), dashPlain: !this.isProj(s.folder), dashStats: !this.isProj(s.folder) || s.papers.some(inScope),
       dashTitle: s.folder === NOPROJ ? '未分類論文總覽' : '文獻庫總覽', dashCount: `${filtered.length} 篇`,
-      ...(() => { const f = !!(ql || s.kw), sc = this.scopeName(s.folder); return { fbarOn: f, fbarHasQ: !!ql, fbarQ: s.q.trim(), fbarQAria: `清除搜尋「${s.q.trim()}」`, fbarKwAria: `取消關鍵詞「${s.kw}」的篩選`,
+      ...(() => { const f = !!(ql || s.kw || s.rf), sc = this.scopeName(s.folder); return { fbarOn: f, fbarHasRf: !!s.rf, fbarRf: RD[s.rf] || '', fbarClearRf: () => this.setState({ rf: '' }, () => this.fbarRefocus()), fbarHasQ: !!ql, fbarQ: s.q.trim(), fbarQAria: `清除搜尋「${s.q.trim()}」`, fbarKwAria: `取消關鍵詞「${s.kw}」的篩選`,
         fbarCount: s.folder === '全部' || s.narrow ? `符合 ${filtered.length} 篇` : `「${sc}」裡符合 ${filtered.length} 篇（全部論文裡 ${qAll.length} 篇）`,
         fbarClearQ: () => { clearTimeout(this._qT); this.setState({ q: '' }, () => this.fbarRefocus()); }, fbarClearKw: () => this.setState({ kw: '' }, () => this.fbarRefocus()) }; })(),
       tabsInline: !s.narrow, tabsBelow: !!s.narrow,
@@ -6078,6 +6130,21 @@ class Component extends DCLogic {
       chatScope: s.folder === '全部' ? '對話會參考整個文獻庫與你的筆記。' : `對話只參考「${s.folder}」的 ${s.papers.filter(inScope).length} 篇論文與你的筆記。`,
       hasKw: !!s.kw, kwLabel: s.kw, clearKw: () => this.setState({ kw: '' }),
       kpis, dashRows, dashEmpty: !filtered.length,
+      // 閱讀狀態：側欄篩選、閱讀器按鈕、文末「讀完了」、總覽批次標記
+      rfChips: (() => { const base = s.papers.filter(match0), cnt = k => base.filter(p => rdOf(p) === k).length;
+        return [['', '全部', base.length], ['unread', '未讀', cnt('unread')], ['reading', '閱讀中', cnt('reading')], ['done', '已讀', cnt('done')]].map(([k, label, n]) => { const on = (s.rf || '') === k;
+          return { label, n: String(n), glyph: k ? RD_GLYPH[k] : '', glyphColor: k ? RD_COLOR[k] : 'inherit', pressed: String(on), bg: on ? '#fff' : 'transparent', color: on ? '#1d1b18' : '#37352f', weight: on ? 600 : 400,
+            title: k ? `只看${label}的論文（${n} 篇）；再按一次取消` : `不依閱讀狀態篩選（${n} 篇）`, onClick: () => this.setState(st => ({ rf: st.rf === k ? '' : k })) }; }); })(),
+      ...(() => { const rs = rdOf(cur), at = rdAt(cur), when = at ? new Date(at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }) : '';
+        return { rdBtns: ['unread', 'reading', 'done'].map(k => { const on = rs === k; return { label: RD[k], glyph: RD_GLYPH[k], glyphColor: RD_COLOR[k], pressed: String(on), bg: on ? '#fff' : 'transparent', color: on ? '#1d1b18' : '#625d55', weight: on ? 600 : 400, onClick: () => cur && this.setRead(cur.id, k) }; }),
+          rdNote: !cur ? '' : rs === 'done' ? (when ? `${when} 讀完` : '') : rs === 'reading' ? (when ? `${when} 開始讀` : '') : '在閱讀器停留 20 秒會自動變成「閱讀中」',
+          rdEndText: rs === 'done' ? `這篇已讀完${when ? `（${when}）` : ''}。` : '讀到這裡了嗎？標為已讀，側欄和總覽就看得出哪些已經讀完。',
+          rdEndBtn: rs !== 'done', rdEndUndo: rs === 'done', rdEndDone: () => cur && this.setRead(cur.id, 'done'), rdEndBack: () => cur && this.setRead(cur.id, 'reading') }; })(),
+      ...(() => { const ids = filtered.map(p => p.id), f = !!(ql || s.kw || s.rf), where = `${this.isProj(s.folder) || s.folder === NOPROJ ? `「${this.scopeName(s.folder)}」${f ? '中符合篩選的' : '的'}` : f ? '符合篩選的' : '全部'} ${ids.length} 篇`;
+        // 有筆記或螢光的論文多半讀過：給一個一鍵標為已讀（只算還沒標為已讀的）
+        const guess = filtered.filter(p => rdOf(p) !== 'done' && (p.paras.some(x => x.hl || (x.marks && x.marks.length)) || s.notes.some(n => n.paperId === p.id)));
+        return { rdBulkLabel: `把${where}標為`, rdBulkDone: () => this.setRead(ids, 'done'), rdBulkUnread: () => this.setRead(ids, 'unread'),
+          rdGuessOn: guess.length > 0, rdGuessLabel: `有筆記或螢光的 ${guess.length} 篇標為已讀`, rdGuessTitle: `這 ${guess.length} 篇有筆記或螢光、還沒標為已讀，多半已經讀過：${guess.slice(0, 5).map(p => p.title.slice(0, 24)).join('、')}${guess.length > 5 ? ' 等' : ''}`, rdGuess: () => this.setRead(guess.map(p => p.id), 'done') }; })(),
       yearChart: L === 'dash' ? this.yearChart(filtered) : null,
       folderChart: L === 'dash' ? this.folderChart(qAll, fColor, fSlot) : null,
       kwChart: L === 'dash' ? this.kwChart(filtered, cur) : null,
@@ -6085,7 +6152,7 @@ class Component extends DCLogic {
       onQ: e => { const v = e.target.value; clearTimeout(this._qT); this._qT = setTimeout(() => this.setState({ q: v }), 150); },
       onQKey: e => { if (e.nativeEvent && e.nativeEvent.isComposing) return; if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; clearTimeout(this._qT); this.setState({ q: '' }); } else if (e.key === 'Enter') { clearTimeout(this._qT); this.setState({ q: e.target.value }); } },
       hasQ: !!s.q, clearQ: () => { clearTimeout(this._qT); this.setState({ q: '' }, () => this.focusSoon('input.ly-search')); },
-      noHits: !!(ql || s.kw) && !qAll.length, noHitsText: `找不到符合${s.q.trim() ? `「${s.q.trim()}」` : '這個關鍵詞'}的論文`,
+      noHits: !!(ql || s.kw || s.rf) && !qAll.length, noHitsText: s.rf && !ql && !s.kw ? `沒有「${RD[s.rf]}」的論文` : `找不到符合${s.q.trim() ? `「${s.q.trim()}」` : s.kw ? '這個關鍵詞' : '篩選'}的論文`,
       skipToMain: e => { e.preventDefault(); const go = () => this.focusSoon(() => { const m = document.querySelector('main'); if (m) m.tabIndex = -1; return m; }); if (!s.wide && s.sbOpen) { this._sbRet = null; this.setState({ sbOpen: false }, go); } else go(); },
       srcLang: cur ? (LANG_CODE[cur.lang] || 'en') : 'en',
       closeSettings: () => this.setState({ showSet: false }), showSet: s.showSet,
@@ -6155,7 +6222,7 @@ class Component extends DCLogic {
       listEmpty: !filtered.length,
       stats: `${s.papers.length} 篇 · ${s.notes.length} 筆記 · ${s.links.length} 手動串聯`,
       // 總覽的 BibTeX：和畫面上的篇數一致（範圍＋搜尋＋關鍵詞）
-      ...(() => { const f = !!(ql || s.kw), scope = s.folder === '全部' ? '全部論文' : `「${s.folder}」`, what = `${scope}${f ? '中符合篩選的' : ''}`; return { bibLabel: `複製 BibTeX（${filtered.length} 篇）`, bibTitle: `把${what} ${filtered.length} 篇論文複製成 BibTeX`,
+      ...(() => { const f = !!(ql || s.kw || s.rf), scope = s.folder === '全部' ? '全部論文' : `「${s.folder}」`, what = `${scope}${f ? '中符合篩選的' : ''}`; return { bibLabel: `複製 BibTeX（${filtered.length} 篇）`, bibTitle: `把${what} ${filtered.length} 篇論文複製成 BibTeX`,
         exportAllBib: () => this.copyBibList(filtered, what, f && s.papers.some(inScope) ? '沒有符合目前篩選的論文' : '這個範圍沒有論文') }; })(),
       hasPaper: !!cur, noPaper: !cur, readerCols: cur ? 'minmax(0,1fr) 340px' : 'minmax(0,1fr)',
       ...(() => { const empty = !cur && s.papers.length > 0, live = this.isProj(s.folder) && this.projectNames().includes(s.folder);
@@ -6188,7 +6255,7 @@ class Component extends DCLogic {
         return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', onClick: () => this.setState(pk ? { pdfOn: true, pdfLay: k === 'lay', hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}), ...(s.pdfOn && !!s.pdfLay !== (k === 'lay') ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) } : { mode: k, pdfOn: false }) }; }),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
         return { pdfOn: on, layOn: !!lay, layOrigLabel: lay && lay.orig ? '只看譯文' : '並排原文', laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
-          penOn: !on || !!lay, layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : s.tAll === (cur && cur.id) ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
+          penOn: !on || !!lay, layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : cur && s.tAll === cur.id ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
           layToggleOrig: () => this.setState({ layOrig: !(lay && lay.orig), pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }),
           laySwap: () => { const v = !s.laySwap; this.lsSet('lunyi-lay-swap', v ? '1' : '0'); this.setState({ laySwap: v }); },
           layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、整段螢光、重新翻譯或暫時看原文；選取譯文的詞句可以用螢光筆畫，原文頁的對應位置也會標出來；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
@@ -6236,7 +6303,7 @@ class Component extends DCLogic {
       curNotes, curNoteCount: curNotes.length,
       graphSvg, nodes, edgeLabels: labels,
       graphEmpty: L === 'graph' && !vis.length,
-      graphEmptyText: ql || s.kw ? '沒有符合目前搜尋或關鍵詞的論文，清除篩選後就會畫出圖譜。' : !s.papers.length ? '文獻庫是空的，新增論文後這裡會畫出論文之間的關聯。' : `「${s.folder === '全部' ? '全部論文' : s.folder}」還沒有論文，加入論文後這裡會畫出它們之間的關聯。`,
+      graphEmptyText: ql || s.kw || s.rf ? '沒有符合目前搜尋、關鍵詞或閱讀狀態的論文，清除篩選後就會畫出圖譜。' : !s.papers.length ? '文獻庫是空的，新增論文後這裡會畫出論文之間的關聯。' : `「${s.folder === '全部' ? '全部論文' : s.folder}」還沒有論文，加入論文後這裡會畫出它們之間的關聯。`,
       edgeFilters: [efBtn('kw', '共同關鍵詞', '#bdb6a9', 'solid'), efBtn('cite', '引用', '#1d1b18', 'dotted'), efBtn('cpl', '書目耦合', BIB_CPL, 'dashed'), efBtn('coc', '共被引', BIB_COC, 'dotted'), efBtn('man', '手動串聯', ACC, 'dashed')],
       methodBtns: METHODS.map(([k, label, e]) => { const on = !!mNow && mNow[0] === k; return { label, pressed: String(on), bg: on ? '#fff' : 'transparent', color: on ? '#1d1b18' : '#625d55', onClick: () => this.gPref({ ef: { ...e } }) }; }),
       methodDesc: mNow ? mNow[3] : '自訂：用下面的開關自行組合要看的連線。',
