@@ -1077,6 +1077,12 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             <button sc-camel-on-click="{{ toggleAuto }}" style="border:1px solid {{ autoLine }};padding:7px 14px;border-radius:6px;background:{{ autoBg }};color:{{ autoColor }};font-size:12px">{{ autoLabel }}</button>
           </div>
           <div style="font-size:12px;color:#625d55;line-height:1.6">自動同步開啟時，開啟網站會先下載合併，之後每次變更約 3 秒後自動上傳。{{ syncStatus }}</div>
+          <div style="border-top:1px solid #e2ddd3;padding-top:14px;font-size:14px;font-weight:600">Claude 收件匣</div>
+          <div style="font-size:12px;color:#625d55;line-height:1.6">在 Claude 說「把這篇加到論憶」，Claude 會用 Google 雲端硬碟連接器把論文（JSON 或 PDF）放進你雲端硬碟的「論憶收件匣」資料夾；登入 Google 後，論憶每次開啟或回到這個分頁時自動加入、翻譯並比對引用。第一次請按下面的按鈕，讓 Google 允許論憶讀取雲端硬碟（唯讀；Google 的畫面會寫成可檢視所有檔案，但論憶只讀你自己擁有的「論憶收件匣」資料夾，和「從雲端硬碟匯入 PDF」用的是同一個權限）。已經在文獻庫或刪除過的論文不會再加入；收件匣裡的檔案不會被刪除。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button sc-camel-on-click="{{ inboxCheck }}" style="border:1px solid #d6d0c4;padding:7px 14px;border-radius:6px;background:#fff;font-size:12px">檢查收件匣</button>
+            <span style="font-size:12px;color:#625d55">{{ inboxStatus }}</span>
+          </div>
         </sc-if>
 
         <sc-if value="{{ setUsage }}" hint-placeholder-val="{{ false }}">
@@ -1364,7 +1370,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
 const LIB_ACCT = (() => { try { return localStorage.getItem('lunyi-lib-acct') || ''; } catch (e) { return ''; } })();
 const LIB_NS = LIB_ACCT ? '@' + LIB_ACCT : '';
 // 跟著文獻庫走的設定（同步方式、自動同步、待上傳標記）：每個帳號各記一份
-const LIB_LS = new Set(['lunyi-sync-auto', 'lunyi-sync-dirty', 'lunyi-sync-target', 'lunyi-gist-id', 'lunyi-note-drafts', 'lunyi-cite-v']);
+const LIB_LS = new Set(['lunyi-sync-auto', 'lunyi-sync-dirty', 'lunyi-sync-target', 'lunyi-gist-id', 'lunyi-note-drafts', 'lunyi-cite-v', 'lunyi-inbox-on', 'lunyi-inbox-seen']);
 const libKey = k => LIB_LS.has(k) ? k + LIB_NS : k;
 const KEY = 'lunyi-v2' + LIB_NS;
 const ACC = 'oklch(0.45 0.1 200)';
@@ -1536,6 +1542,8 @@ const GAPI = 'https://www.googleapis.com';
 const G_BASE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const G_DRIVE_RO = 'https://www.googleapis.com/auth/drive.readonly';
 const PDF_DIR = 'PDF 庫';
+// Claude 收件匣：放在自己雲端硬碟任何地方、叫這個名字的資料夾
+const INBOX_DIR = '論憶收件匣';
 const G_CAL = 'https://www.googleapis.com/auth/calendar.events';
 const pad2 = n => String(n).padStart(2, '0');
 const localDT = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
@@ -2255,7 +2263,7 @@ class Component extends DCLogic {
     // 關閉或切走分頁時，把還沒存的修改寫進去（IndexedDB 是非同步的，同時在 localStorage 留一份小備份）
     this.loadDrafts();
     this._flush = () => { this.saveDrafts(); this.flushLib(); };
-    this._vis = () => { if (document.visibilityState === 'hidden') this._flush(); };
+    this._vis = () => { if (document.visibilityState === 'hidden') this._flush(); else if (Date.now() - (this._inboxAt || 0) > 120000) this.inboxCheck(false); };
     window.addEventListener('pagehide', this._flush); document.addEventListener('visibilitychange', this._vis);
     // 存檔失敗、修改還沒寫進去時，關閉分頁前先提醒
     this._bu = e => { if (this._dirty) { e.preventDefault(); e.returnValue = ''; } };
@@ -2510,6 +2518,7 @@ class Component extends DCLogic {
     if (LIB_ACCT) Promise.resolve(pull).then(r => {
       if (r === false && !this.state.papers.length) this.toastGo('沒能從雲端硬碟載入你的文獻（Google 登入可能已過期）', '重新登入', () => this.gSignIn(), 20000);
       else if (sw && sw.fresh) this.offerGuest();
+      this.inboxCheck(false);
     });
   }
   // 開啟網站時的下載：成功才開放上傳；失敗的話，之後的上傳一律先下載合併。回傳 pullCloud 的結果
@@ -3615,6 +3624,7 @@ class Component extends DCLogic {
       if (to !== null && to !== LIB_ACCT) return this.switchLib(to, hi + '，已開啟你的文獻庫');
       this.toast(hi + (to === null ? '。讀不到帳號資料，雲端硬碟同步暫停，請稍後重新登入' : ''), '', to === null ? 9000 : 0);
       this.retryPush();
+      this.inboxCheck(false);
     } catch (e) {
       if (req !== this._gSeq) return;
       this.setState({ loginBusy: '' });
@@ -3759,6 +3769,113 @@ class Component extends DCLogic {
         } catch (e) { bad.add(p0.id); if (/登入|帳號|權|啟用/.test((e && e.message) || '')) break; }
       }
     } finally { this._pdfUp = false; }
+  }
+  // ---- Claude 收件匣：放進自己雲端硬碟「論憶收件匣」資料夾的論文（Claude 用 Google 雲端硬碟連接器放的 JSON 或 PDF），開啟時自動加入 ----
+  // 論憶平常只用 drive.file，看不到別的程式建立的檔案，所以收件匣多要一個唯讀權限：第一次在「設定 → 同步與備份」按「檢查收件匣」時請 Google 授權，
+  // 之後每次開啟、回到這個分頁時，用已經有這個權限的權杖安靜地檢查（沒有就不檢查，不會跳出視窗）。只讀自己擁有的資料夾與檔案，別人分享的同名資料夾不算。
+  inboxTok(ia) {
+    if (ia) return this.gToken(G_DRIVE_RO, true);
+    const t = this.gCached(G_BASE + ' ' + G_DRIVE_RO); if (!t) return null;
+    try { return this.syncTok() === t ? t : null; } catch (e) { return null; }
+  }
+  inboxPaper(x, pdfs) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+    const str = (v, n) => typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
+    const para = v => typeof v === 'string' ? { en: str(v, 20000), zh: '' } : v && typeof v === 'object' ? { en: str(v.en, 20000), zh: str(v.zh, 20000) } : null;
+    let paras = Array.isArray(x.paras) ? x.paras.map(para) : typeof x.text === 'string' ? x.text.split(/\n\s*\n/).map(para) : [];
+    paras = paras.filter(p => p && (p.en || p.zh)).slice(0, 300);
+    const abs = str(x.abstract, 20000);
+    const pdf = x.pdf ? pdfs.find(f => f.id === x.pdf || f.name === x.pdf) || null : null;
+    const doi = this.orgValue('doi', x.doi), title = str(x.title, 300);
+    const kw = [...new Set((Array.isArray(x.keywords) ? x.keywords : String(x.keywords || '').split(/[,，、;；]/)).filter(k => typeof k === 'string').map(norm).filter(Boolean))].slice(0, 8);
+    const projects = [...new Set([].concat(x.projects || x.project || []).map(v => str(v, 80)).filter(v => v && v !== '全部' && v !== NOPROJ))];
+    const id = (str(x.id, 60).replace(/[^\w.-]/g, '') || 'c' + fp(String(doi || title).toLowerCase()).replace('.', ''));
+    const p = { id, title, authors: this.orgValue('authors', x.authors), journal: str(x.journal, 200), year: this.orgValue('year', x.year), projects, lang: str(x.language || x.lang, 20), tags: [], keywords: kw, paras, cites: [], via: 'claude',
+      refText: (Array.isArray(x.references) ? x.references.join(' ') : str(x.references || x.refs, 60000)).slice(0, 60000), head: abs ? ('Abstract\n' + abs).slice(0, 3000) : '' };
+    ['volume', 'issue', 'pages'].forEach(k => { const v = this.orgValue(k, x[k]); if (v) p[k] = v; });
+    if (doi) p.doi = doi;
+    const url = str(x.url, 500); if (/^https?:\/\//i.test(url)) p.url = url;
+    return { p, pdf, abs };
+  }
+  async inboxCheck(ia) {
+    if (this._inboxBusy) { if (ia) this.toast('正在檢查收件匣…'); return; }
+    if (!this._ready || this._boot === 'down') { if (ia) this.toast('文獻庫還在開啟中，請稍後再試'); return; }
+    if (!ia && (!LIB_ACCT || this.lsGet('lunyi-inbox-on') !== '1')) return;
+    this._inboxBusy = true; this._inboxAt = Date.now();
+    if (ia) this.setState({ inboxStatus: '檢查中…' });
+    let added = [], bad = 0, dup = 0;
+    try {
+      const tok = await this.inboxTok(ia); if (!tok) return;
+      if (ia) this.lsSet('lunyi-inbox-on', '1');
+      const own = " and 'me' in owners and trashed=false";
+      const list = async q => { const out = []; let pt = ''; do { const j = await (await this.gFetch(`/drive/v3/files?q=${encodeURIComponent(q + own)}&pageSize=100&fields=nextPageToken,files(id,name,mimeType,modifiedTime,size)${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`, { cache: 'no-store' }, null, false, tok)).json(); out.push(...(j.files || [])); pt = j.nextPageToken || ''; } while (pt && out.length < 1000); return out; };
+      const dirs = await list(`name='${INBOX_DIR}' and mimeType='application/vnd.google-apps.folder'`);
+      if (!dirs.length) { if (ia) this.setState({ inboxStatus: `雲端硬碟裡還沒有「${INBOX_DIR}」資料夾；請 Claude 放第一篇論文時會一起建立。` }); return; }
+      const files = (await Promise.all(dirs.map(d => list(`'${d.id}' in parents`)))).flat();
+      const seen = J(this.lsGet('lunyi-inbox-seen') || '{}') || {}, fresh = f => seen[f.id] !== f.modifiedTime;
+      const isJson = f => /json/.test(f.mimeType) || /\.json$/i.test(f.name), pdfs = files.filter(f => f.mimeType === 'application/pdf');
+      const get = f => this.gFetch(`/drive/v3/files/${encodeURIComponent(f.id)}?alt=media`, { cache: 'no-store' }, null, false, tok);
+      const specs = [], used = new Set(), done = [];
+      for (const f of files.filter(f => isJson(f) && fresh(f))) {
+        const d = J(await (await get(f)).text()), arr = Array.isArray(d) ? d : d && Array.isArray(d.papers) ? d.papers : d ? [d] : [];
+        arr.forEach(x => { const s = this.inboxPaper(x, pdfs); if (s && s.pdf) used.add(s.pdf.id); if (s) specs.push(s); else bad++; });
+        if (!arr.length) bad++;
+        done.push(f);
+      }
+      pdfs.filter(f => used.has(f.id)).forEach(f => done.push(f));
+      // 沒有 JSON 說明的 PDF：自己解析（和「新增論文 → PDF」一樣）。剛放進來不到 2 分鐘的先等一下，說明它的 JSON 可能還在路上
+      const ripe = f => !(Date.now() - Date.parse(f.modifiedTime) < 120000);
+      pdfs.filter(f => !used.has(f.id) && fresh(f) && ripe(f)).forEach(f => { specs.push({ p: { id: 'c' + fp(f.id).replace('.', ''), title: '', authors: '', journal: '', year: '', projects: [], lang: '', tags: [], keywords: [], paras: [], cites: [], via: 'claude', refText: '', head: '' }, pdf: f, abs: '' }); done.push(f); });
+      const st = this.state, have = new Set(st.papers.map(p => p.id)), gone = new Set(st.gone || []), blobs = new Map(), ids = new Set();
+      for (const s of specs) {
+        const p = s.p;
+        // 已經在文獻庫（別台裝置加過、或之前加過）或刪掉過的不再加；收件匣的檔案留在雲端硬碟，由你決定要不要刪
+        if (have.has(p.id) || gone.has(p.id) || ids.has(p.id)) { dup++; continue; }
+        try {
+          if (s.pdf) {
+            if (ia) this.setState({ inboxStatus: `下載 ${s.pdf.name}…` });
+            const blob = await (await get(s.pdf)).blob(), file = new File([blob], s.pdf.name, { type: 'application/pdf' });
+            if (!p.paras.length) {
+              const r = await this.pdfExtract(file, m => { if (ia) this.setState({ inboxStatus: `${s.pdf.name}：${m}` }); });
+              const pg = paraPages(r.paras, r.pages.map(l => l.join(' '))); p.paras = r.paras.map((en, i) => pg[i] ? { en, zh: '', pg: pg[i] } : { en, zh: '' }); s.n = r.numPages;
+              if (!p.refText) p.refText = (r.refs || '').slice(0, 60000);
+              if (!p.head) p.head = r.pages.flat().join('\n').slice(0, 3000);
+            }
+            p.file = { name: s.pdf.name, size: blob.size, pages: s.n || 0, at: Date.now() }; blobs.set(p.id, blob);
+          }
+          if (!p.paras.length && s.abs) p.paras = [{ en: s.abs, zh: '' }];
+          if (!p.paras.length) { bad++; continue; }
+          if (!p.title && this.hasCloud()) { try { const m = J(await window.claude.complete({ tag: 'meta', system: SYS_META, messages: [{ role: 'user', content: ((p.head ? p.head + '\n' : '') + p.paras.map(x => x.en).join('\n\n')).slice(0, 6000) }], max_tokens: 800 })) || {};
+            p.title = this.orgValue('title', m.title); if (!p.authors) p.authors = this.orgValue('authors', m.authors); if (!p.journal) p.journal = this.orgValue('journal', m.journal); if (!p.year) p.year = this.orgValue('year', m.year); if (!p.keywords.length && Array.isArray(m.keywords)) p.keywords = [...new Set(m.keywords.map(norm).filter(Boolean))].slice(0, 8); } catch (e) {} }
+          if (!p.title) p.title = s.pdf ? s.pdf.name.replace(/\.pdf$/i, '') : '未命名論文';
+          ids.add(p.id); added.push(p);
+        } catch (e) { if (/登入|帳號|權|啟用|Google HTTP/.test((e && e.message) || '')) throw e; bad++; }
+      }
+      if (added.length) await new Promise(ok => this.mergeData({ papers: added }, { keep: () => true, quiet: true, done: ok }));
+      const ok = added.filter(p => this.find(p.id));
+      if (ok.length) {
+        this.citeNew(ok.map(p => p.id));
+        ok.forEach(p => { const b = blobs.get(p.id); if (b) filePut(p.id, b).catch(() => this.upd(p.id, q => { const { file, ...r } = q; return r; })); });
+      }
+      // 處理過的檔案記下修改時間：之後檔案沒變就不再下載；改過（例如 Claude 補了內容）會再看一次，已經加過的論文不會重複
+      done.forEach(f => { seen[f.id] = f.modifiedTime; }); const live = new Set(files.map(f => f.id)); Object.keys(seen).forEach(k => { if (!live.has(k)) delete seen[k]; });
+      this.lsSet('lunyi-inbox-seen', JSON.stringify(seen));
+      added = ok;
+      const extra = [dup && `${dup} 篇之前加過或已刪除`, bad && `${bad} 個項目讀不到內文`].filter(Boolean).join('、');
+      this.setState({ inboxStatus: `最後檢查：${this.stamp()}，新增 ${ok.length} 篇${extra ? '（' + extra + '）' : ''}` });
+      if (ok.length) this.toastGo(`Claude 收件匣加入了 ${ok.length} 篇論文：${ok[0].title.slice(0, 40)}${ok.length > 1 ? ' 等' : ''}`, '查看', () => this.setState({ folder: '全部', sel: ok[0].id, selPara: null, layout: 'reader', showSet: false }), 12000);
+      else if (ia) this.toast(extra ? `收件匣沒有新的論文（${extra}）` : '收件匣沒有新的論文');
+      if (ok.length && this.props.autoTranslate !== false) setTimeout(async () => { for (const p of ok) { if (!this.find(p.id)) continue; while (this.state.tAll) await new Promise(r => setTimeout(r, 1000)); await this.translateAll(p.id); } }, 300);
+    } catch (e) { this.setState({ inboxStatus: '檢查失敗：' + e.message }); if (ia && !e.switched) this.toast('收件匣檢查失敗：' + e.message); }
+    finally { this._inboxBusy = false; }
+  }
+  // 新加入的論文：和「新增論文」一樣，找出它引用的、以及引用它的論文
+  citeNew(ids) {
+    (this._citeSkip || (this._citeSkip = new Set())); ids.forEach(id => this._citeSkip.add(id));
+    this.setState(st => { let papers = st.papers;
+      for (const id of ids) { if (!papers.some(p => p.id === id)) continue; const allT = new Map(papers.map(o => [o.id, true])), one = new Map([[id, false]]), cm = citeMap(papers, p => p.id === id ? allT : one);
+        papers = papers.map(o => o.id === id ? { ...o, cites: cm.get(id) } : !(o.cites || []).includes(id) && (cm.get(o.id) || []).includes(id) ? { ...o, cites: [...(o.cites || []), id] } : o); }
+      return { papers }; });
   }
   // 從 PDF 庫下載這篇的原始檔，順便存在這台，下次不用再下載
   async pdfFromDrive(p, ia) {
@@ -4578,7 +4695,7 @@ class Component extends DCLogic {
       aiChip: aiShort ? `AI：${s.narrow ? aiShort.split(' ')[0] : aiShort}` : s.narrow ? '設定 AI' : HAS_TR ? '內建翻譯・按此設定 AI' : '設定 AI', aiDot: aiShort ? ACC : '#bdb6a9',
       aiChipTitle: `翻譯：${trName}；問答與自動辨識：${aiShort || '尚未連結'}`, openAiSettings: () => this.openSettings(aiShort ? 'ai' : 'adv'), openAdvSettings: () => this.openSettings('adv'), needCloud: !aiShort,
       openSettings: () => this.openSettings('account'), openBackup: () => this.openSettings('sync'), setTabs,
-      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', setAdv: s.setTab === 'adv', setUsage: s.setTab === 'usage', ...this.usageVals(aiShort),
+      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', inboxCheck: () => this.inboxCheck(true), inboxStatus: s.inboxStatus || (this.lsGet('lunyi-inbox-on') === '1' ? '已開啟，開啟網站時會自動檢查' : '還沒開啟'), setAdv: s.setTab === 'adv', setUsage: s.setTab === 'usage', ...this.usageVals(aiShort),
       goAdv: () => this.goTab('adv'),
       gStatus: g ? `已登入：${g.name}${g.email ? `（${g.email}）` : ''}` : this.gClient() ? '尚未登入 Google' : 'Google 登入暫時還沒開放',
       remember: s.remember, onRemember: e => this.setRemember(!!e.target.checked),
