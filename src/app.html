@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .ly-tab[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
 .ly-tab:focus-visible{outline-offset:-2px!important}
 .ly-sb .ly-darkbtn:focus-visible{outline-offset:2px}
-.ly-mk{cursor:pointer;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.ly-penon .ly-tx{cursor:crosshair}
+.ly-mk{cursor:pointer;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.ly-penon .ly-tx{cursor:text}.ly-mkw{background:none!important;text-decoration-line:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-skip-ink:none}.ly-mkw-y{text-decoration-color:var(--mk-y)}.ly-mkw-b{text-decoration-color:var(--mk-b)}
 .ly-paperrow{font-size:13px;padding:4px 8px 4px 4px;min-height:26px;gap:6px}
 .ly-toprow{display:contents}
 .ly-search::placeholder{color:var(--mute)}
@@ -910,7 +910,8 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="ly-autofocus" sc-camel-on-click="{{ hlEditYellow }}" aria-pressed="{{ hlEditIsY }}" style="border:1px solid var(--line2);border-radius:5px;padding:4px 10px;font-size:12px;background:{{ mkY }}">黃色</button>
       <button sc-camel-on-click="{{ hlEditBlue }}" aria-pressed="{{ hlEditIsB }}" style="border:1px solid var(--line2);border-radius:5px;padding:4px 10px;font-size:12px;background:{{ mkB }}">藍色</button>
-      <button sc-camel-on-click="{{ hlEditDel }}" style="border:1px solid var(--line2);border-radius:5px;padding:4px 10px;font-size:12px;background:var(--card);color:var(--danger)">刪除這段螢光</button>
+      <button sc-camel-on-click="{{ hlEditCopy }}" style="border:1px solid var(--line2);border-radius:5px;padding:4px 10px;font-size:12px;background:var(--card);color:var(--ink)">複製</button>
+      <button sc-camel-on-click="{{ hlEditDel }}" style="border:1px solid var(--line2);border-radius:5px;padding:4px 10px;font-size:12px;background:var(--card);color:var(--danger)">{{ hlEditDelLabel }}</button>
       <button sc-camel-on-click="{{ hlEditClose }}" style="border:0;background:none;padding:4px 6px;font-size:12px;color:var(--mute);margin-left:auto">關閉</button>
     </div>
   </div>
@@ -1378,7 +1379,7 @@ const LIB_NS = LIB_ACCT ? '@' + LIB_ACCT : '';
 // 跟著文獻庫走的設定（同步方式、自動同步、待上傳標記）：每個帳號各記一份
 const LIB_LS = new Set(['lunyi-sync-auto', 'lunyi-sync-dirty', 'lunyi-note-drafts', 'lunyi-cite-v', 'lunyi-usage-remote', 'lunyi-draft-del', 'lunyi-inbox-on', 'lunyi-inbox-seen']);
 // 跟著文獻庫同步到其他裝置的設定（金鑰不同步）：選用的 AI 服務、模型名稱、翻譯方式、圖譜與比較矩陣的畫面、版面對照左右、估算單價
-const PREF_KEYS = ['lunyi-ai', 'lunyi-gemini-model', 'lunyi-claude-model', 'lunyi-tr-engine', 'lunyi-graph-ui', 'lunyi-mx-ui', 'lunyi-lay-swap', 'lunyi-price', 'lunyi-theme'];
+const PREF_KEYS = ['lunyi-ai', 'lunyi-gemini-model', 'lunyi-claude-model', 'lunyi-tr-engine', 'lunyi-graph-ui', 'lunyi-mx-ui', 'lunyi-lay-swap', 'lunyi-price', 'lunyi-theme', 'lunyi-pen'];
 const PREF_SET = new Set(PREF_KEYS);
 const THEME_NAMES = { '': '跟隨系統', light: '淺色', dark: '深色' };
 const libKey = k => LIB_LS.has(k) ? k + LIB_NS : k;
@@ -1475,7 +1476,7 @@ function markSegs(t, list) {
   for (let k = 0; k < cut.length - 1; k++) {
     const a = cut[k], b = cut[k + 1]; if (b <= a) continue;
     const top = rs.filter(r => r.r[0] <= a && r.r[1] >= b).pop(), hid = top ? top.id : '', last = out[out.length - 1];
-    if (last && last.hid === hid) last.t += t.slice(a, b); else out.push({ t: t.slice(a, b), bg: top ? MK[top.c] || MK.y : 'transparent', hid, cls: top ? 'ly-mk' : '' });
+    if (last && last.hid === hid && last.cls === (top ? (top.weak ? `ly-mk ly-mkw ly-mkw-${top.c === 'b' ? 'b' : 'y'}` : 'ly-mk') : '')) last.t += t.slice(a, b); else out.push({ t: t.slice(a, b), bg: top ? MK[top.c] || MK.y : 'transparent', hid, cls: top ? (top.weak ? `ly-mk ly-mkw ly-mkw-${top.c === 'b' ? 'b' : 'y'}` : 'ly-mk') : '' });
   }
   return out;
 }
@@ -2355,7 +2356,7 @@ class Component extends DCLogic {
     // 文獻庫在 componentDidMount 時從 IndexedDB 讀進來（boot）；讀完以前是空的，畫面蓋著「正在開啟文獻庫」，也不會存檔或同步
     const d = { papers: [] };
     return { papers: d.papers, links: d.links || [], notes: d.notes || [], qa: d.qa || [], gone: d.gone || [], sel: d.papers[0] && d.papers[0].id,
-      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', rf: '', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
+      layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', rf: '', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: this.penPref(), hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
       ask: '', asking: false, askQ: '', askOne: null, askPart: '', askErr: null, chatOne: false, busy: {}, tAll: null, showAdd: false, showSet: false, keyDraft: '', addTab: 'pdf', form: { ...EMPTY_FORM }, pdf: null, pdfStatus: '', importStatus: '',
       linkTarget: '', linkNote: '', toast: '', toastAct: '', chatLive: '', editMeta: null, intro: !this.lsGet('lunyi-intro-seen'), ...this.gInitState(), syncStatus: '', toastLink: '', aiDraft: 'claude', gemKeyDraft: '', gemModelDraft: '', clientDraft: '', syncTarget: 'drive',
       gUser: null, driveQ: '', driveFiles: [], driveMsg: '', drivePicked: '', rdMore: false, hov: null, kw: '', kwFocus: false, fslots: d.fslots || {},
@@ -3068,7 +3069,7 @@ class Component extends DCLogic {
       // 詞句螢光：這一截裡被畫到的範圍包成 span；整段螢光：底色換成螢光色
       const segs = []; (x.marks || []).forEach(mk => { const r = resolveMark(x, mk).zh; if (r && r[1] > off && r[0] < off + t.length) segs.push([Math.max(0, r[0] - off), Math.min(t.length, r[1] - off), mk]); });
       segs.sort((a, c) => a[0] - c[0]); let at = 0;
-      segs.forEach(([a, e, mk]) => { if (a < at) a = at; if (e <= a) return; if (a > at) d.appendChild(document.createTextNode(t.slice(at, a))); const sp = document.createElement('span'); sp.className = 'ly-mk'; sp.dataset.hid = mk.id; sp.style.background = MK[mk.c] || MK.y; sp.textContent = t.slice(a, e); d.appendChild(sp); at = e; });
+      segs.forEach(([a, e, mk]) => { if (a < at) a = at; if (e <= a) return; if (a > at) d.appendChild(document.createTextNode(t.slice(at, a))); const sp = document.createElement('span'), rm = resolveMark(x, mk), weak = mk.src !== 'zh' && !(rm.dfit === 'exact' || rm.dfit === 'ai'); sp.className = weak ? `ly-mk ly-mkw ly-mkw-${mk.c === 'b' ? 'b' : 'y'}` : 'ly-mk'; sp.dataset.hid = mk.id; sp.style.background = MK[mk.c] || MK.y; sp.textContent = t.slice(a, e); d.appendChild(sp); at = e; });
       if (at < t.length) d.appendChild(document.createTextNode(t.slice(at))); d.title = '點一下選取這段：可以寫筆記或暫時看原文';
       const fam = b.mono ? "'IBM Plex Mono',monospace" : b.serif ? "'Noto Serif TC','Songti TC','PMingLiU',serif" : "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
       const fs = Math.max(6, b.fs * sc * 0.96), lh = Math.max(1.2, Math.min(1.7, b.pitch / b.fs));
@@ -3076,7 +3077,10 @@ class Component extends DCLogic {
       d._fs = fs; d._b = b; h.appendChild(d); made.push(d);
       if (m.k === this.state.selPara) d.classList.add('ly-sel');
       // 點譯文區塊：選取這一段（右邊「筆記」分頁就附加到這段），區塊上方出現「寫筆記」「看原文」
-      d.addEventListener('click', () => { const g = window.getSelection && window.getSelection(); if ((g && !g.isCollapsed) || this.state.pen) return; this.layPick(h, d, m.k); });
+      d.addEventListener('click', e => { const g = window.getSelection && window.getSelection(); if (g && !g.isCollapsed) return;
+        // 點到詞句螢光：跳出換色／複製／刪除
+        const mk = e.target && e.target.closest && e.target.closest('.ly-mk[data-hid]'), p = this._pdf; if (mk && p) { const rc = mk.getBoundingClientRect(); this.setState({ hlEdit: { pid: p.pid, i: m.k, id: mk.dataset.hid, x: rc.left + rc.width / 2, top: rc.top, bottom: rc.bottom }, hlPick: null }); return; }
+        this.layPick(h, d, m.k); });
       // 原文頁上也標出來：整段螢光蓋整塊，詞句螢光依每一行的字數比例畫在那幾行上
       if (orig) this.layOrigMarks(orig, x, b, m, pn[m.k], sc);
       if (orig) { d.addEventListener('mouseenter', () => { const k = document.createElement('div'); k.className = 'ly-lnk'; k.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px`; orig.appendChild(k); d._lnk = k; }); d.addEventListener('mouseleave', () => { if (d._lnk) d._lnk.remove(); d._lnk = null; }); }
@@ -3311,6 +3315,9 @@ class Component extends DCLogic {
     const text = ta.textContent; let s0 = pre.toString().length, e0 = toEnd ? text.length : s0 + rg.toString().length;
     while (s0 < e0 && /\s/.test(text[s0])) s0++; while (e0 > s0 && /\s/.test(text[e0 - 1])) e0--;
     if (e0 <= s0) return null;
+    // 拖曳常常停在單字中間：英文、數字的頭尾補成完整的字
+    const W = c => !!c && /[A-Za-z0-9\u00C0-\u024F'’\-]/.test(c);
+    while (s0 > 0 && W(text[s0 - 1]) && W(text[s0])) s0--; while (e0 < text.length && W(text[e0]) && W(text[e0 - 1])) e0++;
     const off = +ta.dataset.off || 0; // 版面對照的譯文區塊只是那段譯文的一截
     return { side: ta.dataset.side, i: +ta.dataset.pi, s: s0 + off, e: e0 + off, rect: rg.getBoundingClientRect() };
   }
@@ -3320,10 +3327,13 @@ class Component extends DCLogic {
     const t = this.textRange(); if (!t) return;
     const cur = this._shown && this.find(this._shown); if (!cur || !cur.paras[t.i]) return;
     // 觸控螢幕上拖曳是捲動頁面：螢光筆開著時也跳出工具列，選好範圍再按顏色
-    if (s.pen && !this.coarse()) { this.addMark(cur.id, t.i, t.side, t.s, t.e, s.pen); try { window.getSelection().removeAllRanges(); } catch (e) {} return; }
+    if (s.pen && !this.coarse()) { const id = this.addMark(cur.id, t.i, t.side, t.s, t.e, s.pen); try { window.getSelection().removeAllRanges(); } catch (e) {} if (id) this.setState({ hlEdit: { pid: cur.id, i: t.i, id, x: t.rect.left + t.rect.width / 2, top: t.rect.top, bottom: t.rect.bottom, fresh: true } }); return; }
     this.setState({ hlPick: { pid: cur.id, i: t.i, side: t.side, s: t.s, e: t.e, x: t.rect.left + t.rect.width / 2, top: t.rect.top, bottom: t.rect.bottom }, hlEdit: null });
   }
   aiSig() { return [this.lsGet('lunyi-ai'), this.secGet('lunyi-apikey').slice(-6), this.secGet('lunyi-gemini-key').slice(-6), this.lsGet('lunyi-gemini-model'), this.lsGet('lunyi-claude-model')].join('|'); }
+  // 螢光筆的顏色記在偏好裡（'off' = 關）；沒設定過就是黃色
+  penPref() { let v = ''; try { v = localStorage.getItem('lunyi-pen') || ''; } catch (e) {} return v === 'off' ? null : v === 'b' ? 'b' : 'y'; }
+  setPen(v) { this.lsSet('lunyi-pen', v || 'off'); this.setState({ pen: v || null, hlPick: null }); }
   coarse() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   setMarks(pid, i, fn) { this.upd(pid, p => ({ ...p, paras: p.paras.map((y, j) => j !== i ? y : { ...y, marks: fn(y.marks || [], y) }) })); }
   addMark(pid, i, side, s, e, c) {
@@ -3337,6 +3347,7 @@ class Component extends DCLogic {
     this.setState({ hlPick: null });
     if (gone.length) this.toastGo(`已取代 ${gone.length} 段螢光`, '復原', () => this.setMarks(pid, i, ms => [...ms.filter(o => o.id !== m.id), ...gone.filter(g => !ms.some(o => o.id === g.id))]));
     if (al && al.fit === 'sent' && !al.whole && this.hasCloud() && this._refineOff !== this.aiSig()) this.refineMark(pid, i, m.id);
+    return m.id;
   }
   // 有連結 AI 時，把「整句」的對應縮到真正對應的詞句（只送這一段的原文與譯文）；AI 給的字要在另一邊原樣找得到才採用
   async refineMark(pid, i, id) {
@@ -3521,7 +3532,7 @@ class Component extends DCLogic {
       try { localStorage.setItem('lunyi-pref-at', JSON.stringify(a)); } catch (e) {}
       if (window.__lunyiTheme) window.__lunyiTheme.apply();
       const g = this.gInitState(), m = this.mxInitState(); delete g.gHelp;
-      this.setState({ ...g, mxView: m.mxView, mxSort: m.mxSort, mxSrc: m.mxSrc, mxGapA: m.mxGapA, mxGapB: m.mxGapB, mxMd: m.mxMd, trEngine: this.trMode(), laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })() });
+      this.setState({ ...g, mxView: m.mxView, mxSort: m.mxSort, mxSrc: m.mxSrc, mxGapA: m.mxGapA, mxGapB: m.mxGapB, mxMd: m.mxMd, trEngine: this.trMode(), pen: this.penPref(), laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })() });
     }
     // 用量：其他裝置各自那份取較新的
     const R = d.usage && typeof d.usage === 'object' ? d.usage : {}, mine = this.usageRemote(), me = this.devId();
@@ -6100,7 +6111,7 @@ class Component extends DCLogic {
       const setHl = hl => stop(() => this.upd(cur.id, p => ({ ...p, paras: p.paras.map((y, j) => j === i ? { ...y, hl } : y) })));
       return { n: String(i + 1).padStart(2, '0'), en: x.en, zh: x.zh, hasZh: !!x.zh, busy, idle: !x.zh && !busy, sel,
         showEn: s.mode !== 'zh', showZh: s.mode !== 'en', cols: s.mode === 'both' ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)',
-        bg: x.hl ? HL[x.hl] : 'transparent', ring: sel ? 'inset 0 0 0 1.5px var(--ink)' : 'none', notes: (noteMap[i] || []).map(n => ({ id: n.id, text: String(n.text || ''), sr: `修改第 ${i + 1} 段的筆記：`, pending: !!this.draftOf('e:' + n.id).trim() && s.noteEdit !== n.id, onEdit: stop(() => this.editNote(n.id, 'inline')) })),
+        bg: x.hl ? `color-mix(in oklab, ${HL[x.hl]} 45%, transparent)` : 'transparent', ring: [x.hl ? `inset 4px 0 0 ${MK[x.hl]}` : '', sel ? 'inset 0 0 0 1.5px var(--ink)' : ''].filter(Boolean).join(',') || 'none', notes: (noteMap[i] || []).map(n => ({ id: n.id, text: String(n.text || ''), sr: `修改第 ${i + 1} 段的筆記：`, pending: !!this.draftOf('e:' + n.id).trim() && s.noteEdit !== n.id, onEdit: stop(() => this.editNote(n.id, 'inline')) })),
         ...(() => { const dt = L === 'reader' && !(sel && s.tab === 'note') ? this.draftOf(`p:${cur.id}:${i}`).trim() : ''; return { hasDraft: !!dt, draftText: dt.length > 40 ? dt.slice(0, 39) + '…' : dt, onDraft: stop(() => this.resumeDraft(`p:${cur.id}:${i}`)) }; })(),
         onClick: e => { const g = window.getSelection && window.getSelection(), dt = (e && e.detail) || 0;
           // 雙擊、三擊選字：第一下已經開關過這段，改回點之前的樣子
@@ -6109,7 +6120,7 @@ class Component extends DCLogic {
           const mk = e && e.target && e.target.closest && e.target.closest('.ly-mk[data-hid]'); if (mk && L === 'reader') { const rc = mk.getBoundingClientRect(); return this.setState({ hlEdit: { pid: cur.id, i, id: mk.dataset.hid, x: rc.left + rc.width / 2, top: rc.top, bottom: rc.bottom }, hlPick: null }, () => this.focusSoon('.ly-hlpop .ly-autofocus')); }
           this.setState({ selPara: s.selPara === i ? null : i }); },
         ...(() => { const ms = (x.marks || []).map(m => ({ m, ...resolveMark(x, m) }));
-          const ord = side => ms.map((k, n) => ({ k, n, d: (k.m.src === side ? !k.sd : (k.dfit === 'exact' || k.dfit === 'ai')) ? 1 : 0 })).sort((a, b) => a.d - b.d || a.n - b.n).map(({ k }) => ({ r: k[side], c: k.m.c, id: k.m.id }));
+          const ord = side => ms.map((k, n) => ({ k, n, d: (k.m.src === side ? !k.sd : (k.dfit === 'exact' || k.dfit === 'ai')) ? 1 : 0 })).sort((a, b) => a.d - b.d || a.n - b.n).map(({ k }) => ({ r: k[side], c: k.m.c, id: k.m.id, weak: k.m.src !== side && !(k.dfit === 'exact' || k.dfit === 'ai') }));
           return { enSegs: markSegs(x.en, ord('en')), zhSegs: markSegs(x.zh || '', ord('zh')), hasMarks: sel && ms.length > 0,
             markList: ms.map(k => { const sl = (side, r) => r ? (x[side] || '').slice(r[0], r[1]) : '', t = (k.m.src === 'zh' ? sl('zh', k.zh) : sl('en', k.en)) || sl('en', k.en) || sl('zh', k.zh) || k.m.zt || k.m.et, to = k.m.c === 'b' ? 'y' : 'b';
               return { text: t, bg: MK[k.m.c] || MK.y, delAria: `刪除詞句螢光「${t.slice(0, 30)}」`, onDel: stop(() => this.delMark(cur.id, i, k.m.id)),
@@ -6415,8 +6426,8 @@ class Component extends DCLogic {
       curLang: cur && cur.lang ? `原文 ${cur.lang}` : '',
       curTags: cur ? cur.tags || [] : [],
       curKeywords: cur ? cur.keywords.map(k => ({ label: k, onClick: () => this.setState({ kw: norm(k) }) })) : [],
-      penBtns: [['y', '黃'], ['b', '藍']].map(([k, label]) => ({ label, sw: MK[k], pressed: String(s.pen === k), bg: s.pen === k ? 'var(--card)' : 'transparent', aria: `螢光筆（${label}色）`, title: s.pen === k ? `螢光筆（${label}色）開著：在原文或中文上拖曳就畫上去，再按一次關閉` : `開啟螢光筆（${label}色）：在原文或中文上拖曳就畫上去`, onClick: () => this.setState(st => ({ pen: st.pen === k ? null : k, hlPick: null })) })),
-      readHint: s.pdfOn && s.pdfLay ? 'PDF：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? 'PDF 只看原文：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen ? `螢光筆（${s.pen === 'y' ? '黃' : '藍'}色）開著：${this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色' : '在原文或中文上拖曳就畫上去'}，有翻譯時另一邊對應的詞句也會一起畫。再按一次「螢光筆」關閉。` : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字可以用螢光筆畫起來，另一邊對應的詞句也會一起畫。',
+      penBtns: [['y', '黃'], ['b', '藍'], ['', '關']].map(([k, label]) => { const on = (s.pen || '') === k; return { label, sw: k ? MK[k] : 'transparent', pressed: String(on), bg: on ? 'var(--card)' : 'transparent', aria: k ? `螢光筆用${label}色` : '關閉螢光筆', title: k ? `選取文字就直接用${label}色畫上` : '關閉螢光筆：選取文字時改成跳出小工具列，按顏色才畫', onClick: () => this.setPen(k) }; }),
+      readHint: s.pdfOn && s.pdfLay ? 'PDF：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? 'PDF 只看原文：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen && !this.coarse() ? `選取文字就直接畫上${s.pen === 'y' ? '黃' : '藍'}色螢光（會自動補成完整單字），畫完可以換色、複製或取消；另一邊對應的地方會畫底線。只想複製文字時把螢光筆切到「關」。` : this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色畫上螢光；另一邊對應的地方會畫底線。點段落可加整段螢光、筆記或重新翻譯。' : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字會跳出小工具列，按顏色畫上螢光。',
       articleCls: (s.pen ? 'ly-article ly-penon' : 'ly-article') + (s.pdfOn && s.pdfLay && cur ? ' ly-wide' : ''), readHintColor: s.pen ? 'var(--acc-d)' : 'var(--mute)', mkY: MK.y, mkB: MK.b,
       keepSel: e => e.preventDefault(),
       ...(() => { const h = s.hlPick, W = window.innerWidth; if (!h) return { hlPickOn: false, hlPickX: '0px', hlPickY: '0px', hlPickTf: 'none', hlPickCanClear: false, hlPickYellow: () => {}, hlPickBlue: () => {}, hlPickClear: () => {} };
@@ -6426,24 +6437,25 @@ class Component extends DCLogic {
         return { hlPickOn: true, hlPickX: Math.max(90, Math.min(W - 90, h.x)) + 'px', hlPickY: pl.y + 'px', hlPickTf: pl.up ? 'translate(-50%,-100%)' : 'translate(-50%,0)', hlPickCanClear: can,
           hlPickYellow: () => paint('y'), hlPickBlue: () => paint('b'), hlPickClear: () => { const r = now(); this.clearMarksIn(h.pid, h.i, h.side, r.s, r.e); } }; })(),
       ...(() => { const h = s.hlEdit, W = window.innerWidth, p = h && this.find(h.pid), x = p && p.paras[h.i], m = x && (x.marks || []).find(o => o.id === h.id);
-        if (!m) return { hlEditOn: false, hlEditX: '0px', hlEditY: '0px', hlEditTf: 'none', hlEditText: '', hlEditHasPair: false, hlEditPair: '', hlEditIsY: 'false', hlEditIsB: 'false', hlEditYellow: () => {}, hlEditBlue: () => {}, hlEditDel: () => {}, hlEditClose: () => {} };
+        if (!m) return { hlEditOn: false, hlEditX: '0px', hlEditY: '0px', hlEditTf: 'none', hlEditText: '', hlEditHasPair: false, hlEditPair: '', hlEditIsY: 'false', hlEditIsB: 'false', hlEditYellow: () => {}, hlEditBlue: () => {}, hlEditDel: () => {}, hlEditClose: () => {}, hlEditDelLabel: '', hlEditCopy: () => {} };
         const r = resolveMark(x, m), et = r.en ? x.en.slice(r.en[0], r.en[1]) : '', zt = r.zh ? (x.zh || '').slice(r.zh[0], r.zh[1]) : '', mine = m.src === 'zh' ? zt : et, pair = m.src === 'zh' ? et : zt, pl = popAt(h.top, h.bottom, 260), up = pl.up;
         // 另一邊是用整句推算的才說明；已經連結 AI 就不叫人去連
         const how = r.dfit === 'exact' || r.dfit === 'ai' ? '' : this.hasCloud() ? '（對到整句）' : '（對到整句；連結 AI 後新畫的會對到詞句）';
         const color = c => () => { this.setMarks(h.pid, h.i, ms => ms.map(o => o.id === m.id ? { ...o, c } : o)); this.setState({ hlEdit: null }); };
         return { hlEditOn: true, hlEditX: Math.max(170, Math.min(W - 170, h.x)) + 'px', hlEditY: pl.y + 'px', hlEditTf: up ? 'translate(-50%,-100%)' : 'translate(-50%,0)',
           hlEditText: (t => t.length > 160 ? t.slice(0, 159) + '…' : t)(mine || pair), hlEditHasPair: !!(mine && pair), hlEditPair: `對應的${m.src === 'zh' ? '原文' : '中文'}：「${pair.length > 120 ? pair.slice(0, 119) + '…' : pair}」${how}`,
-          hlEditIsY: String(m.c === 'y'), hlEditIsB: String(m.c === 'b'), hlEditYellow: color('y'), hlEditBlue: color('b'), hlEditDel: () => this.delMark(h.pid, h.i, m.id), hlEditClose: () => this.setState({ hlEdit: null }) }; })(),
+          hlEditIsY: String(m.c === 'y'), hlEditIsB: String(m.c === 'b'), hlEditYellow: color('y'), hlEditBlue: color('b'), hlEditDel: () => this.delMark(h.pid, h.i, m.id), hlEditClose: () => this.setState({ hlEdit: null }),
+          hlEditDelLabel: h.fresh ? '取消這次螢光' : '刪除這段螢光', hlEditCopy: () => { const t = mine || pair; try { navigator.clipboard.writeText(t).then(() => this.toast('已複製'), () => this.toast('無法複製，請手動選取')); } catch (e) { this.toast('無法複製，請手動選取'); } this.setState({ hlEdit: null }); } }; })(),
       // 上方只選看「文字」還是「PDF」；細項在下面那一排：文字是對照／原文／中文，PDF 是並排／只看譯文／只看原文
       modeBtns: [['text', '文字'], ['pdf', 'PDF']].map(([k, label]) => { const pk = k === 'pdf', on = pk === !!s.pdfOn;
-        return { label, pressed: String(on), bg: on ? 'var(--card)' : 'transparent', onClick: () => on ? null : this.setState(pk ? { pdfOn: true, pdfLay: true, hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}) } : { pdfOn: false }) }; }),
+        return { label, pressed: String(on), bg: on ? 'var(--card)' : 'transparent', onClick: () => on ? null : this.setState(pk ? { pdfOn: true, pdfLay: true, hlPick: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}) } : { pdfOn: false }) }; }),
       textViews: [['both', '對照'], ['en', '原文'], ['zh', '中文']].map(([k, label]) => ({ label, pressed: String(s.mode === k), bg: s.mode === k ? 'var(--card)' : 'transparent', onClick: () => this.setState({ mode: k }) })),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
         return { pdfOn: on, layOn: !!lay, laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
           penOn: !on || !!lay, layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : cur && s.tAll === cur.id ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
           layViews: (() => { const v = !lay ? 'orig' : lay.orig ? 'side' : 'tr';
             return [['side', '並排'], ['tr', '只看譯文'], ['orig', '只看原文']].map(([k, label]) => ({ label, pressed: String(v === k), bg: v === k ? 'var(--card)' : 'transparent',
-              onClick: () => v !== k && cur && this.setState({ ...(k === 'orig' ? { pdfLay: false } : { pdfLay: true, layOrig: k === 'side' }), hlPick: null, pen: null, pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }) })); })(),
+              onClick: () => v !== k && cur && this.setState({ ...(k === 'orig' ? { pdfLay: false } : { pdfLay: true, layOrig: k === 'side' }), hlPick: null, pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }) })); })(),
           laySwap: () => { const v = !s.laySwap; this.lsSet('lunyi-lay-swap', v ? '1' : '0'); this.setState({ laySwap: v }); },
           layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、整段螢光、重新翻譯或暫時看原文；選取譯文的詞句可以用螢光筆畫，原文頁的對應位置也會標出來；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
           pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
