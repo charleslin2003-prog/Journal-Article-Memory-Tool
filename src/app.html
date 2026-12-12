@@ -2035,7 +2035,8 @@ function layPieces(b, cand, pn) {
   const tol = Math.max(24, L * 0.15), vs = [...new Set(all.flat())]; if (!vs.length) return [];
   const step2 = Math.max(1, Math.floor(vs.length / 300)); let mid = vs[0], hit = -1;
   for (let j = 0; j < vs.length; j += step2) { const v = vs[j], c = all.filter(r => r.some(d => Math.abs(d - v) <= tol)).length; if (c > hit) { hit = c; mid = v; } }
-  if (hit / offs.length < 0.5) return [];
+  // 對不成一整串（舊的匯入可能把左右欄的行交錯接在一起）：退回只看大部分字在哪一段
+  if (hit / offs.length < 0.5) { const m = layMatch(key, cand, pn); return m ? [{ k: m.k, s: m.s, e: m.e, b, d: 0 }] : []; }
   const ds = all.map(r => r.filter(d => Math.abs(d - mid) <= tol)).flat().sort((x, y) => x - y), d0 = ds[ds.length >> 1], d1 = d0 + L;
   let ps = ks.map((k, j) => { const a = Math.max(d0, st[j]), e = Math.min(d1, st[j] + pn[k].length); return e > a ? { k, a: a - d0, e: e - d0, s: (a - st[j]) / pn[k].length, f: (e - st[j]) / pn[k].length } : null; }).filter(Boolean);
   if (ps.length > 1) ps = ps.filter(q => q.e - q.a >= 12); if (!ps.length) return [];
