@@ -753,6 +753,18 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             </label>
           </div>
         </sc-if>
+        <sc-if value="{{ hasDups }}" hint-placeholder-val="{{ false }}">
+          <div role="region" aria-label="疑似重複的論文" style="border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:13px;font-weight:600;color:var(--warn)">{{ dupHead }}</div>
+            <div style="font-size:12px;color:var(--ink4);line-height:1.6">DOI 相同，或標題相同、年份差一年以內。打開要刪掉的那篇，在閱讀器上方「更多 ▾ → 刪除這篇」；筆記和螢光不會自動搬過去，刪之前可以先看哪一篇比較完整。</div>
+            <sc-for list="{{ dupList }}" as="dg" hint-placeholder-count="0">
+              <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--warn-line);padding-top:8px">
+                <sc-for list="{{ dg.items }}" as="di" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;font-size:12.5px;min-width:0"><button sc-camel-on-click="{{ di.onOpen }}" style="border:0;background:none;padding:0;text-align:left;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ di.title }}</button><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);flex-shrink:0">{{ di.meta }}</span></div></sc-for>
+                <div><button sc-camel-on-click="{{ dg.onNotDup }}" style="border:1px solid var(--line2);background:var(--card);border-radius:5px;padding:3px 10px;font-size:12px">不是重複</button></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
         <sc-if value="{{ dashStats }}" hint-placeholder-val="{{ true }}">
         <div class="ly-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
           <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
@@ -1537,6 +1549,33 @@ const MUTE = 'var(--mute-fill)';
 const ACC_DARK = 'var(--acc-d)';
 const ce = React.createElement;
 const norm = k => String(k).trim().toLowerCase();
+// ---- 重複文獻：DOI 一樣，或整理過的標題一樣（年份差一年以內）就當成同一篇 ----
+// DOI 用欄位裡的；沒有就從原文開頭（第一頁）找第一個 DOI
+const DOI_RE = /\b10\.\d{4,9}\/[^\s"'<>]+/i;
+function paperDoi(p) {
+  const d = String((p && p.doi) || '') || ((String((p && p.head) || '').slice(0, 3000).match(DOI_RE) || [''])[0]);
+  return d.replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '').replace(/[.,;)\]]+$/, '').toLowerCase();
+}
+// 標題只留字母、數字與中日韓文字；太短（例如「未命名論文」、檔名）不拿來比
+function titleKey(t) { const k = String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9㐀-鿿]+/g, ''); return k.length >= 16 && k !== '未命名論文' ? k : ''; }
+function sameYear(a, b) { const y = p => +(String((p && p.year) || '').match(/\b(19|20)\d\d\b/) || [0])[0]; return !y(a) || !y(b) || Math.abs(y(a) - y(b)) <= 1; }
+function isDup(a, b) {
+  if (!a || !b || a.id === b.id) return false;
+  const da = paperDoi(a), db = paperDoi(b); if (da && db) return da === db;
+  const ta = titleKey(a.title), tb = titleKey(b.title); return !!ta && ta === tb && sameYear(a, b);
+}
+function findDup(p, list) { return (list || []).find(o => isDup(p, o)) || null; }
+// 文獻庫裡的重複群組（使用者標過「不是重複」的那一對不算）
+function dupGroups(papers, ok) {
+  // 同一個 DOI 或同一個標題的先放一起，兩兩確認後用併查集連成一組（A、B 同標題，B、C 同 DOI → 一組三篇）
+  const by = new Map(), add = (k, p) => { if (!by.has(k)) by.set(k, []); by.get(k).push(p); };
+  papers.forEach(p => { const d = paperDoi(p), t = titleKey(p.title); if (d) add('d:' + d, p); if (t) add('t:' + t, p); });
+  const up = new Map(), root = id => { while (up.has(id) && up.get(id) !== id) id = up.get(id); return id; };
+  by.forEach(list => { for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const A = list[i], B = list[j];
+    if (isDup(A, B) && !ok.has([A.id, B.id].sort().join('|'))) { up.set(A.id, up.get(A.id) || A.id); up.set(B.id, up.get(B.id) || B.id); up.set(root(B.id), root(A.id)); } } });
+  const gs = new Map(); papers.forEach(p => { if (!up.has(p.id)) return; const r = root(p.id); if (!gs.has(r)) gs.set(r, []); gs.get(r).push(p); });
+  return [...gs.values()].filter(g => g.length > 1);
+}
 const J = t => { const m = String(t).match(/[\[{][\s\S]*[\]}]/); try { return m ? JSON.parse(m[0]) : null; } catch (e) { return null; } };
 const surname = p => (p.authors || '').split(/[,，\s]/)[0] || '佚名';
 const shortName = p => `${surname(p)} ${p.year}`.trim();
@@ -4166,7 +4205,7 @@ class Component extends DCLogic {
           continue;
         }
         // 已經在文獻庫（別台裝置加過、或之前加過）或刪掉過的不再加；收件匣的檔案留在雲端硬碟，由你決定要不要刪
-        if (have.has(p.id) || gone.has(p.id) || ids.has(p.id)) { dup++; continue; }
+        if (have.has(p.id) || gone.has(p.id) || ids.has(p.id) || findDup(p, [...this.state.papers, ...added])) { dup++; continue; }
         try {
           if (s.pdf) {
             if (ia) this.setState({ inboxStatus: `下載 ${s.pdf.name}…` });
@@ -4184,6 +4223,8 @@ class Component extends DCLogic {
           if (!p.title && this.hasCloud()) { try { const m = J(await window.claude.complete({ tag: 'meta', system: SYS_META, messages: [{ role: 'user', content: ((p.head ? p.head + '\n' : '') + p.paras.map(x => x.en).join('\n\n')).slice(0, 6000) }], max_tokens: 800 })) || {};
             p.title = this.orgValue('title', m.title); if (!p.authors) p.authors = this.orgValue('authors', m.authors); if (!p.journal) p.journal = this.orgValue('journal', m.journal); if (!p.year) p.year = this.orgValue('year', m.year); if (!p.keywords.length && Array.isArray(m.keywords)) p.keywords = [...new Set(m.keywords.map(norm).filter(Boolean))].slice(0, 8); } catch (e) {} }
           if (!p.title) p.title = s.pdf ? s.pdf.name.replace(/\.pdf$/i, '') : '未命名論文';
+          // 解析完 PDF、AI 補上標題後再比一次（DOI 在第一頁、標題由 AI 辨識的情況）
+          if (findDup(p, [...this.state.papers, ...added])) { dup++; continue; }
           ids.add(p.id); added.push(p);
         } catch (e) { if (/登入|帳號|權|啟用|Google HTTP/.test((e && e.message) || '')) throw e; bad++; }
       }
@@ -4451,6 +4492,16 @@ class Component extends DCLogic {
       () => { this.toast(`已重新辨識成 ${np.length} 段（原本 ${cur.paras.length} 段）${lost ? `；${lost} 則筆記對不到段落，改成整篇筆記` : ''}${todo.length ? `，開始翻譯有變的 ${todo.length} 段…` : ''}`, '', 8000); if (todo.length) this.translateAll(pid); });
   }
 
+  // 新增論文前：文獻庫裡已經有同一篇就問要不要照樣加入；不加入就打開已有的那篇。回傳 true = 不加入
+  dupAsk(p) {
+    const o = findDup(p, this.state.papers); if (!o) return false;
+    const why = paperDoi(p) && paperDoi(p) === paperDoi(o) ? `DOI 相同（${paperDoi(o)}）` : '標題相同';
+    if (window.confirm(`文獻庫裡已經有這篇：\n「${o.title}」${o.year ? `（${o.year}）` : ''}\n${why}\n\n按「確定」仍然加入（會有兩篇），按「取消」打開已有的那篇。`)) return false;
+    this.setState({ showAdd: false, importStatus: '', sel: o.id, selPara: null, layout: 'reader', folder: this.inScope(this.state.folder)(o) ? this.state.folder : '全部' });
+    this.toast('已打開文獻庫裡原本的那篇');
+    return true;
+  }
+  dupOkSet() { try { const v = JSON.parse(localStorage.getItem('lunyi-dup-ok') || '[]'); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } }
   async addPaper() {
     const s = this.state, f = s.form;
     let paras, full, refs = '', head = '';
@@ -4466,6 +4517,8 @@ class Component extends DCLogic {
       const ls = f.text.split('\n').map(l => l.trim()), ri = refHeadAt(ls); if (ri >= 0) refs = ls.slice(ri + 1).join(' ');
     }
     let meta = {}, aiErr = '';
+    // 先用 DOI 與填的標題比對一次（還沒花 AI token）
+    if (this.dupAsk({ id: '', title: f.title, year: f.year, doi: this.orgValue('doi', f.doi || ''), head: (head || full || '').slice(0, 3000) })) return;
     if (this.hasCloud()) {
       this.setState({ importStatus: 'AI 正在辨識標題、關鍵詞…' });
       try { meta = J(await window.claude.complete({ tag: 'meta', system: SYS_META, messages: [{ role: 'user', content: ((head ? head + '\n' : '') + full).slice(0, 6000) }], max_tokens: 800 })) || {}; } catch (e) { aiErr = e.message || 'AI 沒有回應'; }
@@ -4477,6 +4530,7 @@ class Component extends DCLogic {
       ...(s.addTab === 'text' ? { via: 'text' } : {}),
       ...(s.addTab !== 'text' && s.pdf && s.pdf.file ? { file: { name: s.pdf.name, size: s.pdf.file.size || 0, pages: s.pdf.pages || 0, at: Date.now(), ...(s.pdf.drive ? { drive: s.pdf.drive } : {}) } } : {}), refText: (refs || '').slice(0, 60000), head: (head || '').slice(0, 3000) };
     Object.assign(paper, normProj(paper));
+    if (!f.title && this.dupAsk(paper)) { this.setState({ importStatus: '' }); return; }
     const lib = [...this.state.papers, paper], allT = new Map(lib.map(o => [o.id, true])), one = new Map([[id, false]]);
     const cm = citeMap(lib, p => p.id === id ? allT : one);
     paper.cites = cm.get(id);
@@ -6379,6 +6433,12 @@ class Component extends DCLogic {
       chatTitle: this.isProj(s.folder) ? `問「${s.folder}」這個專案` : '問你的文獻庫',
       chatScope: s.folder === '全部' ? '對話會參考整個文獻庫與你的筆記。' : `對話只參考「${s.folder}」的 ${s.papers.filter(inScope).length} 篇論文與你的筆記。`,
       hasKw: !!s.kw, kwLabel: s.kw,       kpis, dashRows, dashEmpty: !filtered.length,
+      ...(() => { if (L !== 'dash') return { hasDups: false, dupList: [], dupHead: '' };
+        const gs = dupGroups(filtered, this.dupOkSet());
+        return { hasDups: gs.length > 0, dupHead: `發現 ${gs.length} 組疑似重複的論文`, dupList: gs.map(g => ({
+          items: g.map(p => { const nN = s.notes.filter(x => x.paperId === p.id).length, mk = p.paras.reduce((k, x) => k + (x.marks || []).length + (x.hl ? 1 : 0), 0), tr = p.paras.filter(x => x.zh).length;
+            return { title: p.title, meta: `${shortName(p)} · ${p.paras.length} 段 · 譯 ${tr} · 筆記 ${nN} · 螢光 ${mk}${p.file ? ' · PDF' : ''}`, onOpen: () => this.open(p.id, 'reader') }; }),
+          onNotDup: () => { const ok = this.dupOkSet(); g.forEach(a => g.forEach(b => { if (a.id < b.id) ok.add(a.id + '|' + b.id); })); this.lsSet('lunyi-dup-ok', JSON.stringify([...ok])); this.setState(st => ({ draftVer: (st.draftVer || 0) + 1 })); this.toast('已標為不是重複'); } })) }; })(),
       // 閱讀狀態：側欄篩選、閱讀器按鈕、文末「讀完了」、總覽批次標記
       rfChips: (() => { const base = s.papers.filter(match0), cnt = k => base.filter(p => rdOf(p) === k).length;
         return [['', '全部', base.length], ['unread', '未讀', cnt('unread')], ['reading', '閱讀中', cnt('reading')], ['done', '已讀', cnt('done')]].map(([k, label, n]) => { const on = (s.rf || '') === k;
