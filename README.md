@@ -10,7 +10,7 @@
 
 期中報告投影片：[docs/期中報告_論憶.pptx](docs/期中報告_論憶.pptx)（[PDF 版](docs/期中報告_論憶.pdf)）
 
-管理者操作手冊（開放 Google 登入、讓所有人都有 AI，每一步要貼什麼、按什麼）：[docs/管理者操作手冊_論憶.pptx](docs/管理者操作手冊_論憶.pptx)（[PDF 版](docs/管理者操作手冊_論憶.pdf)）
+管理者操作手冊（開放 Google 登入、連上自己的 AI 金鑰，每一步要貼什麼、按什麼）：[docs/管理者操作手冊_論憶.pptx](docs/管理者操作手冊_論憶.pptx)（[PDF 版](docs/管理者操作手冊_論憶.pdf)）
 
 ## 四種檢視
 
@@ -120,7 +120,7 @@ src/app.html        網站原始碼（版面＋程式），要改網站就改這
 tools/build.py      把 src/app.html 打包回 index.html
 docs/screenshots/   功能截圖（桌面各檢視、專案總覽、設定、登入視窗、手機版）
 docs/期中報告_論憶.pptx  期中報告投影片（附講稿備註），另有 PDF 版
-docs/管理者操作手冊_論憶.pptx  管理者操作手冊：Google 登入與金鑰的設定步驟（「網站後端 AI」一章已停用），另有 PDF 版
+docs/管理者操作手冊_論憶.pptx  管理者操作手冊：Google 登入與 AI 金鑰的設定步驟，另有 PDF 版
 docs/瀏覽器插件方案.md   做成 Chrome 插件／Google 生態工具的方案比較與路線圖
 功能說明.md          完整功能說明
 待辦事項.md          已完成與未完成工作

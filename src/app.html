@@ -392,7 +392,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                     <button sc-camel-on-click="{{ pdfOut }}" aria-disabled="{{ pdfOutOff }}" aria-label="縮小">−</button>
                     <button sc-camel-on-click="{{ pdfFit }}" aria-label="{{ pdfFitAria }}" title="符合寬度">{{ pdfZoomText }}</button>
                     <button sc-camel-on-click="{{ pdfIn }}" aria-disabled="{{ pdfInOff }}" aria-label="放大">＋</button>
-                    <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layToggleOrig }}">{{ layOrigLabel }}</button></sc-if>
+                    <div role="group" aria-label="版面對照的顯示方式" style="display:flex;gap:2px;background:var(--hover);padding:2px;border-radius:6px"><sc-for list="{{ layViews }}" as="lv" hint-placeholder-count="3"><button sc-camel-on-click="{{ lv.onClick }}" aria-pressed="{{ lv.pressed }}" style="border:0;border-radius:4px;padding:3px 10px;background:{{ lv.bg }}">{{ lv.label }}</button></sc-for></div>
                     <sc-if value="{{ layOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ layRetrAll }}" aria-disabled="{{ layRetrOff }}" title="只重翻這一篇：段落不變，整篇重新翻譯；其他論文不受影響">重新翻譯這篇</button><button sc-camel-on-click="{{ layReparse }}" aria-disabled="{{ layRetrOff }}" title="用原始 PDF 重新切段落（修正缺漏、跑版），再整篇翻譯">{{ layReparseLabel }}</button></sc-if>
                     <sc-if value="{{ laySwapOn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ laySwap }}" title="交換原文與譯文的左右位置">{{ laySwapLabel }}</button></sc-if>
                     <div style="flex:1"></div>
@@ -4379,7 +4379,7 @@ class Component extends DCLogic {
     const p = this.find(pid); if (!p || this.state.tAll) return;
     let blob = null; try { blob = await fileGet(pid); } catch (e) {}
     if (!blob && p.file && this.pdfCloudOk()) { try { blob = await this.pdfFromDrive(p, true); } catch (e) {} }
-    if (!blob) return this.toast('這台裝置沒有這篇的原始 PDF，先在「原始檔」附加或從雲端硬碟載入');
+    if (!blob) return this.toast('這台裝置沒有這篇的原始 PDF，先在「版面對照」附加或從雲端硬碟載入');
     this.setState({ tAll: pid });
     let r; try { r = await this.pdfExtract(blob, m => this.setState({ reparseMsg: m })); } catch (e) { this.setState({ tAll: null, reparseMsg: '' }); return this.toast('重新辨識失敗：' + ((e && e.message) === 'empty' ? '這份 PDF 讀不到文字' : (e && e.message) || '這個檔案打不開')); }
     // 原文一字不差的段落沿用原本的譯文，只翻有變的段落（例如只修正了數學符號），省 token
@@ -6415,7 +6415,7 @@ class Component extends DCLogic {
       curTags: cur ? cur.tags || [] : [],
       curKeywords: cur ? cur.keywords.map(k => ({ label: k, onClick: () => this.setState({ kw: norm(k) }) })) : [],
       penBtns: [['y', '黃'], ['b', '藍']].map(([k, label]) => ({ label, sw: MK[k], pressed: String(s.pen === k), bg: s.pen === k ? 'var(--card)' : 'transparent', aria: `螢光筆（${label}色）`, title: s.pen === k ? `螢光筆（${label}色）開著：在原文或中文上拖曳就畫上去，再按一次關閉` : `開啟螢光筆（${label}色）：在原文或中文上拖曳就畫上去`, onClick: () => this.setState(st => ({ pen: st.pen === k ? null : k, hlPick: null })) })),
-      readHint: s.pdfOn && s.pdfLay ? '版面對照：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? '原始檔：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen ? `螢光筆（${s.pen === 'y' ? '黃' : '藍'}色）開著：${this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色' : '在原文或中文上拖曳就畫上去'}，有翻譯時另一邊對應的詞句也會一起畫。再按一次「螢光筆」關閉。` : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字可以用螢光筆畫起來，另一邊對應的詞句也會一起畫。',
+      readHint: s.pdfOn && s.pdfLay ? '版面對照：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? '只看原文：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen ? `螢光筆（${s.pen === 'y' ? '黃' : '藍'}色）開著：${this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色' : '在原文或中文上拖曳就畫上去'}，有翻譯時另一邊對應的詞句也會一起畫。再按一次「螢光筆」關閉。` : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字可以用螢光筆畫起來，另一邊對應的詞句也會一起畫。',
       articleCls: (s.pen ? 'ly-article ly-penon' : 'ly-article') + (s.pdfOn && s.pdfLay && cur ? ' ly-wide' : ''), readHintColor: s.pen ? 'var(--acc-d)' : 'var(--mute)', mkY: MK.y, mkB: MK.b,
       keepSel: e => e.preventDefault(),
       ...(() => { const h = s.hlPick, W = window.innerWidth; if (!h) return { hlPickOn: false, hlPickX: '0px', hlPickY: '0px', hlPickTf: 'none', hlPickCanClear: false, hlPickYellow: () => {}, hlPickBlue: () => {}, hlPickClear: () => {} };
@@ -6433,12 +6433,15 @@ class Component extends DCLogic {
         return { hlEditOn: true, hlEditX: Math.max(170, Math.min(W - 170, h.x)) + 'px', hlEditY: pl.y + 'px', hlEditTf: up ? 'translate(-50%,-100%)' : 'translate(-50%,0)',
           hlEditText: (t => t.length > 160 ? t.slice(0, 159) + '…' : t)(mine || pair), hlEditHasPair: !!(mine && pair), hlEditPair: `對應的${m.src === 'zh' ? '原文' : '中文'}：「${pair.length > 120 ? pair.slice(0, 119) + '…' : pair}」${how}`,
           hlEditIsY: String(m.c === 'y'), hlEditIsB: String(m.c === 'b'), hlEditYellow: color('y'), hlEditBlue: color('b'), hlEditDel: () => this.delMark(h.pid, h.i, m.id), hlEditClose: () => this.setState({ hlEdit: null }) }; })(),
-      modeBtns: [['both', '對照'], ['en', '原文'], ['zh', '中文'], ['pdf', '原始檔'], ['lay', '版面對照']].map(([k, label]) => { const pk = k === 'pdf' || k === 'lay', on = pk ? !!s.pdfOn && !!s.pdfLay === (k === 'lay') : !s.pdfOn && s.mode === k;
-        return { label, pressed: String(on), bg: on ? 'var(--card)' : 'transparent', onClick: () => this.setState(pk ? { pdfOn: true, pdfLay: k === 'lay', hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}), ...(s.pdfOn && !!s.pdfLay !== (k === 'lay') ? { pdfGo: s.pdfPg || 1, pdfGoPid: this._shown } : {}) } : { mode: k, pdfOn: false }) }; }),
+      // 「原始檔」已併進「版面對照」：在版面對照的工具列切換並排／只看譯文／只看原文（只看原文就是原本的原始檔檢視）
+      modeBtns: [['both', '對照'], ['en', '原文'], ['zh', '中文'], ['lay', '版面對照']].map(([k, label]) => { const pk = k === 'lay', on = pk ? !!s.pdfOn : !s.pdfOn && s.mode === k;
+        return { label, pressed: String(on), bg: on ? 'var(--card)' : 'transparent', onClick: () => this.setState(pk ? (s.pdfOn ? {} : { pdfOn: true, pdfLay: true, hlPick: null, pen: null, ...(s.pdfState === 'error' ? { pdfPid: null } : {}) }) : { mode: k, pdfOn: false }) }; }),
       ...(() => { const on = !!(s.pdfOn && cur), st = s.pdfState, n = s.pdfN || 0, z = s.pdfZoom || 1, f = cur && cur.file, lay = on && this.layMode();
-        return { pdfOn: on, layOn: !!lay, layOrigLabel: lay && lay.orig ? '只看譯文' : '並排原文', laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
+        return { pdfOn: on, layOn: !!lay, laySwapOn: !!(lay && lay.orig), laySwapLabel: lay && lay.swap ? '⇄ 譯文放右邊' : '⇄ 譯文放左邊',
           penOn: !on || !!lay, layRetrOff: String(!!s.tAll), layReparse: () => { if (!s.tAll && cur) this.reparse(cur.id); }, layReparseLabel: s.reparseMsg ? s.reparseMsg : cur && s.tAll === cur.id ? `翻譯中… ${doneN}/${cur.paras.length}` : '重新辨識並翻譯', layRetrAll: () => { if (!s.tAll && cur) this.retranslate(cur.id, cur.paras.map((x, i) => i), '整篇'); },
-          layToggleOrig: () => this.setState({ layOrig: !(lay && lay.orig), pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }),
+          layViews: (() => { const v = !lay ? 'orig' : lay.orig ? 'side' : 'tr';
+            return [['side', '並排'], ['tr', '只看譯文'], ['orig', '只看原文']].map(([k, label]) => ({ label, pressed: String(v === k), bg: v === k ? 'var(--card)' : 'transparent',
+              onClick: () => v !== k && cur && this.setState({ ...(k === 'orig' ? { pdfLay: false } : { pdfLay: true, layOrig: k === 'side' }), hlPick: null, pen: null, pdfGo: s.pdfPg || 1, pdfGoPid: cur.id }) })); })(),
           laySwap: () => { const v = !s.laySwap; this.lsSet('lunyi-lay-swap', v ? '1' : '0'); this.setState({ laySwap: v }); },
           layNote: lay ? `譯文照原檔的位置、字級與字體排版，圖表、公式保留原樣，還沒翻譯的段落用虛線框起來（可以按該頁右上角「翻譯這頁」）；${lay.orig ? '兩邊一起捲動，滑過譯文會標出原文的對應位置。' : ''}點一下譯文區塊可以寫筆記（存在右邊「筆記」分頁）、整段螢光、重新翻譯或暫時看原文；選取譯文的詞句可以用螢光筆畫，原文頁的對應位置也會標出來；滑到頁面上，右上角有「重新翻譯這頁」；有筆記的段落會標 ✎。${missing ? `還有 ${missing} 段沒翻譯，按上方「翻譯其餘 ${missing} 段」。` : ''}` : '', textOn: !on, pdfReady: on && st === 'ready', pdfNotReady: on && st !== 'ready', pdfNone: on && st === 'none', pdfErrOn: on && st === 'error', pdfErrFile: on && st === 'error' && s.pdfErrKind !== 'lib', pdfRetry: () => this.setState({ pdfPid: null }, () => this.focusSoon('.ly-pdfbar')),
           pdfMsg: st === 'loading' ? (s.pdfCloud ? '正在從雲端硬碟「論憶/PDF 庫」下載原始檔…' : '正在開啟原始檔…') : st === 'error' ? (s.pdfErrKind === 'read' ? '這台裝置存的原始檔讀不出來（瀏覽器儲存的資料可能損壞）：可以按「移除原始檔」，再重新附加同一份 PDF' : s.pdfErrKind === 'file' ? `這份 PDF 打不開${s.pdfErr ? '：' + s.pdfErr : ''}` : '載入 PDF 檢視元件失敗（需要網路；原始檔本身沒有問題），連上網路後按「重試」') : st === 'none' ? '這台裝置沒有這篇的原始檔' : '',
