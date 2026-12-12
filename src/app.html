@@ -370,19 +370,15 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               <button sc-camel-on-click="{{ startEdit }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">編輯資訊</button>
               <button sc-camel-on-click="{{ askAboutThis }}" title="在右側欄開 AI 對話，只問這一篇，邊讀邊問" style="border:0;background:none;font-size:12px;color:var(--acc2);padding:4px 6px" style-hover="color:var(--ink)">問 AI 這篇</button>
               <button sc-camel-on-click="{{ orgThis }}" title="讓 AI 讀這篇的原文，補齊標題、作者、期刊、年份、卷期頁、DOI 與關鍵詞" style="border:0;background:none;font-size:12px;color:var(--acc2);padding:4px 6px" style-hover="color:var(--ink)">AI 整理資訊</button>
-              <button sc-camel-on-click="{{ copyApa }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 APA</button>
-              <button sc-camel-on-click="{{ copyBib }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 BibTeX</button>
-              <a href="{{ scholarUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px;text-decoration:none" style-hover="color:var(--ink)">Google 學術</a>
-              <button sc-camel-on-click="{{ exportDoc }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">匯出 Google 文件</button>
-              <button sc-camel-on-click="{{ togglePlan }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">排入日曆</button>
-              <button sc-camel-on-click="{{ deletePaper }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--danger)">刪除</button>
+              <button sc-camel-on-click="{{ toggleMore }}" aria-expanded="{{ moreAttr }}" title="複製引用、Google 學術、匯出、刪除" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">{{ moreLabel }}</button>
             </div>
-            <sc-if value="{{ planOpen }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px">
-                <span style="font-size:12px">排入 Google 日曆（1 小時）</span>
-                <input type="datetime-local" value="{{ planAt }}" sc-camel-on-change="{{ onPlanAt }}" style="padding:5px 8px;border:1px solid var(--line);border-radius:5px;font-size:12px">
-                <button sc-camel-on-click="{{ planReading }}" style="border:0;padding:7px 14px;border-radius:5px;background:var(--ink);color:var(--paper);font-size:12px">加到日曆</button>
-                <button sc-camel-on-click="{{ togglePlan }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px">取消</button>
+            <sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+              <div role="group" aria-label="更多動作" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;margin:-4px 0 10px">
+                <button sc-camel-on-click="{{ copyApa }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 APA</button>
+                <button sc-camel-on-click="{{ copyBib }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 BibTeX</button>
+                <a href="{{ scholarUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px;text-decoration:none" style-hover="color:var(--ink)">Google 學術</a>
+                <button sc-camel-on-click="{{ exportDoc }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">匯出 Google 文件</button>
+                <button sc-camel-on-click="{{ deletePaper }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--danger)">刪除這篇</button>
               </div>
             </sc-if>
             <div style="font-size:12px;color:{{ readHintColor }};margin-bottom:8px;line-height:1.6">{{ readHint }}</div>
@@ -731,95 +727,6 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     </div>
   </sc-if>
 
-  <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}">
-    <div class="ly-cols2 ly-chat" style="display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0">
-      <main class="ly-main" style="display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;background:var(--paper)">
-        <div class="ly-chatscroll" style="overflow:auto;padding:20px 0 32px">
-          <div class="ly-pad" style="max-width:720px;margin:0 auto;padding:0 32px;display:flex;flex-direction:column;gap:26px">
-            <sc-if value="{{ chatHasLog }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)"><span style="flex:1;min-width:0">{{ chatHead }}</span><button sc-camel-on-click="{{ clearChat }}" title="清除這個範圍的對話紀錄，從頭開始（可以復原）" style="border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:4px 10px;font-size:12px" style-hover="border-color:var(--ink)">＋ 新對話</button></div>
-            </sc-if>
-            <sc-if value="{{ qaEmpty }}" hint-placeholder-val="{{ true }}">
-              <div style="display:flex;flex-direction:column;gap:14px;padding-top:28px">
-                <h2 style="margin:0;font-family:'Noto Serif TC',serif;font-size:26px;font-weight:600">{{ chatTitle }}</h2>
-                <div style="font-size:14px;color:var(--mute);line-height:1.7">跨論文比較、找出概念源頭、回想你讀過的重點。回答會標出是哪篇論文的第幾段，點一下就在右側的「來源原文」標出那一段。{{ chatScope }}</div>
-                <sc-if value="{{ needCloud }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.6;background:var(--acc-bg);padding:10px 12px;border-radius:8px">AI 問答需要你自己的 Gemini 或 Claude API 金鑰，費用算在金鑰所屬的帳號。<button sc-camel-on-click="{{ openAdvSettings }}" style="border:0;padding:6px 12px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">設定金鑰</button></div></sc-if>
-                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-                  <span style="font-size:12px;color:var(--mute)">可以這樣問：</span>
-                  <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="3"><button sc-camel-on-click="{{ sg.onClick }}" style="text-align:left;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;font-size:13px" style-hover="border-color:var(--ink)">{{ sg.label }}</button></sc-for>
-                </div>
-              </div>
-            </sc-if>
-            <sc-for list="{{ qa }}" as="x" hint-placeholder-count="0">
-              <div style="display:flex;flex-direction:column;gap:10px">
-                <div style="align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ x.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ x.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ x.q }}</div></div>
-                <div class="ly-ans" style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.85;color:var(--ink3);min-width:0">
-                  <sc-for list="{{ x.blocks }}" as="bk" hint-placeholder-count="1">
-                    <sc-if value="{{ bk.isText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;padding-left:{{ bk.pad }};border-left:{{ bk.bar }};color:{{ bk.color }};font-size:{{ bk.size }};font-weight:{{ bk.fw }};margin-top:{{ bk.mt }}"><sc-if value="{{ bk.hasMark }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;min-width:1.3em;color:var(--faint2);font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:2.2">{{ bk.mark }}</span></sc-if><div style="white-space:pre-wrap;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ bk.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;font-style:normal;white-space:nowrap" style-hover="background:var(--k-ok-0-88-0-05-200)">{{ sg.label }}</button></sc-if></sc-for></div></div></sc-if>
-                    <sc-if value="{{ bk.isTable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:{{ bk.mt }};overflow-x:auto;border:1px solid var(--line);border-radius:6px"><div style="display:grid;grid-template-columns:repeat({{ bk.cols }},minmax(96px,auto));gap:1px;background:var(--line);font-size:13px;line-height:1.6"><sc-for list="{{ bk.cells }}" as="c" hint-placeholder-count="2"><div style="background:{{ c.bg }};font-weight:{{ c.fw }};padding:6px 9px;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ c.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;white-space:nowrap">{{ sg.label }}</button></sc-if></sc-for></div></sc-for></div></div></sc-if>
-                  </sc-for>
-                </div>
-                <div style="display:flex;gap:4px;margin-left:-4px"><button sc-camel-on-click="{{ x.onCopy }}" aria-label="複製這則回答" style="border:0;background:none;padding:2px 4px;font-size:12px;color:var(--mute)" style-hover="color:var(--ink)">複製</button><sc-if value="{{ x.canRedo }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ redoAsk }}" title="用同樣的問題再問一次" style="border:0;background:none;padding:2px 4px;font-size:12px;color:var(--mute)" style-hover="color:var(--ink)">重新回答</button></sc-if></div>
-              </div>
-            </sc-for>
-            <sc-if value="{{ pendOn }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;flex-direction:column;gap:10px">
-                <div style="align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ pend.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ pend.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ pend.q }}</div></div>
-                <sc-if value="{{ pend.waiting }}" hint-placeholder-val="{{ true }}"><div class="ly-thinking" style="font-size:13px;color:var(--acc)">{{ pend.status }}</div></sc-if>
-                <div class="ly-ans" style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.85;color:var(--ink3);min-width:0">
-                  <sc-for list="{{ pend.blocks }}" as="bk" hint-placeholder-count="1">
-                    <sc-if value="{{ bk.isText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;padding-left:{{ bk.pad }};border-left:{{ bk.bar }};color:{{ bk.color }};font-size:{{ bk.size }};font-weight:{{ bk.fw }};margin-top:{{ bk.mt }}"><sc-if value="{{ bk.hasMark }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;min-width:1.3em;color:var(--faint2);font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:2.2">{{ bk.mark }}</span></sc-if><div style="white-space:pre-wrap;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ bk.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;font-style:normal;white-space:nowrap" style-hover="background:var(--k-ok-0-88-0-05-200)">{{ sg.label }}</button></sc-if></sc-for></div></div></sc-if>
-                    <sc-if value="{{ bk.isTable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:{{ bk.mt }};overflow-x:auto;border:1px solid var(--line);border-radius:6px"><div style="display:grid;grid-template-columns:repeat({{ bk.cols }},minmax(96px,auto));gap:1px;background:var(--line);font-size:13px;line-height:1.6"><sc-for list="{{ bk.cells }}" as="c" hint-placeholder-count="2"><div style="background:{{ c.bg }};font-weight:{{ c.fw }};padding:6px 9px;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ c.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;white-space:nowrap">{{ sg.label }}</button></sc-if></sc-for></div></sc-for></div></div></sc-if>
-                  </sc-for>
-                </div>
-              </div>
-            </sc-if>
-            <sc-if value="{{ askAway }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--acc)">{{ askingText }}</div></sc-if>
-            <sc-if value="{{ errOn }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;flex-direction:column;gap:10px">
-                <div style="align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ err.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ err.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ err.q }}</div></div>
-                <div role="alert" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.6;background:var(--k-ok-0-96-0-02-40);border:1px solid var(--k-ok-0-88-0-04-40);color:var(--k-ok-0-38-0-08-40);padding:10px 12px;border-radius:8px"><span style="flex:1;min-width:200px">{{ err.msg }}</span><button sc-camel-on-click="{{ retryAsk }}" style="border:0;padding:6px 12px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">重試</button><button sc-camel-on-click="{{ openAdvSettings }}" style="border:1px solid var(--line2);background:var(--card);padding:6px 12px;border-radius:6px;font-size:12px">AI 設定</button></div>
-              </div>
-            </sc-if>
-            <div class="ly-sr" role="status" aria-live="polite">{{ chatLive }}</div>
-          </div>
-        </div>
-        <div class="ly-askbar" style="border-top:1px solid var(--line);padding:10px 32px 14px;background:var(--paper)">
-          <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
-            <sc-if value="{{ oneOn }}" hint-placeholder-val="{{ true }}">
-              <div role="radiogroup" aria-label="AI 要讀哪些論文" style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center">
-                <span style="color:var(--mute)">問：</span>
-                <sc-for list="{{ askModes }}" as="md" hint-placeholder-count="2"><button role="radio" aria-checked="{{ md.on }}" sc-camel-on-click="{{ md.onClick }}" title="{{ md.title }}" style="border:1px solid {{ md.bd }};background:{{ md.bg }};color:{{ md.fg }};border-radius:999px;padding:3px 11px;font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ md.label }}</button></sc-for>
-              </div>
-            </sc-if>
-            <div style="display:flex;gap:8px;align-items:flex-end">
-              <textarea value="{{ ask }}" sc-camel-on-change="{{ onAsk }}" sc-camel-on-key-down="{{ onAskKey }}" rows="1" aria-label="問 AI" placeholder="{{ askPh }}" style="flex:1;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:14px;line-height:1.6;resize:none;outline:none;field-sizing:content;min-height:46px;max-height:200px"></textarea>
-              <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ stopAsk }}" style="border:1px solid var(--ink);padding:11px 16px;border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap">■ 停止</button></sc-if>
-              <sc-if value="{{ notAsking }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ submitAsk }}" style="border:0;padding:11px 18px;border-radius:10px;background:{{ sendBg }};color:var(--paper);font-size:13px;white-space:nowrap">送出</button></sc-if>
-            </div>
-            <div style="font-size:11px;color:var(--faint2)">Enter 送出，Shift + Enter 換行。{{ askCost }}</div>
-          </div>
-        </div>
-      </main>
-      <aside class="ly-side" style="border-left:1px solid var(--line);overflow:auto;padding:22px 22px 60px;display:flex;flex-direction:column;gap:12px">
-        <div style="font-size:11px;color:var(--mute);letter-spacing:0.06em">來源原文</div>
-        <sc-if value="{{ curOutOn }}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;line-height:1.6;color:var(--ink2);background:var(--side);border-radius:6px;padding:7px 10px">{{ curOutText }}</div></sc-if>
-        <sc-if value="{{ hasPaper }}" hint-placeholder-val="{{ true }}">
-          <h3 style="margin:0;font-family:'Noto Serif TC',serif;font-size:18px;line-height:1.35;font-weight:600">{{ cur.title }}</h3>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute)">{{ cur.authors }} · {{ cur.journal }} {{ cur.year }}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap"><button sc-camel-on-click="{{ openInReader }}" style="border:1px solid var(--line2);background:var(--card);padding:5px 12px;border-radius:5px;font-size:12px;white-space:nowrap">在閱讀器開啟</button></div>
-          <sc-for list="{{ paras }}" as="p" hint-placeholder-count="3">
-            <div class="ly-para" data-pi="{{ p.idx }}" style="display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:5px;background:{{ p.bg }};box-shadow:{{ p.hitRing }}">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:{{ p.hitFg }}">¶{{ p.num }}{{ p.hitTag }}</span>
-              <sc-if value="{{ p.hasZh }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:13px;line-height:1.75"><sc-for list="{{ p.zhSegs }}" as="sg" hint-placeholder-count="1"><span class="{{ sg.cls }}" data-hid="{{ sg.hid }}" style="background:{{ sg.bg }}">{{ sg.t }}</span></sc-for></p></sc-if>
-              <p style="margin:0;font-family:'Noto Serif TC',Georgia,serif;font-size:12px;line-height:1.6;color:var(--mute)"><sc-for list="{{ p.enSegs }}" as="sg" hint-placeholder-count="1"><span class="{{ sg.cls }}" data-hid="{{ sg.hid }}" style="background:{{ sg.bg }}">{{ sg.t }}</span></sc-for></p>
-              <sc-for list="{{ p.notes }}" as="pn" hint-placeholder-count="0"><div style="font-size:12px;line-height:1.55;border-left:0;background:var(--card);border:1px solid var(--line);padding:4px 8px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere">✎ {{ pn.text }}</div></sc-for>
-            </div>
-          </sc-for>
-        </sc-if>
-      </aside>
-    </div>
-  </sc-if>
 
   <sc-if value="{{ isD }}" hint-placeholder-val="{{ false }}">
     <main class="ly-main ly-dash" style="min-height:0;min-width:0;overflow:auto;background:var(--paper);padding:24px 32px 64px">
@@ -1141,7 +1048,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
                 <sc-if value="{{ gSigned }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ gSignOut }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">登出</button></sc-if>
               </div>
             </div>
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">用途：同步文獻庫到雲端硬碟、從雲端硬碟匯入 PDF、匯出 Google 文件、排入 Google 日曆。</div>
+            <div style="font-size:12px;color:var(--mute);line-height:1.6">用途：同步文獻庫到雲端硬碟、從雲端硬碟匯入 PDF、匯出 Google 文件。</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1152,6 +1059,17 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             </div>
             <div style="font-size:12px;color:var(--mute);line-height:1.6">PDF 原文頁面和版面對照的譯文頁維持白底，跟紙本一樣好讀。側欄左下角的 ◐ 也可以快速切換。</div>
           </div>
+          <details id="lunyi-oauth" style="font-size:12px;color:var(--mute)">
+            <summary style="cursor:pointer;padding:2px 0">網站管理者設定</summary>
+            <div style="margin-top:8px">
+            <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
+              <span style="font-size:14px;font-weight:600">Google OAuth 用戶端 ID</span>
+              <div style="font-size:12px;color:var(--mute);line-height:1.6">用 Google 登入需要的設定。這裡填的只對這台瀏覽器有效；要讓所有人都能用 Google 登入，網站管理者要把它寫進 src/app.html 的 GOOGLE_CLIENT_ID 並重新發布。建立步驟見 README 的「Google 整合」。</div>
+              <input value="{{ clientDraft }}" sc-camel-on-change="{{ onClientDraft }}" placeholder="….apps.googleusercontent.com" aria-label="Google OAuth 用戶端 ID" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
+              <button sc-camel-on-click="{{ saveClient }}" style="align-self:flex-start;border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存</button>
+            </div>
+            </div>
+          </details>
         </sc-if>
 
         <sc-if value="{{ setAi }}" hint-placeholder-val="{{ false }}">
@@ -1165,15 +1083,29 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             <span style="font-size:12px;color:var(--mute)">內建翻譯：{{ builtinStatus }}</span>
             <sc-if value="{{ builtinCanEnable }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ enableBuiltin }}" style="border:1px solid var(--line2);padding:6px 12px;border-radius:6px;background:var(--card);font-size:12px">啟用離線翻譯</button></sc-if>
           </div>
-          <div style="font-size:14px;font-weight:600;margin-top:10px">問答與自動辨識（雲端 AI）</div>
-          <div style="font-size:12px;color:var(--mute);line-height:1.7">AI 問答、自動辨識論文資訊與 AI 翻譯，需要你自己的 Google Gemini 或 Anthropic Claude API 金鑰。到 <button sc-camel-on-click="{{ goAdv }}" style="border:0;background:none;padding:0;color:var(--acc2);text-decoration:underline;font-size:12px">進階</button> 貼上金鑰即可；論文內容只會送到你選的那一家，費用算在金鑰所屬的帳號。</div>
-          <sc-if value="{{ noAiOpts }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ goAdv }}" style="align-self:flex-start;border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">設定 API 金鑰</button></sc-if>
+          <div id="lunyi-keys" style="font-size:14px;font-weight:600;margin-top:10px">問答與自動辨識（雲端 AI）</div>
+          <div style="font-size:12px;color:var(--mute);line-height:1.7">AI 問答、自動辨識論文資訊與 AI 翻譯，需要你自己的 Google Gemini 或 Anthropic Claude API 金鑰。貼上金鑰即可；論文內容只會送到你選的那一家，費用算在金鑰所屬的帳號。金鑰只存在這台瀏覽器，不會被匯出或同步。</div>
           <sc-if value="{{ hasAiOpts }}" hint-placeholder-val="{{ false }}">
             <div style="font-size:12px;color:var(--mute)">使用中的 AI（可切換）：</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               <sc-for list="{{ aiOpts }}" as="ao" hint-placeholder-count="2"><button sc-camel-on-click="{{ ao.onClick }}" aria-pressed="{{ ao.pressed }}" style="border:1px solid {{ ao.line }};background:{{ ao.bg }};color:{{ ao.color }};border-radius:6px;padding:6px 12px;font-size:12px">{{ ao.label }}</button></sc-for>
             </div>
           </sc-if>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)"><input type="checkbox" checked="{{ remember }}" sc-camel-on-change="{{ onRemember }}"> 在這台電腦記住金鑰（取消勾選的話，關閉這個分頁或瀏覽器就要重新貼上；不影響 Google 登入與同步權杖）</label>
+          <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">Google Gemini 金鑰</span><button sc-camel-on-click="{{ openAiStudio }}" style="border:1px solid var(--line2);padding:6px 12px;border-radius:6px;background:var(--card);font-size:12px">用 Google 帳號免費取得金鑰 ↗</button></div>
+            <div style="font-size:12px;color:var(--mute);line-height:1.6">在 Google AI Studio 按「Create API key」，複製後貼回這裡。免費層的內容可能被 Google 用來改進產品，處理未發表的稿件時請留意。</div>
+            <input type="password" value="{{ gemKeyDraft }}" sc-camel-on-change="{{ onGemKeyDraft }}" placeholder="Gemini API 金鑰" aria-label="Gemini API 金鑰" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
+            <input value="{{ gemModelDraft }}" sc-camel-on-change="{{ onGemModelDraft }}" placeholder="模型名稱（預設 gemini-3.8-flash）" aria-label="Gemini 模型名稱" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button sc-camel-on-click="{{ saveGem }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存並使用 Gemini</button><button sc-camel-on-click="{{ clearGem }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">清除</button><span style="font-size:12px;color:var(--mute)">{{ gemMsg }}</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">Anthropic Claude 金鑰</span><button sc-camel-on-click="{{ openClaudeConsole }}" style="border:1px solid var(--line2);padding:6px 12px;border-radius:6px;background:var(--card);font-size:12px">建立 Claude 金鑰 ↗</button></div>
+            <div style="font-size:12px;color:var(--mute);line-height:1.6">在 Claude Console 建立 sk-ant- 開頭的金鑰。Claude.ai 的訂閱帳號不能用來登入第三方網站，必須使用 API 金鑰。</div>
+            <input type="password" value="{{ keyDraft }}" sc-camel-on-change="{{ onKeyDraft }}" placeholder="Anthropic API 金鑰（sk-ant-…）" aria-label="Anthropic API 金鑰" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
+            <input value="{{ claudeModelDraft }}" sc-camel-on-change="{{ onClaudeModelDraft }}" placeholder="模型名稱（預設 claude-sonnet-5-5）" aria-label="Claude 模型名稱" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button sc-camel-on-click="{{ saveClaude }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存並使用 Claude</button><button sc-camel-on-click="{{ clearClaude }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">清除</button><span style="font-size:12px;color:var(--mute)">{{ claudeMsg }}</span></div>
+          </div>
         </sc-if>
 
         <sc-if value="{{ setSync }}" hint-placeholder-val="{{ false }}">
@@ -1187,18 +1119,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           </div>
           <sc-if value="{{ storeOn }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--mute);line-height:1.7">{{ storeText }}<sc-if value="{{ storeCanPersist }}" hint-placeholder-val="{{ false }}"> <button sc-camel-on-click="{{ askPersist }}" aria-disabled="{{ persistBusyAttr }}" style="border:1px solid var(--line2);background:var(--card);border-radius:5px;padding:3px 10px;font-size:12px">{{ persistLabel }}</button></sc-if></div></sc-if>
           <div style="border-top:1px solid var(--line);padding-top:14px;font-size:14px;font-weight:600">雲端同步</div>
-          <div style="display:flex;gap:2px;background:var(--hover);padding:3px;border-radius:6px;align-self:flex-start">
-            <sc-for list="{{ syncBtns }}" as="sb" hint-placeholder-count="2"><button sc-camel-on-click="{{ sb.onClick }}" aria-pressed="{{ sb.pressed }}" style="border:0;padding:5px 14px;border-radius:4px;font-size:12px;background:{{ sb.bg }}">{{ sb.label }}</button></sc-for>
-          </div>
-          <sc-if value="{{ syncDrive }}" hint-placeholder-val="{{ true }}">
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">登入 Google 後，你的文獻庫會自動同步到你雲端硬碟的「論憶」資料夾（lunyi-library.json）。在其他電腦登入同一個帳號，就會看到同一份文獻，也會接著用同樣的設定：AI 模型名稱、翻譯方式、圖譜與比較矩陣的畫面、專案顏色、還沒存的筆記草稿和 AI 用量都會一起同步。API 金鑰不會同步，每台裝置要各自貼上。</div>
-          </sc-if>
-          <sc-if value="{{ syncGist }}" hint-placeholder-val="{{ false }}">
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">把文獻庫存在你 GitHub 帳號的私人 Gist，多台電腦填同一組權杖與 Gist ID 即可同步。權杖到 GitHub → Settings → Developer settings → Personal access tokens 建立，只需要 Gists 讀寫權限。第一次上傳會自動建立 Gist。</div>
-            <input type="password" value="{{ tokenDraft }}" sc-camel-on-change="{{ onTokenDraft }}" placeholder="GitHub 權杖（github_pat_… 或 ghp_…），只存在這台瀏覽器" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <input value="{{ gistDraft }}" sc-camel-on-change="{{ onGistDraft }}" placeholder="Gist ID（留空，第一次上傳時自動建立）" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <button sc-camel-on-click="{{ saveSync }}" style="align-self:flex-start;border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存 Gist 設定</button>
-          </sc-if>
+          <div style="font-size:12px;color:var(--mute);line-height:1.6">登入 Google 後，你的文獻庫會自動同步到你雲端硬碟的「論憶」資料夾（lunyi-library.json）。在其他電腦登入同一個帳號，就會看到同一份文獻，也會接著用同樣的設定：AI 模型名稱、翻譯方式、圖譜與比較矩陣的畫面、專案顏色、還沒存的筆記草稿和 AI 用量都會一起同步。API 金鑰不會同步，每台裝置要各自貼上。</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <button sc-camel-on-click="{{ syncNow }}" aria-disabled="{{ syncBusyAttr }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">{{ syncNowLabel }}</button>
             <button sc-camel-on-click="{{ toggleAuto }}" style="border:1px solid {{ autoLine }};padding:7px 14px;border-radius:6px;background:{{ autoBg }};color:{{ autoColor }};font-size:12px">{{ autoLabel }}</button>
@@ -1254,33 +1175,6 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <button sc-camel-on-click="{{ resetUsage }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px;color:var(--danger)">清除這台裝置的用量</button>
             <span style="font-size:11px;color:var(--mute)">不影響文獻庫與其他裝置的紀錄。</span>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ setAdv }}" hint-placeholder-val="{{ false }}">
-          <h2 style="margin:0;font-size:20px;font-weight:600">進階</h2>
-          <div style="font-size:12px;color:var(--mute);line-height:1.7">直接使用你自己的 API 金鑰，費用算在金鑰所屬的帳號。金鑰只存在這台瀏覽器，不會被匯出或同步。</div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)"><input type="checkbox" checked="{{ remember }}" sc-camel-on-change="{{ onRemember }}"> 在這台電腦記住金鑰（取消勾選的話，關閉這個分頁或瀏覽器就要重新貼上；不影響 Google 登入與同步權杖）</label>
-          <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">Google Gemini 金鑰</span><button sc-camel-on-click="{{ openAiStudio }}" style="border:1px solid var(--line2);padding:6px 12px;border-radius:6px;background:var(--card);font-size:12px">用 Google 帳號免費取得金鑰 ↗</button></div>
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">在 Google AI Studio 按「Create API key」，複製後貼回這裡。免費層的內容可能被 Google 用來改進產品，處理未發表的稿件時請留意。</div>
-            <input type="password" value="{{ gemKeyDraft }}" sc-camel-on-change="{{ onGemKeyDraft }}" placeholder="Gemini API 金鑰" aria-label="Gemini API 金鑰" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <input value="{{ gemModelDraft }}" sc-camel-on-change="{{ onGemModelDraft }}" placeholder="模型名稱（預設 gemini-3.8-flash）" aria-label="Gemini 模型名稱" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button sc-camel-on-click="{{ saveGem }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存並使用 Gemini</button><button sc-camel-on-click="{{ clearGem }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">清除</button><span style="font-size:12px;color:var(--mute)">{{ gemMsg }}</span></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">Anthropic Claude 金鑰</span><button sc-camel-on-click="{{ openClaudeConsole }}" style="border:1px solid var(--line2);padding:6px 12px;border-radius:6px;background:var(--card);font-size:12px">建立 Claude 金鑰 ↗</button></div>
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">在 Claude Console 建立 sk-ant- 開頭的金鑰。Claude.ai 的訂閱帳號不能用來登入第三方網站，必須使用 API 金鑰。</div>
-            <input type="password" value="{{ keyDraft }}" sc-camel-on-change="{{ onKeyDraft }}" placeholder="Anthropic API 金鑰（sk-ant-…）" aria-label="Anthropic API 金鑰" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <input value="{{ claudeModelDraft }}" sc-camel-on-change="{{ onClaudeModelDraft }}" placeholder="模型名稱（預設 claude-sonnet-5-5）" aria-label="Claude 模型名稱" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <input value="{{ codeDraft }}" sc-camel-on-change="{{ onCodeDraft }}" placeholder="網站存取碼（只有部署在 Vercel 且設定了存取碼時才需要）" aria-label="網站存取碼" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button sc-camel-on-click="{{ saveClaude }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存並使用 Claude</button><button sc-camel-on-click="{{ clearClaude }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">清除</button><span style="font-size:12px;color:var(--mute)">{{ claudeMsg }}</span></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px">
-            <span style="font-size:14px;font-weight:600">Google OAuth 用戶端 ID</span>
-            <div style="font-size:12px;color:var(--mute);line-height:1.6">用 Google 登入需要的設定。這裡填的只對這台瀏覽器有效；要讓所有人都能用 Google 登入，網站管理者要把它寫進 src/app.html 的 GOOGLE_CLIENT_ID 並重新發布。建立步驟見 README 的「Google 整合」。</div>
-            <input value="{{ clientDraft }}" sc-camel-on-change="{{ onClientDraft }}" placeholder="….apps.googleusercontent.com" aria-label="Google OAuth 用戶端 ID" style="padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;outline:none">
-            <button sc-camel-on-click="{{ saveClient }}" style="align-self:flex-start;border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存</button>
           </div>
         </sc-if>
       </div>
@@ -1366,7 +1260,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
 
   async function gemini(req, onText){
     var key = sec('lunyi-gemini-key');
-    if (!key) throw need('已選擇 Gemini，請到「設定 → 進階」貼上 Gemini 金鑰', 'adv');
+    if (!key) throw need('已選擇 Gemini，請到「設定 → AI 模型」貼上 Gemini 金鑰', 'adv');
     var model = gemId(ls('lunyi-gemini-model')) || 'gemini-3.8-flash';
     var payload = { contents: req.messages.map(function(m){ return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) }] }; }) };
     if (req.system) payload.systemInstruction = { parts: [{ text: req.system }] };
@@ -1390,12 +1284,12 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
       return acc;
     }
     var j = await body(r);
-    if (r.status === 400 && /API_KEY_INVALID|api.?key/i.test(JSON.stringify(j || ''))) throw need('Gemini 金鑰無效，請到「設定 → 進階」重新貼上', 'adv');
+    if (r.status === 400 && /API_KEY_INVALID|api.?key/i.test(JSON.stringify(j || ''))) throw need('Gemini 金鑰無效，請到「設定 → AI 模型」重新貼上', 'adv');
     // 2026-09 起新金鑰不能用 2.5 系列模型，錯誤會長得像金鑰類型不對
-    if (r.status === 401 && /ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(JSON.stringify(j || ''))) throw need('這把金鑰不能使用模型「' + model + '」，請到「設定 → 進階」把模型名稱清空（預設 gemini-3.8-flash）', 'adv');
-    if (r.status === 400 && /model name format|invalid model|model is required/i.test(JSON.stringify(j || ''))) throw need('Gemini 模型名稱「' + model + '」格式不對，請到「設定 → 進階」清空模型名稱（使用預設 gemini-3.8-flash），或填 AI Studio 列出的模型 ID', 'adv');
+    if (r.status === 401 && /ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(JSON.stringify(j || ''))) throw need('這把金鑰不能使用模型「' + model + '」，請到「設定 → AI 模型」把模型名稱清空（預設 gemini-3.8-flash）', 'adv');
+    if (r.status === 400 && /model name format|invalid model|model is required/i.test(JSON.stringify(j || ''))) throw need('Gemini 模型名稱「' + model + '」格式不對，請到「設定 → AI 模型」清空模型名稱（使用預設 gemini-3.8-flash），或填 AI Studio 列出的模型 ID', 'adv');
     if (r.status === 403) throw need('Gemini 拒絕這把金鑰（可能被封鎖或缺少限制），請到 AI Studio 重新建立', 'adv');
-    if (r.status === 404) throw need('找不到 Gemini 模型「' + model + '」，請到「設定 → 進階」修改', 'adv');
+    if (r.status === 404) throw need('找不到 Gemini 模型「' + model + '」，請到「設定 → AI 模型」修改', 'adv');
     if (r.status === 429) throw fail('Gemini 免費額度暫時用完，請稍後再試');
     if (!r.ok) throw fail('Gemini：' + errMsg(j, r));
     gemUse(j && j.usageMetadata, model, req.tag);
@@ -1431,31 +1325,13 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
       return acc;
     }
     var j = await body(r);
-    if (r.status === 401) throw need('Claude 金鑰無效或已過期，請到「設定 → 進階」重新輸入', 'adv');
-    if (r.status === 404) throw need('找不到 Claude 模型，請到「設定 → 進階」修改模型名稱', 'adv');
+    if (r.status === 401) throw need('Claude 金鑰無效或已過期，請到「設定 → AI 模型」重新輸入', 'adv');
+    if (r.status === 404) throw need('找不到 Claude 模型，請到「設定 → AI 模型」修改模型名稱', 'adv');
     if (r.status === 429 || r.status === 529) throw fail('Claude 目前忙碌，請稍後再試');
     if (!r.ok) throw fail('Claude：' + errMsg(j, r));
     claudeUse(j && j.usage, 'claude', cm, req.tag);
     var out = (j && j.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
     if (!out && j && j.stop_reason === 'max_tokens') throw fail('Claude 的回應被截斷，請縮短內容或換模型');
-    return out;
-  }
-
-  async function backend(req){
-    // Claude 5.x 預設會先思考，思考也算在 max_tokens 裡；上限放寬（伺服器端另有上限），只依實際用量計費
-    var b = { model: CLAUDE_MODEL, max_tokens: Math.max(req.max_tokens || 1500, 8000), messages: req.messages };
-    if (req.system) b.system = req.system;
-    var r;
-    try { r = await fetch('api/claude', { method:'POST', headers:{ 'content-type':'application/json', 'x-lunyi-code': ls('lunyi-code') }, body: JSON.stringify(b), signal: req.signal }); }
-    catch(e) { if (isAbort(e)) throw e; throw need('還沒設定雲端 AI：請到「設定 → 進階」貼上 Gemini 或 Claude 金鑰', 'adv'); }
-    if (r.status === 404 || r.status === 405 || r.status === 501) throw need('還沒設定雲端 AI：請到「設定 → 進階」貼上 Gemini 或 Claude 金鑰', 'adv');
-    if (r.status === 401) throw need('網站存取碼錯誤，請到「設定 → 進階」輸入', 'adv');
-    var j = await body(r);
-    // 502 是 Anthropic 拒絕了請求（儲值用完、到了每月上限、金鑰沒綁工作區等），把原因顯示出來給管理者看
-    if (!r.ok) throw fail('網站後端 AI：' + errMsg(j, r));
-    claudeUse(j && j.usage, 'backend', b.model, req.tag);
-    var out = (j && j.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('');
-    if (!out && j && j.stop_reason === 'max_tokens') throw fail('Claude 的回應被截斷，請縮短內容');
     return out;
   }
 
@@ -1488,18 +1364,18 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
     var out;
     var bare = Object.assign({}, req); delete bare.signal; delete bare.tag;
     if (native && (p === 'native' || p === 'claude')) out = await native.complete(bare);
-    else out = await backend(req);
+    else throw need('還沒設定雲端 AI：請到「設定 → AI 模型」貼上 Gemini 或 Claude 金鑰', 'adv');
     if (onText && out) onText(out);
     return out;
   }
 })();
 </script>
-<script type="text/x-dc" data-dc-script="" data-props="{&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;reader&quot;,&quot;graph&quot;,&quot;chat&quot;,&quot;dash&quot;,&quot;matrix&quot;],&quot;default&quot;:&quot;reader&quot;,&quot;tsType&quot;:&quot;'reader'|'graph'|'chat'|'dash'|'matrix'&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;both&quot;,&quot;en&quot;,&quot;zh&quot;],&quot;default&quot;:&quot;both&quot;,&quot;tsType&quot;:&quot;'both'|'en'|'zh'&quot;},&quot;autoTranslate&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;reader&quot;,&quot;graph&quot;,&quot;dash&quot;,&quot;matrix&quot;],&quot;default&quot;:&quot;reader&quot;,&quot;tsType&quot;:&quot;'reader'|'graph'|'dash'|'matrix'&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;both&quot;,&quot;en&quot;,&quot;zh&quot;],&quot;default&quot;:&quot;both&quot;,&quot;tsType&quot;:&quot;'both'|'en'|'zh'&quot;},&quot;autoTranslate&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
 // 每個 Google 帳號各一份文獻庫：開著的是哪個帳號的記在 lunyi-lib-acct（空白＝訪客）。換帳號時先存好再重新整理頁面，改開那個帳號的資料庫
 const LIB_ACCT = (() => { try { return localStorage.getItem('lunyi-lib-acct') || ''; } catch (e) { return ''; } })();
 const LIB_NS = LIB_ACCT ? '@' + LIB_ACCT : '';
 // 跟著文獻庫走的設定（同步方式、自動同步、待上傳標記）：每個帳號各記一份
-const LIB_LS = new Set(['lunyi-sync-auto', 'lunyi-sync-dirty', 'lunyi-sync-target', 'lunyi-gist-id', 'lunyi-note-drafts', 'lunyi-cite-v', 'lunyi-usage-remote', 'lunyi-draft-del', 'lunyi-inbox-on', 'lunyi-inbox-seen']);
+const LIB_LS = new Set(['lunyi-sync-auto', 'lunyi-sync-dirty', 'lunyi-note-drafts', 'lunyi-cite-v', 'lunyi-usage-remote', 'lunyi-draft-del', 'lunyi-inbox-on', 'lunyi-inbox-seen']);
 // 跟著文獻庫同步到其他裝置的設定（金鑰不同步）：選用的 AI 服務、模型名稱、翻譯方式、圖譜與比較矩陣的畫面、版面對照左右、估算單價
 const PREF_KEYS = ['lunyi-ai', 'lunyi-gemini-model', 'lunyi-claude-model', 'lunyi-tr-engine', 'lunyi-graph-ui', 'lunyi-mx-ui', 'lunyi-lay-swap', 'lunyi-price', 'lunyi-theme'];
 const PREF_SET = new Set(PREF_KEYS);
@@ -1666,7 +1542,7 @@ const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/';
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const OCR_LANGS = 'eng+chi_tra';
 const OCR_MAX = 60;
-const GIST_FILE = 'lunyi-library.json';
+const LIB_FILE = 'lunyi-library.json';
 // 網站擁有者可在這裡填入預設的 Google OAuth 用戶端 ID，使用者就不必自己建立
 const GOOGLE_CLIENT_ID = '138682854731-avtm1arrkn9goug6bvrah8nas0lnijov.apps.googleusercontent.com';
 const GSI = 'https://accounts.google.com/gsi/client';
@@ -1677,9 +1553,6 @@ const G_DRIVE_RO = 'https://www.googleapis.com/auth/drive.readonly';
 const PDF_DIR = 'PDF 庫';
 // Claude 收件匣：放在自己雲端硬碟任何地方、叫這個名字的資料夾
 const INBOX_DIR = '論憶收件匣';
-const G_CAL = 'https://www.googleapis.com/auth/calendar.events';
-const pad2 = n => String(n).padStart(2, '0');
-const localDT = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const scriptLoads = {};
 const loadScript = src => scriptLoads[src] || (scriptLoads[src] = new Promise((ok, fail) => {
@@ -2482,9 +2355,9 @@ class Component extends DCLogic {
     const d = { papers: [] };
     return { papers: d.papers, links: d.links || [], notes: d.notes || [], qa: d.qa || [], gone: d.gone || [], sel: d.papers[0] && d.papers[0].id,
       layout: this.props.layout || 'reader', tab: 'link', mode: this.props.defaultMode || 'both', folder: '全部', rf: '', selPara: null, q: '', noteDraft: '', noteEdit: null, draftVer: 0, pen: null, hlPick: null, hlEdit: null, pdfOn: false, pdfLay: false, laySwap: (() => { try { return localStorage.getItem('lunyi-lay-swap') === '1'; } catch (e) { return false; } })(), layOrig: null, pdfPid: null, pdfState: '', pdfErr: '', pdfN: 0, pdfPg: 1, pdfGo: null, pdfZoom: 1, pdfUrl: '', pdfGoPid: null,
-      ask: '', asking: false, askQ: '', askOne: null, askPart: '', askErr: null, chatOne: false, chatHit: null, busy: {}, tAll: null, showAdd: false, showSet: false, keyDraft: '', codeDraft: '', addTab: 'pdf', form: { ...EMPTY_FORM }, pdf: null, pdfStatus: '', importStatus: '',
-      linkTarget: '', linkNote: '', toast: '', toastAct: '', chatLive: '', editMeta: null, intro: !this.lsGet('lunyi-intro-seen'), ...this.gInitState(), tokenDraft: '', gistDraft: '', syncStatus: '', toastLink: '', aiDraft: 'claude', gemKeyDraft: '', gemModelDraft: '', clientDraft: '', syncTarget: 'drive',
-      gUser: null, driveQ: '', driveFiles: [], driveMsg: '', drivePicked: '', planOpen: false, planAt: '', hov: null, kw: '', kwFocus: false, fslots: d.fslots || {},
+      ask: '', asking: false, askQ: '', askOne: null, askPart: '', askErr: null, chatOne: false, busy: {}, tAll: null, showAdd: false, showSet: false, keyDraft: '', addTab: 'pdf', form: { ...EMPTY_FORM }, pdf: null, pdfStatus: '', importStatus: '',
+      linkTarget: '', linkNote: '', toast: '', toastAct: '', chatLive: '', editMeta: null, intro: !this.lsGet('lunyi-intro-seen'), ...this.gInitState(), syncStatus: '', toastLink: '', aiDraft: 'claude', gemKeyDraft: '', gemModelDraft: '', clientDraft: '', syncTarget: 'drive',
+      gUser: null, driveQ: '', driveFiles: [], driveMsg: '', drivePicked: '', rdMore: false, hov: null, kw: '', kwFocus: false, fslots: d.fslots || {},
       projects: [...new Set([...(Array.isArray(d.projects) ? d.projects : []), ...d.papers.flatMap(projOf)])].filter(RESERVED), projAt: d.projAt || {}, projDel: d.projDel || {}, projOpen: d.papers[0] ? { [projOf(d.papers[0])[0] || NOPROJ]: true } : {}, projMeta: d.projMeta && typeof d.projMeta === 'object' ? d.projMeta : {}, projDir: '', newProjDir: '', newProjFor: null, projMenu: null, renameDraft: '', newProjOpen: false, newProj: '',
       sbOpen: matchMedia('(min-width:1100px)').matches, narrow: matchMedia('(max-width:900px)').matches, wide: matchMedia('(min-width:1100px)').matches, acctOpen: false, setTab: 'account', trEngine: '', builtinState: '',
       showLogin: false, loginMsg: '', loginBusy: '', remember: this.lsGet('lunyi-remember') !== '0', claudeModelDraft: '', gemMsg: '', claudeMsg: '', mxCols: null, boot: 'pending', bootSlow: false, bootMsg: '', bootAtStart: false, saveErr: '', storeInfo: null, persistBusy: false, ...this.mxInitState() };
@@ -2559,13 +2432,13 @@ class Component extends DCLogic {
     document.documentElement.lang = 'zh-Hant';
     // 語言包下載過就不用再按「啟用」：問瀏覽器目前的狀態
     if (HAS_TR && self.Translator.availability) Promise.resolve(self.Translator.availability({ sourceLanguage: 'en', targetLanguage: 'zh-Hant' })).then(a => { if (a === 'available') this.setState({ trReady: true }); }).catch(() => {});
-    try { const t = sessionStorage.getItem('lunyi-gh-token'); if (t && !localStorage.getItem('lunyi-gh-token')) { localStorage.setItem('lunyi-gh-token', t); sessionStorage.removeItem('lunyi-gh-token'); } } catch (e) {}
-    // 已不再使用 OpenRouter：清掉之前登入留下的資料
-    ['lunyi-or-key', 'lunyi-or-model'].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} });
+    // 已不再使用 GitHub Gist 同步：清掉留下的權杖與設定（每個帳號的文獻庫各有一份，key 後面會接帳號）
+    try { [localStorage, sessionStorage].forEach(st => Object.keys(st).filter(k => /^lunyi-(gh-token|gist-id|sync-target)(@|$)/.test(k)).forEach(k => st.removeItem(k))); } catch (e) {}
+    // 已不再使用 OpenRouter 與網站後端 AI：清掉之前留下的資料
+    ['lunyi-or-key', 'lunyi-or-model', 'lunyi-code'].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} });
     try { sessionStorage.removeItem('lunyi-or-pkce'); sessionStorage.removeItem('lunyi-or-models'); } catch (e) {}
     if (this.lsGet('lunyi-ai') === 'openrouter') this.lsSet('lunyi-ai', '');
     // 沒選雲端 AI 時，看看同站有沒有 Vercel 後端（GitHub Pages 回 404，後端對 GET 回 405）
-    if (!this.provider()) this.probeBackend();
     if (!document.getElementById('lunyi-fonts')) {
       const l = document.createElement('link');
       l.id = 'lunyi-fonts'; l.rel = 'stylesheet';
@@ -2580,7 +2453,7 @@ class Component extends DCLogic {
     // 只在真正第一次使用時跳出登入視窗（文獻庫讀完才知道是不是舊使用者，見 afterBoot）
     this._firstVisit = !this.lsGet('lunyi-login-seen');
     if (this._firstVisit) this.lsSet('lunyi-login-seen', '1');
-    this.setState({ gUser, syncTarget: this.cloudTarget() });
+    this.setState({ gUser });
     if (this.gClient()) loadScript(GSI).catch(() => {});
     // 其他分頁登入、登出或換帳號：更新頭像；換了文獻庫就跟著換；自動同步被關掉時取消這裡排著的上傳（每次上傳也會再檢查帳號）
     this._store = e => {
@@ -2588,7 +2461,7 @@ class Component extends DCLogic {
       if (e.key === 'lunyi-lib-acct' && (e.newValue || '') !== LIB_ACCT) return this.switchLib(e.newValue || '', null, true);
       if (e.key === 'lunyi-g-user') { let u = null; try { u = JSON.parse(e.newValue || 'null'); } catch (x) {} this.setState({ gUser: u }); }
       if (e.key === libKey('lunyi-sync-auto') && !this.syncOn()) { clearTimeout(this._push); this._push = null; }
-      if (e.key === libKey('lunyi-sync-auto') || e.key === libKey('lunyi-sync-target') || e.key === libKey('lunyi-gist-id')) this._needPull = true;
+      if (e.key === libKey('lunyi-sync-auto')) this._needPull = true;
       // 別的分頁剛存了文獻庫：重新讀一次（這裡還沒存的修改會保留）
       if (e.key === libKey('lunyi-note-drafts')) {
         // 修改中的筆記是在這個分頁打的字：別的分頁刪掉或存掉這則筆記時，這邊的內容也要留著（之後會改存成草稿或提醒衝突）
@@ -2614,7 +2487,8 @@ class Component extends DCLogic {
   componentDidUpdate(pp) {
     const s = this.state, ps = this._ps || s;
     this._ps = s;
-    if (ps.layout !== s.layout && s.layout === 'chat' && !s.narrow) this.chatBottom(true);
+    // 上方的「AI 對話」分頁已移到閱讀器右側欄；舊的連結或歷史紀錄回到 chat 時改開閱讀器的對話
+    if (s.layout === 'chat') return this.setState({ layout: 'reader', tab: 'chat' });
     if (s.layout === 'reader' && s.tab === 'chat' && (ps.tab !== 'chat' || ps.layout !== 'reader') && !s.narrow) this.chatBottom(true);
     if (pp.layout !== this.props.layout && this.props.layout) this.setState({ layout: this.props.layout });
     if (pp.defaultMode !== this.props.defaultMode && this.props.defaultMode) this.setState({ mode: this.props.defaultMode });
@@ -3448,7 +3322,7 @@ class Component extends DCLogic {
     if (s.pen && !this.coarse()) { this.addMark(cur.id, t.i, t.side, t.s, t.e, s.pen); try { window.getSelection().removeAllRanges(); } catch (e) {} return; }
     this.setState({ hlPick: { pid: cur.id, i: t.i, side: t.side, s: t.s, e: t.e, x: t.rect.left + t.rect.width / 2, top: t.rect.top, bottom: t.rect.bottom }, hlEdit: null });
   }
-  aiSig() { return [this.lsGet('lunyi-ai'), this.lsGet('lunyi-code'), this.secGet('lunyi-apikey').slice(-6), this.secGet('lunyi-gemini-key').slice(-6), this.lsGet('lunyi-gemini-model'), this.lsGet('lunyi-claude-model')].join('|'); }
+  aiSig() { return [this.lsGet('lunyi-ai'), this.secGet('lunyi-apikey').slice(-6), this.secGet('lunyi-gemini-key').slice(-6), this.lsGet('lunyi-gemini-model'), this.lsGet('lunyi-claude-model')].join('|'); }
   coarse() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   setMarks(pid, i, fn) { this.upd(pid, p => ({ ...p, paras: p.paras.map((y, j) => j !== i ? y : { ...y, marks: fn(y.marks || [], y) }) })); }
   addMark(pid, i, side, s, e, c) {
@@ -3584,15 +3458,19 @@ class Component extends DCLogic {
   lsSet(k, v) { const k0 = k; try { k = libKey(k); v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { return false; } if (PREF_SET.has(k0)) this.prefTouched(k0); return true; }
   openSettings(tab) {
     if (!this.state.showSet && !this.state.showAdd && !this.state.showLogin) this._retFocus = document.activeElement;
-    const t = tab || this.state.setTab || 'account';
+    // 「進階」分頁已併進「AI 模型」（金鑰）與「我的帳號」（網站管理者設定）；舊的呼叫照樣能開到對的位置
+    const want = tab, t = tab === 'adv' ? 'ai' : tab === 'oauth' ? 'account' : tab || this.state.setTab || 'account';
     if (t === 'sync') this.refreshStorage();
-    this.setState({ showSet: true, setTab: t, acctOpen: false, showLogin: false, loginMsg: '', loginBusy: '', keyDraft: this.secGet('lunyi-apikey'), codeDraft: this.lsGet('lunyi-code'), tokenDraft: this.secGet('lunyi-gh-token'), gistDraft: this.lsGet('lunyi-gist-id'),
-      gemKeyDraft: this.secGet('lunyi-gemini-key'), gemModelDraft: this.lsGet('lunyi-gemini-model'), claudeModelDraft: this.lsGet('lunyi-claude-model'), clientDraft: this.gClient(), syncTarget: this.cloudTarget(), gemMsg: '', claudeMsg: '' });
+    this.setState({ showSet: true, setTab: t, acctOpen: false, showLogin: false, loginMsg: '', loginBusy: '', keyDraft: this.secGet('lunyi-apikey'), 
+      gemKeyDraft: this.secGet('lunyi-gemini-key'), gemModelDraft: this.lsGet('lunyi-gemini-model'), claudeModelDraft: this.lsGet('lunyi-claude-model'), clientDraft: this.gClient(), gemMsg: '', claudeMsg: '' }, () => {
+      if (want !== 'adv' && want !== 'oauth') return;
+      setTimeout(() => { const d = document.getElementById(want === 'adv' ? 'lunyi-keys' : 'lunyi-oauth'); if (!d) return; if (d.tagName === 'DETAILS') d.open = true; d.scrollIntoView({ block: 'start' }); }, 0);
+    });
   }
   aiMode() {
     const p = this.provider(), tr = this.useBuiltin() ? '翻譯用瀏覽器內建' : '';
     const ai = p === 'gemini' ? `Google Gemini 金鑰（${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}）`
-      : p === 'claude' ? `Claude 金鑰（${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}）` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : '尚未連結雲端 AI';
+      : p === 'claude' ? `Claude 金鑰（${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}）` : p === 'native' ? '執行環境內建 AI' : '尚未連結雲端 AI';
     return [ai, tr].filter(Boolean).join('；');
   }
   // ---- 跨裝置接續：金鑰以外的設定、畫面偏好、用量、專案顏色與還沒存的筆記草稿，跟著文獻庫一起同步 ----
@@ -3741,42 +3619,17 @@ class Component extends DCLogic {
     }, () => { this.ensureSlots(); if (o.sync) this.persistSynced(); if (o.done) o.done(changed); });
     return inc0.length;
   }
-  cloudTarget() { return this.lsGet('lunyi-sync-target') || (this.lsGet('lunyi-gist-id') ? 'gist' : 'drive'); }
   syncOn() {
     if (this.lsGet('lunyi-sync-auto') !== '1') return false;
     // 雲端硬碟同步只在帳號的文獻庫（訪客沒有登入 Google）
-    return this.cloudTarget() === 'drive' ? !!LIB_ACCT && !!this.gClient() : !!this.secGet('lunyi-gh-token') && !!this.lsGet('lunyi-gist-id');
+    return !!LIB_ACCT && !!this.gClient();
   }
-  ghHeaders(token) { return { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }; }
-  ghError(r) { return new Error(r.status === 401 ? '權杖無效或已過期' : r.status === 404 ? '找不到 Gist，或權杖沒有 Gists 權限' : r.status === 403 ? '權限不足或超過 API 用量' : 'HTTP ' + r.status); }
   stamp() { return new Date().toTimeString().slice(0, 5); }
-  async gistPush(content) {
-    const token = this.secGet('lunyi-gh-token'), id = this.lsGet('lunyi-gist-id');
-    if (!token) throw new Error('請先填入 GitHub 權杖並儲存');
-    const files = { [GIST_FILE]: { content } };
-    const r = await fetch('https://api.github.com/gists' + (id ? '/' + id : ''), { method: id ? 'PATCH' : 'POST', headers: this.ghHeaders(token),
-      body: JSON.stringify(id ? { files } : { description: '論憶文獻庫同步', public: false, files }) });
-    if (!r.ok) throw this.ghError(r);
-    const j = await r.json();
-    if (!id) { this.lsSet('lunyi-gist-id', j.id); this.setState({ gistDraft: j.id }); }
-    return id ? '已上傳到 Gist' : '已建立 Gist 並上傳';
-  }
-  async gistPull() {
-    const token = this.secGet('lunyi-gh-token'), id = this.lsGet('lunyi-gist-id');
-    if (!token) throw new Error('請先填入 GitHub 權杖並儲存');
-    // 還沒有 Gist：當作雲端還沒有資料（第一次上傳會自動建立）
-    if (!id) { const e = new Error('還沒有 Gist，第一次上傳時會自動建立'); e.empty = true; throw e; }
-    const r = await fetch('https://api.github.com/gists/' + id, { headers: this.ghHeaders(token), cache: 'no-store' });
-    if (!r.ok) throw this.ghError(r);
-    const f = (await r.json()).files[GIST_FILE];
-    if (!f) { const e = new Error('Gist 裡沒有 ' + GIST_FILE); e.empty = true; throw e; }
-    return f.truncated ? (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
-  }
   async drivePush(content, ia, tok) {
     tok = tok || await this.gToken(null, ia);
     const id = await this.driveLibId(ia, tok);
     if (id) { await this.driveUpload({}, content, 'application/json', id, ia, tok); return '已上傳到 Google 雲端硬碟'; }
-    await this.driveUpload({ name: GIST_FILE, parents: [await this.driveFolder(ia, tok)], appProperties: { lunyi: 'library' } }, content, 'application/json', null, ia, tok);
+    await this.driveUpload({ name: LIB_FILE, parents: [await this.driveFolder(ia, tok)], appProperties: { lunyi: 'library' } }, content, 'application/json', null, ia, tok);
     return '已在雲端硬碟「論憶」資料夾建立同步檔';
   }
   async drivePull(ia, tok) {
@@ -3792,8 +3645,8 @@ class Component extends DCLogic {
     try {
       // 這次上傳包含的範圍：這個分頁讀過或寫過的最新版本（別的分頁剛改、這裡還沒讀到的不算）
       const snap = this.state.papers, t0 = Date.now(), known = this._boot === 'idb' ? Math.min(t0, this._libSavedAt || 0) : t0, content = JSON.stringify(this.payload());
-      const drive = this.cloudTarget() === 'drive', tok = drive ? (quiet ? this.syncTok() : await this.gToken(null, true)) : null;
-      const msg = drive ? await this.drivePush(content, !quiet, tok) : await this.gistPush(content);
+      const tok = quiet ? this.syncTok() : await this.gToken(null, true);
+      const msg = await this.drivePush(content, !quiet, tok);
       if (quiet || mute) this._pushFailed = false;
       if (Number(this.lsGet('lunyi-sync-dirty') || 0) <= known) this.lsSet('lunyi-sync-dirty', '');
       this._syncBase = new Map(snap.map(p => [p.id, p]));
@@ -3810,7 +3663,7 @@ class Component extends DCLogic {
     if (this._manualSync) return;
     this._manualSync = true; this.setState({ syncBusy: true });
     try {
-      if (this.cloudTarget() === 'drive' && !LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並同步到你的雲端硬碟。');
+      if (!LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並同步到你的雲端硬碟。');
       clearTimeout(this._push); this._push = null;
       if (this._pushing) await this._pushing;
       if (this._pulling) await new Promise(ok => { const t = setInterval(() => { if (!this._pulling) { clearInterval(t); ok(); } }, 200); });
@@ -3836,8 +3689,8 @@ class Component extends DCLogic {
     // 上次同步之後在這台改過的論文不會被雲端的版本蓋掉
     const base = this._syncBase || new Map(this.state.papers.map(p => [p.id, p])), sy0 = this._synced ? new Map(this._synced) : null;
     try {
-      const drive = this.cloudTarget() === 'drive', tok = drive ? (quiet ? this.syncTok() : await this.gToken(null, true)) : null;
-      const d = J(drive ? await this.drivePull(!quiet, tok) : await this.gistPull());
+      const tok = quiet ? this.syncTok() : await this.gToken(null, true);
+      const d = J(await this.drivePull(!quiet, tok));
       if (!d || !Array.isArray(d.papers)) throw new Error('雲端資料格式不符');
       let n = 0; this._pullCh = false;
       await new Promise(ok => { n = this.mergeData(d, { base, sync: true, sy: sy0, done: ch => { this._pullCh = !!ch; ok(); } }); });
@@ -3867,9 +3720,9 @@ class Component extends DCLogic {
     // 訪客用到 Google 功能：先登入（登入後會換成這個帳號的文獻庫），不在這裡悄悄登入
     if (!prompt && !this.state.gUser) { this.openLogin('這個功能要先用 Google 登入。登入後會開啟你自己的文獻庫，這台電腦的訪客文獻庫可以複製過去。'); throw Object.assign(new Error('請先用 Google 登入'), { switched: true }); }
     const id = this.gClient();
-    if (!id) { this.openSettings('adv'); throw new Error('請先在「設定 → 進階」填入 Google OAuth 用戶端 ID'); }
+    if (!id) { this.openSettings('oauth'); throw new Error('請先在「設定 → 我的帳號 → 網站管理者設定」填入 Google OAuth 用戶端 ID'); }
     await loadScript(GSI);
-    // 不是登入的請求（匯入、日曆等）：請 Google 沿用目前的帳號
+    // 不是登入的請求（匯入等）：請 Google 沿用目前的帳號
     const hint = prompt ? '' : (this.state.gUser || {}).email || '';
     let retry = null;
     const r = await new Promise((ok, fail) => {
@@ -3908,7 +3761,7 @@ class Component extends DCLogic {
   // 這份文獻庫排著還沒上傳的修改：用原本的權杖傳回原本的帳號
   gAdopt(t, info) {
     const prev = J(this.lsGet('lunyi-g-token') || 'null'), to = t.email ? t.email.toLowerCase() : null, away = to !== null && to !== LIB_ACCT;
-    if (away && LIB_ACCT && this._push && this.cloudTarget() === 'drive') {
+    if (away && LIB_ACCT && this._push) {
       clearTimeout(this._push); this._push = null;
       const old = prev && prev.exp > Date.now() + 60000 && this.tokEmail(prev).toLowerCase() === LIB_ACCT ? prev.token : null;
       // 開啟時沒能從雲端下載就不補傳（避免蓋掉雲端的資料）；沒傳的修改留在這個帳號的文獻庫，下次登入時再上傳
@@ -4011,9 +3864,9 @@ class Component extends DCLogic {
     if (r.status === 403) {
       // 看 Google 回的原因：專案沒啟用這個 API，或登入時沒勾選允許存取（Google 授權畫面可以逐項取消勾選）
       let j = null; try { j = await r.json(); } catch (e) {}
-      const s = JSON.stringify(j || ''), api = /calendar/i.test(s) ? 'Google Calendar API' : 'Google Drive API';
+      const s = JSON.stringify(j || ''), api = 'Google Drive API';
       if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(s)) throw new Error(`網站的 Google Cloud 專案還沒啟用 ${api}，請網站管理者到「API 和服務 → 程式庫」啟用（啟用後約幾分鐘生效）`);
-      if (/insufficient|SCOPE/i.test(s)) { if ((J(this.lsGet('lunyi-g-token') || 'null') || {}).token === token) this.lsSet('lunyi-g-token', ''); throw new Error('登入時沒有勾選允許論憶存取雲端硬碟（或日曆），請按「重新登入」，在 Google 的畫面把權限都勾起來'); }
+      if (/insufficient|SCOPE/i.test(s)) { if ((J(this.lsGet('lunyi-g-token') || 'null') || {}).token === token) this.lsSet('lunyi-g-token', ''); throw new Error('登入時沒有勾選允許論憶存取雲端硬碟，請按「重新登入」，在 Google 的畫面把權限都勾起來'); }
       throw new Error('Google 拒絕存取：' + ((j && j.error && j.error.message) || '請確認 Google Cloud 已啟用對應的 API'));
     }
     if (!r.ok) throw new Error('Google HTTP ' + r.status);
@@ -4031,7 +3884,7 @@ class Component extends DCLogic {
   async gSignIn() {
     if (this.state.showSet && this.state.clientDraft.trim()) this.lsSet('lunyi-g-client', this.state.clientDraft.trim());
     if (!this.gClient()) {
-      if (this.state.showSet) return this.toast('請先在「進階」填入 Google OAuth 用戶端 ID');
+      if (this.state.showSet) return this.toast('請先在「我的帳號 → 網站管理者設定」填入 Google OAuth 用戶端 ID');
       return this.openLogin(G_OFF_MSG);
     }
     // Google 視窗還開著（可能被主視窗蓋住）：再叫一次，讓它回到最前面
@@ -4062,7 +3915,7 @@ class Component extends DCLogic {
     if (!this._ready) { this._joinAfterBoot = true; this._joining = false; return; }
     this._joining = true;
     try {
-      if (!this.syncOn() || this.cloudTarget() !== 'drive') return;
+      if (!this.syncOn()) return;
       clearTimeout(this._push); this._push = null;
       this._syncReady = false;
       if (this._pushing) await this._pushing;
@@ -4075,7 +3928,7 @@ class Component extends DCLogic {
   }
   // 同一個帳號重新登入：之前因權杖過期沒傳成功的修改現在補傳（和下一次編輯時會做的一樣）
   retryPush() {
-    if (!this.syncOn() || this.cloudTarget() !== 'drive' || this._joining || !(this._pushFailed || this._push || this._needPull)) return;
+    if (!this.syncOn() || this._joining || !(this._pushFailed || this._push || this._needPull)) return;
     clearTimeout(this._push); this._push = null;
     if (this._needPull) this.pullThenPush(); else this.autoPush();
   }
@@ -4088,7 +3941,7 @@ class Component extends DCLogic {
     const t = this.gCached(G_BASE), running = this._pushing;
     let mine = false;
     try { mine = !!t && this.syncTok() === t; } catch (e) {}
-    const pend = mine && this.cloudTarget() === 'drive' && this.syncOn() && (!!this._push || !!running);
+    const pend = mine && this.syncOn() && (!!this._push || !!running);
     // 開啟時沒能從雲端下載：不補傳（避免蓋掉雲端的資料），修改留在這個帳號的文獻庫，下次登入時再上傳
     const flush = pend && !this._needPull;
     clearTimeout(this._push); this._push = null;
@@ -4149,7 +4002,7 @@ class Component extends DCLogic {
   // ---- 原始 PDF 存到雲端硬碟「論憶/PDF 庫」：別台裝置登入同一個帳號就能開原始檔 ----
   // 只用 drive.file 權限：論憶只看得到自己建立的檔案。每份 PDF 用 appProperties 記是哪一篇論文（lunyiPid），
   // 同步把論文的 file.lib 弄丟時（兩台同時改同一篇），照樣找得回來，不會重複上傳
-  pdfCloudOk() { return !!LIB_ACCT && this.cloudTarget() === 'drive'; }
+  pdfCloudOk() { return !!LIB_ACCT; }
   pdfGTok(ia) { try { return this.syncTok(); } catch (e) { if (!ia) throw e; return this.gToken(null, true); } }
   async drivePdfDir(tok) {
     if (this._pdfDir && this._pdfDir.acct === LIB_ACCT) return this._pdfDir.id;
@@ -4325,7 +4178,7 @@ class Component extends DCLogic {
     return blob;
   }
 
-  // ---- Google 文件與日曆 ----
+  // ---- Google 文件 ----
   async exportDoc(cur) {
     this.toast('正在建立 Google 文件…');
     try {
@@ -4342,18 +4195,6 @@ class Component extends DCLogic {
       const j = await this.driveUpload({ name: `論憶｜${cur.title}`, mimeType: 'application/vnd.google-apps.document', parents: [await this.driveFolder()] }, html, 'text/html; charset=UTF-8');
       this.toast('已匯出到 Google 文件', j.webViewLink || `https://docs.google.com/document/d/${j.id}/edit`);
     } catch (e) { if (!e.switched) this.toast('匯出失敗：' + e.message); }
-  }
-  async planReading(cur) {
-    const m = String(this.state.planAt).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
-    if (!m) return this.toast('請選擇日期與時間');
-    const start = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]), end = new Date(start.getTime() + 3600000);
-    try {
-      const ev = { summary: `閱讀：${cur.title}`, description: `${cur.authors} · ${cur.journal} ${cur.year}\n\n在論憶開啟：${location.href.split('#')[0]}`,
-        start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() }, reminders: { useDefault: true } };
-      const j = await (await this.gFetch('/calendar/v3/calendars/primary/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ev) }, G_CAL)).json();
-      this.setState({ planOpen: false });
-      this.toast('已排入 Google 日曆', j.htmlLink);
-    } catch (e) { if (!e.switched) this.toast('排程失敗：' + e.message); }
   }
   // 帶一個動作按鈕的提示（例如「復原」）
   toastAct(msg, label, fn, ms = 8000) {
@@ -4384,13 +4225,10 @@ class Component extends DCLogic {
     this.toastGo(msg, '復原', () => { const t = Date.now(); this.setState(s => ({ papers: s.papers.map(p => back.has(p.id) ? { ...p, rd: { s: back.get(p.id), at: t } } : p) })); }, 8000);
     return ch.length;
   }
-  // 打開一篇論文。不在目前範圍的論文要換範圍才看得到（換成點的那個專案，否則全部論文），換了就明白說；
-  // AI 對話例外：範圍決定 AI 讀哪些論文，不跟著換，右側照樣顯示原文
+  // 打開一篇論文。不在目前範圍的論文要換範圍才看得到（換成點的那個專案，否則全部論文），換了就明白說
   open(id, layout, nm) {
     const s = this.state, p = this.find(id), L = layout || s.layout;
-    const folder = !p || L === 'chat' || this.inScope(s.folder)(p) ? s.folder : nm && this.inScope(nm)(p) ? nm : '全部';
-    // 記下在 AI 對話裡特地打開的範圍外論文：離開對話時照樣顯示它（見 navTo）
-    this._chatOut = L === 'chat' && p && !this.inScope(s.folder)(p) ? id : null;
+    const folder = !p || this.inScope(s.folder)(p) ? s.folder : nm && this.inScope(nm)(p) ? nm : '全部';
     this.setState(st => ({ projOpen: p ? { ...st.projOpen, [nm && this.inScope(nm)(p) ? nm : projOf(p).includes(folder) ? folder : projOf(p)[0] || NOPROJ]: true } : st.projOpen, sel: id, selFrom: nm || null, selPara: null, noteDraft: '', layout: L, hov: null, folder }));
     if (folder !== s.folder) this.toast(`這篇不在「${this.scopeName(s.folder)}」裡，已切換範圍到「${this.scopeName(folder)}」`);
     // 在閱讀器打開一篇未讀的論文、停留 20 秒（分頁在前景）就自動標為「閱讀中」；只點過去看一眼不算
@@ -4639,7 +4477,7 @@ class Component extends DCLogic {
   }
   async organize(ids) {
     if (this.state.org && this.state.org.running) return;
-    if (!this.hasCloud()) { this.toast('整理書目資訊需要 AI：請到「設定 → 進階」連上 Claude 或 Gemini'); this.openSettings('adv'); return; }
+    if (!this.hasCloud()) { this.toast('整理書目資訊需要 AI：請到「設定 → AI 模型」連上 Claude 或 Gemini'); this.openSettings('adv'); return; }
     const list = ids.map(id => this.find(id)).filter(Boolean).map(p => ({ id: p.id, title: p.title, status: 'wait', msg: '', fields: [] }));
     if (!list.length) return this.toast('這些論文的書目資訊都已經填好了');
     const run = this._orgRun = (this._orgRun || 0) + 1;
@@ -4654,7 +4492,7 @@ class Component extends DCLogic {
       let m = null, err = '', stop = false;
       try { m = J(await window.claude.complete({ tag: 'bib', system: SYS_BIB, messages: [{ role: 'user', content: src }], max_tokens: 1500 })); } catch (e) { err = (e && e.message) || 'AI 沒有回應'; stop = !!(e && e.code === 'NO_KEY'); }
       if (!live()) return;
-      // 金鑰或存取碼有問題：後面的也一定失敗，先停下來，不要每篇都重開一次設定
+      // 金鑰有問題：後面的也一定失敗，先停下來，不要每篇都重開一次設定
       if (stop) return this.setState(st => st.org && this._orgRun === run ? { org: { ...st.org, running: false, list: st.org.list.map(x => x.id === it.id ? { ...x, status: 'err', msg: err } : x.status === 'wait' ? { ...x, status: 'skip' } : x) } } : {});
       if (!m || typeof m !== 'object' || Array.isArray(m)) { patch(it.id, { status: 'err', msg: err || 'AI 的回應讀不懂，請再試一次' }); continue; }
       const cp = this.find(it.id) || p;
@@ -4686,7 +4524,7 @@ class Component extends DCLogic {
       const scope = s.folder, ids = s.papers.filter(this.inScope(scope)).filter(p => this.orgNeed(p)).map(p => p.id);
       if (!this.hasCloud()) { this.setState({ ask: q }); return this.organize(ids); }
       const n = s.papers.filter(this.inScope(scope)).length;
-      this.setState(st => ({ ask: '', layout: 'chat', qa: [...st.qa, { q, a: !n ? '這個範圍裡還沒有論文。' : !ids.length ? '這個範圍裡的論文，書目資訊都已經填好了。要修改的話，在閱讀器按「編輯資訊」。' : `我會讀這 ${ids.length} 篇論文的原文開頭，整理出標題、作者、期刊、年份、卷期頁、DOI 與關鍵詞，列在跳出的視窗裡。只填論文裡找得到的資訊，找不到的留空；你勾選確認後才會寫進論文。`, proj: scope, org: true }] }));
+      this.setState(st => ({ ask: '', layout: 'reader', tab: 'chat', qa: [...st.qa, { q, a: !n ? '這個範圍裡還沒有論文。' : !ids.length ? '這個範圍裡的論文，書目資訊都已經填好了。要修改的話，在閱讀器按「編輯資訊」。' : `我會讀這 ${ids.length} 篇論文的原文開頭，整理出標題、作者、期刊、年份、卷期頁、DOI 與關鍵詞，列在跳出的視窗裡。只填論文裡找得到的資訊，找不到的留空；你勾選確認後才會寫進論文。`, proj: scope, org: true }] }));
       if (ids.length) this.organize(ids);
       return;
     }
@@ -4733,10 +4571,10 @@ class Component extends DCLogic {
     const s = this.state, scope = s.folder, inScope = this.inScope(scope);
     const onePid = opt && 'one' in opt ? opt.one : s.chatOne && this.chatCur() ? this.chatCur().id : null, oneP = onePid && this.find(onePid);
     const pool = oneP ? [oneP] : s.papers.filter(inScope), poolIds = new Set(pool.map(p => p.id));
-    if (!pool.length) return this.setState(st => ({ ask: '', layout: this.rdChatOn() ? 'reader' : 'chat', qa: [...st.qa, { q, a: '這個範圍裡還沒有論文。先新增論文，或在左側換一個範圍再問。', proj: scope, org: true }] }));
+    if (!pool.length) return this.setState(st => ({ ask: '', layout: 'reader', tab: 'chat', qa: [...st.qa, { q, a: '這個範圍裡還沒有論文。先新增論文，或在左側換一個範圍再問。', proj: scope, org: true }] }));
     const run = this._askRun = (this._askRun || 0) + 1, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     this._askCtl = ctl; this._askScope = scope; this._askLate = null;
-    this.setState({ ask: '', asking: true, askQ: q, askOne: oneP ? oneP.id : null, askPart: '', askErr: null, askScope: scope, layout: this.rdChatOn() ? 'reader' : 'chat' }, () => this.chatBottom(true));
+    this.setState({ ask: '', asking: true, askQ: q, askOne: oneP ? oneP.id : null, askPart: '', askErr: null, askScope: scope, layout: 'reader', tab: 'chat' }, () => this.chatBottom(true));
     const ctx = this.askCtx(q, pool, !!oneP);
     const links = oneP ? '' : s.links.filter(l => poolIds.has(l.a) && poolIds.has(l.b)).map(l => `${l.a}↔${l.b}：${l.note}`).join('\n');
     const hist = s.qa.filter(x => (x.proj || '全部') === scope).filter(x => !x.error && !x.org && !x.stopped && x.a !== '（連線失敗，請稍後再試）').slice(-3).flatMap(x => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]);
@@ -4754,7 +4592,7 @@ class Component extends DCLogic {
       const sc = this._askScope || scope; this._askScope = null;
       const msg = (e && e.message) || '請稍後再試';
       // 等回答時換了範圍：問題不放進現在這個範圍的輸入框，提示可以切回去重問
-      if (this.state.folder !== sc) { this.setState({ asking: false, askPart: '' }); if (!e || e.code !== 'NO_KEY') this.toastGo(`「${this.scopeName(sc)}」的問題沒有回答成功：${msg}`, '切回去重問', () => this.setState({ folder: sc, layout: 'chat', hov: null, ask: q }, () => this.focusSoon('.ly-askbar textarea'))); return; }
+      if (this.state.folder !== sc) { this.setState({ asking: false, askPart: '' }); if (!e || e.code !== 'NO_KEY') this.toastGo(`「${this.scopeName(sc)}」的問題沒有回答成功：${msg}`, '切回去重問', () => this.setState({ folder: sc, layout: 'reader', tab: 'chat', hov: null, ask: q }, () => this.focusSoon('.ly-askbar textarea'))); return; }
       // 失敗：問題留在對話裡，旁邊寫出原因，可以直接按「重試」
       this.setState({ asking: false, askPart: '', askErr: { q, one: oneP ? oneP.id : null, msg: e && e.code === 'NO_KEY' ? msg : '沒有回答成功：' + msg, scope: sc }, chatLive: '沒有回答成功：' + msg }, () => this.chatBottom(true));
       return;
@@ -4765,7 +4603,7 @@ class Component extends DCLogic {
     a = String(a || '').trim() || '（AI 沒有回覆內容，請換個說法再問一次）';
     this.setState(st => ({ asking: false, askPart: '', qa: [...st.qa, { q, a, proj: sc, ...(oneP ? { one: oneP.id } : {}) }], chatLive: away ? '' : 'AI 已回答：' + String(a).replace(/\[p[\w#,，、\s]+\]/g, '').slice(0, 60) }), () => this.chatBottom());
     // 等回答時換了範圍：回答留在原本範圍的對話，提示可以切回去看
-    if (away) this.toastGo(`AI 已在「${this.scopeName(sc)}」的對話回答`, '切回去看', () => this.setState({ folder: sc, layout: 'chat', hov: null }, () => this.focusSoon('.ly-askbar textarea')));
+    if (away) this.toastGo(`AI 已在「${this.scopeName(sc)}」的對話回答`, '切回去看', () => this.setState({ folder: sc, layout: 'reader', tab: 'chat', hov: null }, () => this.focusSoon('.ly-askbar textarea')));
   }
   // 停止：已經寫出來的部分留在對話裡（之後的追問不會拿它當前文）
   stopAsk() {
@@ -4786,21 +4624,17 @@ class Component extends DCLogic {
   clearChat() {
     const s = this.state, sc = s.folder; if (s.asking) this.stopAsk();
     const gone = this.state.qa.filter(x => (x.proj || '全部') === sc); if (!gone.length && !s.askErr) return;
-    this.setState(st => ({ qa: st.qa.filter(x => (x.proj || '全部') !== sc), askErr: null, chatHit: null }), () => this.focusSoon('.ly-askbar textarea'));
+    this.setState(st => ({ qa: st.qa.filter(x => (x.proj || '全部') !== sc), askErr: null }), () => this.focusSoon('.ly-askbar textarea'));
     if (gone.length) this.toastAct(`已清除「${this.scopeName(sc)}」的 ${gone.length} 則對話`, '復原', () => this.setState(st => ({ qa: [...gone.filter(x => !st.qa.includes(x)), ...st.qa] })));
   }
   // 對話捲到最下面；使用者往上捲在看舊回答時，串流不會把畫面拉走
   chatBottom(force) {
     requestAnimationFrame(() => { const el = document.querySelector('.ly-chatscroll'); if (!el) return; if (this.state.narrow) { const end = document.querySelector('.ly-askbar'); if (force && end) end.scrollIntoView({ block: 'nearest' }); return; } if (force || el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight; });
   }
-  // 右側「來源原文」顯示的論文（也是「只問這篇」問的那一篇）
-  chatCur() { const s = this.state; return this.find(s.layout === 'reader' && this._shown || s.sel) || null; }
-  // 點了出處：右側換成那篇，標出並捲到那一段
-  showCite(pid, i) {
-    if (this.rdChatOn()) return this.rdCite(pid, i);
-    this.open(pid, 'chat');
-    this.setState({ chatHit: i != null ? { pid, i } : null }, () => requestAnimationFrame(() => { const el = document.querySelector(`.ly-chat .ly-side .ly-para[data-pi="${i}"]`) || document.querySelector('.ly-chat .ly-side h3'); if (el) el.scrollIntoView({ block: i != null ? 'center' : 'start', behavior: 'smooth' }); }));
-  }
+  // 「只問這篇」問的那一篇：閱讀器正在看的論文
+  chatCur() { return this.find(this._shown || this.state.sel) || null; }
+  // 點了出處：在左邊閱讀器跳到那一段
+  showCite(pid, i) { return this.rdCite(pid, i); }
 
   // 閱讀器右側欄的 AI 對話：可以一邊看論文一邊問
   rdChatOn() { const s = this.state; return s.layout === 'reader' && s.tab === 'chat'; }
@@ -4889,12 +4723,7 @@ class Component extends DCLogic {
     this.setState({ remember: on }, () => vals.forEach(([k, v]) => this.secSet(k, v)));
   }
   provider() { return window.__lunyiAi ? window.__lunyiAi.provider() : ''; }
-  hasCloud() { return !!this.provider() || !!this._backend; }
-  // 網站後端（Vercel 上的 api/claude）：沒設定金鑰時回 404，有設定時 GET 回 405
-  probeBackend() {
-    if (!window.__lunyiShim || /github\.io$/.test(location.hostname) || location.protocol === 'file:') return Promise.resolve(false);
-    return fetch('api/claude').then(r => { if (r.status === 405 && !this._backend) { this._backend = true; this.forceUpdate(); } return !!this._backend; }).catch(() => !!this._backend);
-  }
+  hasCloud() { return !!this.provider(); }
   goTab(k) { this.setState({ setTab: k }); if (k === 'sync') this.refreshStorage(); }
 
   // ---- 專案（論文的 projects 陣列；同一篇可以屬於多個專案）----
@@ -4906,11 +4735,10 @@ class Component extends DCLogic {
   projBtn(name) { return [...document.querySelectorAll('aside.ly-sb button[data-scope]')].find(b => b.dataset.scope === name); }
   // 目前範圍（全部／某個專案／未分類）的篩選條件
   inScope(scope) { return scope === '全部' || !scope ? () => true : scope === NOPROJ ? p => !projOf(p).length : p => projOf(p).includes(scope); }
-  // 側欄點論文：在閱讀器打開；在 AI 對話時留在對話（右側顯示原文）
-  openPaper(id, nm) { this.open(id, this.state.layout === 'chat' ? 'chat' : 'reader', nm); if (!this.state.wide) this.setState({ sbOpen: false }); }
+  // 側欄點論文：在閱讀器打開
+  openPaper(id, nm) { this.open(id, 'reader', nm); if (!this.state.wide) this.setState({ sbOpen: false }); }
   // 換範圍（全部論文、專案或未分類）：檢視不變；手機上順便關掉抽屜
   setScope(nm) {
-    this._chatOut = null;
     this.setState(st => ({ folder: nm, hov: null, projMenu: null, projOpen: nm === '全部' ? st.projOpen : { ...st.projOpen, [nm]: true }, sbOpen: st.wide ? st.sbOpen : false }));
   }
   // 一般的動作提示（不是復原刪除）；復原提示還在時不蓋掉它
@@ -5028,7 +4856,7 @@ class Component extends DCLogic {
     catch (e) { this.setState({ builtinState: '' }); this.toast(e.message || '無法啟用內建翻譯'); }
   }
 
-  // ---- 進階：自備 API 金鑰（存檔前先驗證）----
+  // ---- AI 模型：自備 API 金鑰（存檔前先驗證）----
   async saveGem() {
     const key = this.state.gemKeyDraft.trim(), model = (window.__lunyiGemId || (m => m.trim()))(this.state.gemModelDraft);
     if (!key) return this.setState({ gemMsg: '請先貼上金鑰' });
@@ -5050,17 +4878,8 @@ class Component extends DCLogic {
   }
   clearGem() { this.secSet('lunyi-gemini-key', ''); if (this.lsGet('lunyi-ai') === 'gemini') this.lsSet('lunyi-ai', ''); this.setState({ gemKeyDraft: '', gemMsg: '已清除' }); }
   async saveClaude() {
-    const key = this.state.keyDraft.trim(), model = this.state.claudeModelDraft.trim(), code = this.state.codeDraft.trim();
-    if (code && !/^[\x21-\x7e]+$/.test(code)) return this.setState({ claudeMsg: '存取碼只能用半形英文字母、數字和符號，不能有中文、全形字或空白' });
-    this.lsSet('lunyi-code', code);
-    if (!key) {
-      this.secSet('lunyi-apikey', ''); if (this.lsGet('lunyi-ai') === 'claude') this.lsSet('lunyi-ai', '');
-      if (!code) return this.setState({ claudeMsg: '請先貼上金鑰' });
-      if (this.provider() === 'gemini') return this.setState({ claudeMsg: '已儲存存取碼，但這台瀏覽器會優先使用 Gemini 金鑰；要改用網站後端，請先在 Gemini 卡片按「清除」' });
-      this.setState({ claudeMsg: '確認網站後端…' });
-      const ok = await this.probeBackend();
-      return this.setState({ claudeMsg: ok ? '已儲存存取碼（使用網站後端）' : '已儲存存取碼，但這個網址沒有網站後端 AI：請改用 journal-article-memory-tool.vercel.app，或請管理者確認後端已開啟' });
-    }
+    const key = this.state.keyDraft.trim(), model = this.state.claudeModelDraft.trim();
+    if (!key) return this.setState({ claudeMsg: '請先貼上金鑰' });
     this.setState({ claudeMsg: '驗證中…' });
     try {
       const r = await fetch('https://api.anthropic.com/v1/models?limit=1', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } });
@@ -5116,12 +4935,9 @@ class Component extends DCLogic {
       g ? { label: '登出 Google', note: '', onClick: closeMenu(() => this.gSignOut()) } : { label: '用 Google 登入', note: '看到自己的文獻', onClick: closeMenu(() => this.gSignIn()) },
       { label: '帳號與設定', note: '', onClick: closeMenu(() => this.openSettings('account')) }
     ];
-    // 上方的五個檢視分頁：換檢視不換範圍，也不換目前的論文
-    const navTo = k => () => { const st = this.state, p = this.find(st.sel);
-      // 在 AI 對話看的是範圍外的論文：到別的檢視照樣顯示這篇，範圍跟著換（open 會說明），不會悄悄換成另一篇
-      if (st.layout === 'chat' && k !== 'chat' && p && this._chatOut === p.id && !this.inScope(st.folder)(p)) return this.open(p.id, k, st.selFrom);
-      this.setState({ layout: k, hov: null }); };
-    const layoutTabs = [['dash', '總覽'], ['reader', '閱讀器'], ['graph', '關聯圖譜'], ['matrix', '比較矩陣'], ['chat', 'AI 對話']]
+    // 上方的四個檢視分頁：換檢視不換範圍，也不換目前的論文（AI 對話在閱讀器右側欄）
+    const navTo = k => () => this.setState({ layout: k, hov: null });
+    const layoutTabs = [['dash', '總覽'], ['reader', '閱讀器'], ['graph', '關聯圖譜'], ['matrix', '比較矩陣']]
       .map(([k, label]) => ({ label, current: L === k ? 'page' : 'false', onClick: navTo(k) }));
     const qIds = new Set(qAll.map(x => x.id)), searching = !!(ql || s.kw || s.rf);
     const treeNames = [...this.projectNames(), ...(s.papers.some(p => !projOf(p).length) || s.folder === NOPROJ ? [NOPROJ] : [])];
@@ -5151,12 +4967,12 @@ class Component extends DCLogic {
     const scopeChip = { name: scopeLbl, count: `${nIn} 篇`, real: this.isProj(s.folder), virt: s.folder === NOPROJ, swatch: sHas ? fColor(s.folder) : 'transparent', ring: sHas ? 'none' : 'inset 0 0 0 1px var(--line3)',
       title: '換範圍：在側欄選全部論文、專案或未分類', aria: `目前範圍：${scopeLbl}，${nIn} 篇${searching ? '符合篩選' : ''}。按此到側欄換範圍`, onClick: () => this.pickScope() };
     // 設定視窗
-    const setTabs = [['account', '我的帳號', '◉'], ['ai', 'AI 模型', '✦'], ['usage', '用量', '∑'], ['sync', '同步與備份', '⇅'], ['adv', '進階', '⌘']]
+    const setTabs = [['account', '我的帳號', '◉'], ['ai', 'AI 模型', '✦'], ['usage', '用量', '∑'], ['sync', '同步與備份', '⇅']]
       .map(([k, label, icon]) => ({ label, icon, current: s.setTab === k ? 'page' : 'false', bg: s.setTab === k ? 'var(--line)' : 'transparent', weight: s.setTab === k ? 600 : 400, onClick: () => this.goTab(k) }));
     const tm = this.trMode();
     const trOpts = [['auto', '自動（建議）', '有連結雲端 AI 時用 AI 翻譯；沒有時改用瀏覽器內建翻譯，免登入也能翻。'],
       ['builtin', '瀏覽器內建翻譯', HAS_TR ? '免費、免登入，在你的電腦上執行；只能翻譯，不會保留專有名詞原文，也不會刻意使用台灣學術用語。' : '這個瀏覽器不支援（需要桌面版 Chrome 138 以上）。'],
-      ['ai', '雲端 AI 翻譯', '用你在「進階」設定的 Gemini 或 Claude 金鑰翻譯：品質較好，使用台灣學術用語，專有名詞會保留原文。']]
+      ['ai', '雲端 AI 翻譯', '用你在下面設定的 Gemini 或 Claude 金鑰翻譯：品質較好，使用台灣學術用語，專有名詞會保留原文。']]
       .map(([k, label, desc]) => { const on = tm === k; return { label, desc, on, checked: String(on), line: on ? 'var(--ink)' : 'var(--line)', bg: on ? 'var(--card)' : 'transparent', dot: on ? 'var(--ink)' : 'var(--card)', dotLine: on ? 'var(--ink)' : 'var(--line3)', onClick: () => { this.lsSet('lunyi-tr-engine', k === 'auto' ? '' : k); this.setState({ trEngine: k }); } }; });
     const builtinStatus = !HAS_TR ? '這個瀏覽器不支援（需要桌面版 Chrome 138 以上）' : s.builtinState || (trCache.size || s.trReady ? '已啟用，可離線使用' : '尚未啟用：第一次使用要下載語言包，只需要一次');
     const pill = on => ({ bg: on ? 'var(--ink)' : 'var(--card)', color: on ? 'var(--paper)' : 'var(--ink)', line: on ? 'var(--ink)' : 'var(--line2)' });
@@ -5171,7 +4987,7 @@ class Component extends DCLogic {
       gOff: String(!this.gClient()), gOpacity: this.gClient() ? 1 : 0.6,
       gBtnLabel: s.loginBusy === 'google' ? '請在 Google 視窗選擇帳號…' : '繼續使用 Google',
       gBtnNote: this.gClient() ? '開啟你自己的文獻庫（存在你的 Google 雲端硬碟），也能匯入 PDF、匯出 Google 文件' : 'Google 登入暫時還沒開放',
-      hasLoginMsg: !!s.loginMsg, loginMsg: s.loginMsg, showLoginAdmin: !this.gClient() && s.loginMsg === G_OFF_MSG, loginAdmin: () => this.openSettings('adv'),
+      hasLoginMsg: !!s.loginMsg, loginMsg: s.loginMsg, showLoginAdmin: !this.gClient() && s.loginMsg === G_OFF_MSG, loginAdmin: () => this.openSettings('oauth'),
       acctBlur: e => { const box = e.currentTarget; if (!box.contains(e.relatedTarget)) this.setState({ acctOpen: false }); },
       addHint: this.hasCloud() ? '以下欄位可留空，會由 AI 自動辨識。儲存後自動擷取關鍵詞、比對引用、與現有論文串聯並翻譯成繁中。' : '目前沒有連結雲端 AI：請自行填寫標題等欄位（留空會用檔名）。儲存後會用瀏覽器內建翻譯翻成繁中；連結 AI 後可自動辨識標題與關鍵詞、串聯相關論文。',
       layoutTabs, projTree, scopeChip,
@@ -5187,8 +5003,7 @@ class Component extends DCLogic {
       aiChip: aiShort ? `AI：${s.narrow ? aiShort.split(' ')[0] : aiShort}` : s.narrow ? '設定 AI' : HAS_TR ? '內建翻譯・按此設定 AI' : '設定 AI', aiDot: aiShort ? ACC : 'var(--line3)',
       aiChipTitle: `翻譯：${trName}；問答與自動辨識：${aiShort || '尚未連結'}`, openAiSettings: () => this.openSettings(aiShort ? 'ai' : 'adv'), openAdvSettings: () => this.openSettings('adv'), needCloud: !aiShort,
       openSettings: () => this.openSettings('account'), openBackup: () => this.openSettings('sync'), setTabs, ...this.themeVals(),
-      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', inboxCheck: () => this.inboxCheck(true), inboxStatus: s.inboxStatus || (this.lsGet('lunyi-inbox-on') === '1' ? '已開啟，開啟網站時會自動檢查' : '還沒開啟'), setAdv: s.setTab === 'adv', setUsage: s.setTab === 'usage', ...this.usageVals(aiShort),
-      goAdv: () => this.goTab('adv'),
+      setAccount: s.setTab === 'account', setAi: s.setTab === 'ai', setSync: s.setTab === 'sync', inboxCheck: () => this.inboxCheck(true), inboxStatus: s.inboxStatus || (this.lsGet('lunyi-inbox-on') === '1' ? '已開啟，開啟網站時會自動檢查' : '還沒開啟'),  setUsage: s.setTab === 'usage', ...this.usageVals(aiShort),
       gStatus: g ? `已登入：${g.name}${g.email ? `（${g.email}）` : ''}` : this.gClient() ? '尚未登入 Google' : 'Google 登入暫時還沒開放',
       remember: s.remember, onRemember: e => this.setRemember(!!e.target.checked),
       trOpts, builtinStatus, builtinCanEnable: HAS_TR && !trCache.size && !s.trReady, enableBuiltin: () => this.enableBuiltin(),
@@ -5397,7 +5212,7 @@ class Component extends DCLogic {
       resetUsage: () => { if (window.confirm('清除這台裝置記下的 AI 用量？其他裝置的紀錄不受影響。')) { U.reset(); this.toast('已清除用量紀錄'); } }
     };
   }
-  aiLabel() { const p = this.provider(); return p === 'gemini' ? `Gemini 金鑰 · ${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}` : p === 'claude' ? `Claude 金鑰 · ${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}` : p === 'native' ? '執行環境內建 AI' : this._backend ? '網站後端 AI' : ''; }
+  aiLabel() { const p = this.provider(); return p === 'gemini' ? `Gemini 金鑰 · ${(window.__lunyiGemId || String)(this.lsGet('lunyi-gemini-model')) || 'gemini-3.8-flash'}` : p === 'claude' ? `Claude 金鑰 · ${this.lsGet('lunyi-claude-model') || 'claude-sonnet-5-5'}` : p === 'native' ? '執行環境內建 AI' : ''; }
   mxColsAll() { const v = this.state.mxCols; return v && Array.isArray(v.cols) && v.cols.length ? v.cols : MX_DEFAULT; }
   mxVisCols() { return this.mxColsAll().filter(c => !c.hide); }
   setMxCols(fn, extra) { this.setState(st => ({ mxCols: { at: Date.now(), cols: fn(((st.mxCols && st.mxCols.cols) || MX_DEFAULT).map(c => ({ ...c }))) }, ...(extra ? extra(st) : {}) })); }
@@ -5509,7 +5324,7 @@ class Component extends DCLogic {
   async fillMx(only) {
     const s = this.state;
     if (s.mxRun && s.mxRun.running) return;
-    if (!this.hasCloud()) { this.toast('AI 填寫需要連上 AI：請到「設定 → 進階」連上 Claude 或 Gemini；不用 AI 也可以點格子自己填'); this.openSettings('adv'); return; }
+    if (!this.hasCloud()) { this.toast('AI 填寫需要連上 AI：請到「設定 → AI 模型」連上 Claude 或 Gemini；不用 AI 也可以點格子自己填'); this.openSettings('adv'); return; }
     const redo = !!s.mxRedo, runAt = Date.now(), cols = this.mxVisCols().filter(c => c.ai);
     const ids = only || (this._mxRowIds || []).filter(id => { const p = this.find(id); return p && p.paras.length && cols.some(c => this.mxWritable(this.mxCell(p, c.id), redo, runAt)); });
     if (!ids.length) return this.toast('沒有要 AI 填寫的格子');
@@ -5579,7 +5394,7 @@ class Component extends DCLogic {
   async mxRefill(pid, c) {
     const p = this.find(pid), col = this.mxColsAll().find(x => x.id === c);
     if (!p || !col) return;
-    if (!this.hasCloud()) { this.toast('AI 填寫需要連上 AI：請到「設定 → 進階」連上 Claude 或 Gemini'); this.openSettings('adv'); return; }
+    if (!this.hasCloud()) { this.toast('AI 填寫需要連上 AI：請到「設定 → AI 模型」連上 Claude 或 Gemini'); this.openSettings('adv'); return; }
     if (!p.paras.length) return this.toast('這篇沒有內文段落');
     const tok = this._mxOne = (this._mxOne || 0) + 1;
     this.setState({ mxSugBusy: true });
@@ -6234,8 +6049,8 @@ class Component extends DCLogic {
     const inScope = this.inScope(s.folder);
     const L = s.layout === 'home' ? 'dash' : s.layout;
     let cur = this.find(s.sel) || null;
-    // AI 對話裡點了範圍外的論文：右側照樣顯示原文（範圍不變，AI 也不會讀它）；其他工作區只顯示範圍內的論文
-    if (cur && !inScope(cur) && L !== 'chat') cur = s.papers.find(inScope) || null;
+    // 各工作區只顯示範圍內的論文
+    if (cur && !inScope(cur)) cur = s.papers.find(inScope) || null;
     // 只記閱讀器顯示的論文：在專案首頁、圖譜等地方繞一圈回來同一篇，草稿不會被清掉
     if (L === 'reader') this._shown = cur ? cur.id : null;
     this._adopt = L === 'reader' && cur && cur.id !== s.sel ? cur.id : null;
@@ -6278,7 +6093,7 @@ class Component extends DCLogic {
     // 目前筆記框對應的草稿（閱讀器裡選了段落時）
     // 範圍切換讓閱讀器暫時顯示別篇（sel 還沒換過去）時，選取的段落屬於原本那篇，不算數
     this._draftKeyNow = L === 'reader' && cur && cur.id === s.sel && s.selPara != null ? `p:${cur.id}:${s.selPara}` : null;
-    const paras = cur && (L === 'reader' || L === 'graph' || L === 'chat') ? cur.paras.map((x, i) => {
+    const paras = cur && (L === 'reader' || L === 'graph') ? cur.paras.map((x, i) => {
       const busy = !!s.busy[cur.id + ':' + i], sel = s.selPara === i && L === 'reader';
       const stop = fn => e => { e && e.stopPropagation(); fn(); };
       const setHl = hl => stop(() => this.upd(cur.id, p => ({ ...p, paras: p.paras.map((y, j) => j === i ? { ...y, hl } : y) })));
@@ -6298,7 +6113,7 @@ class Component extends DCLogic {
             markList: ms.map(k => { const sl = (side, r) => r ? (x[side] || '').slice(r[0], r[1]) : '', t = (k.m.src === 'zh' ? sl('zh', k.zh) : sl('en', k.en)) || sl('en', k.en) || sl('zh', k.zh) || k.m.zt || k.m.et, to = k.m.c === 'b' ? 'y' : 'b';
               return { text: t, bg: MK[k.m.c] || MK.y, delAria: `刪除詞句螢光「${t.slice(0, 30)}」`, onDel: stop(() => this.delMark(cur.id, i, k.m.id)),
                 swapLabel: to === 'y' ? '黃' : '藍', swapBg: MK[to], swapAria: `把「${t.slice(0, 30)}」改成${to === 'y' ? '黃' : '藍'}色`, onSwap: stop(() => this.setMarks(cur.id, i, ms2 => ms2.map(o => o.id === k.m.id ? { ...o, c: to } : o))) }; }) }; })(),
-        idx: String(i), num: String(i + 1), ...(() => { const h = L === 'chat' && s.chatHit && s.chatHit.pid === cur.id && s.chatHit.i === i; return { hitRing: h ? 'inset 0 0 0 2px var(--k-ok-0-55-0-1-200)' : 'none', hitFg: h ? 'var(--k-ok-0-4-0-1-200)' : 'var(--faint2)', hitTag: h ? '　AI 引用的段落' : '' }; })(), selAttr: String(sel), numLabel: `第 ${i + 1} 段的工具${x.hl ? `（${x.hl === 'y' ? '黃色' : '藍色'}螢光）` : ''}${(noteMap[i] || []).length ? `，${noteMap[i].length} 則筆記` : ''}${(x.marks || []).length ? `，${x.marks.length} 處詞句螢光` : ''}`,
+        idx: String(i), num: String(i + 1), selAttr: String(sel), numLabel: `第 ${i + 1} 段的工具${x.hl ? `（${x.hl === 'y' ? '黃色' : '藍色'}螢光）` : ''}${(noteMap[i] || []).length ? `，${noteMap[i].length} 則筆記` : ''}${(x.marks || []).length ? `，${x.marks.length} 處詞句螢光` : ''}`,
         onNum: stop(() => { const open = s.selPara !== i; this.setState({ selPara: open ? i : null }, () => open && this.focusSoon(`.ly-para[data-pi="${i}"] .ly-ptools button`)); }),
         onHlY: setHl('y'), onHlB: setHl('b'), onHlClear: setHl(null),
         // 打開筆記框並把游標放進去；手機上筆記框在下方，要捲到畫面裡
@@ -6477,7 +6292,7 @@ class Component extends DCLogic {
     ];
 
     return {
-      isA: L === 'reader', isB: L === 'graph', isC: L === 'chat', isD: L === 'dash', isE: L === 'matrix',
+      isA: L === 'reader', isB: L === 'graph', isD: L === 'dash', isE: L === 'matrix',
       dashProj: this.isProj(s.folder), dashPlain: !this.isProj(s.folder), dashStats: !this.isProj(s.folder) || s.papers.some(inScope),
       dashTitle: s.folder === NOPROJ ? '未分類論文總覽' : '文獻庫總覽', dashCount: `${filtered.length} 篇`,
       ...(() => { const f = !!(ql || s.kw || s.rf), sc = this.scopeName(s.folder); return { fbarOn: f, fbarHasRf: !!s.rf, fbarRf: RD[s.rf] || '', fbarClearRf: () => this.setState({ rf: '' }, () => this.fbarRefocus()), fbarHasQ: !!ql, fbarQ: s.q.trim(), fbarQAria: `清除搜尋「${s.q.trim()}」`, fbarKwAria: `取消關鍵詞「${s.kw}」的篩選`,
@@ -6485,7 +6300,6 @@ class Component extends DCLogic {
         fbarClearQ: () => { clearTimeout(this._qT); this.setState({ q: '' }, () => this.fbarRefocus()); }, fbarClearKw: () => this.setState({ kw: '' }, () => this.fbarRefocus()) }; })(),
       tabsInline: !s.narrow, tabsBelow: !!s.narrow,
       ...(() => { const v = String(s.form.folder || '').trim(); return { addProjOn: !!v && v !== '全部' && v !== NOPROJ, addProjName: v }; })(),
-      curOutOn: L === 'chat' && !!cur && !inScope(cur), curOutText: cur && !inScope(cur) ? `這篇不在「${this.scopeName(s.folder)}」裡，AI 回答時不會參考它。` : '',
       skipToTabs: e => { e.preventDefault(); const go = () => this.focusSoon('nav.ly-tabs [aria-current="page"]'); if (!s.wide && s.sbOpen) { this._sbRet = null; this.setState({ sbOpen: false }, go); } else go(); },
       bootOn: s.boot !== 'ready', bootRole: s.boot === 'down' ? 'alert' : 'status', bootBtns: s.boot === 'down' || !!s.bootSlow, bootExport: s.boot === 'down' && !s.bootAtStart && s.papers.length > 0, bootReset: s.boot === 'down' && !!s.bootAtStart,
       bootText: s.boot === 'down' ? s.bootMsg : s.bootSlow ? '仍在開啟文獻庫…（資料很多或電腦比較忙時會久一點；可以按重新整理再試一次）' : '正在開啟文獻庫…',
@@ -6506,8 +6320,7 @@ class Component extends DCLogic {
       chatLive: s.asking ? (s.askPart ? '' : '正在翻閱文獻庫…') : s.chatLive || '',
       chatTitle: this.isProj(s.folder) ? `問「${s.folder}」這個專案` : '問你的文獻庫',
       chatScope: s.folder === '全部' ? '對話會參考整個文獻庫與你的筆記。' : `對話只參考「${s.folder}」的 ${s.papers.filter(inScope).length} 篇論文與你的筆記。`,
-      hasKw: !!s.kw, kwLabel: s.kw, clearKw: () => this.setState({ kw: '' }),
-      kpis, dashRows, dashEmpty: !filtered.length,
+      hasKw: !!s.kw, kwLabel: s.kw,       kpis, dashRows, dashEmpty: !filtered.length,
       // 閱讀狀態：側欄篩選、閱讀器按鈕、文末「讀完了」、總覽批次標記
       rfChips: (() => { const base = s.papers.filter(match0), cnt = k => base.filter(p => rdOf(p) === k).length;
         return [['', '全部', base.length], ['unread', '未讀', cnt('unread')], ['reading', '閱讀中', cnt('reading')], ['done', '已讀', cnt('done')]].map(([k, label, n]) => { const on = (s.rf || '') === k;
@@ -6534,30 +6347,24 @@ class Component extends DCLogic {
       skipToMain: e => { e.preventDefault(); const go = () => this.focusSoon(() => { const m = document.querySelector('main'); if (m) m.tabIndex = -1; return m; }); if (!s.wide && s.sbOpen) { this._sbRet = null; this.setState({ sbOpen: false }, go); } else go(); },
       srcLang: cur ? (LANG_CODE[cur.lang] || 'en') : 'en',
       closeSettings: () => this.setState({ showSet: false }), showSet: s.showSet,
-      aiMode: this.aiMode(), keyDraft: s.keyDraft, codeDraft: s.codeDraft,
-      onKeyDraft: e => this.setState({ keyDraft: e.target.value }), onCodeDraft: e => this.setState({ codeDraft: e.target.value }),
+      aiMode: this.aiMode(), keyDraft: s.keyDraft,
+      onKeyDraft: e => this.setState({ keyDraft: e.target.value }),
       gemKeyDraft: s.gemKeyDraft, gemModelDraft: s.gemModelDraft,
       onGemKeyDraft: e => this.setState({ gemKeyDraft: e.target.value }), onGemModelDraft: e => this.setState({ gemModelDraft: e.target.value }),
       clientDraft: s.clientDraft, onClientDraft: e => this.setState({ clientDraft: e.target.value }),
       gSignIn: () => this.gSignIn(), gSignOut: () => this.gSignOut(), gSigned: !!s.gUser, gSignInLabel: s.loginBusy === 'google' ? '請在 Google 視窗選擇帳號…' : s.gUser ? '重新登入' : '用 Google 登入',
-      syncBtns: [['drive', 'Google 雲端硬碟'], ['gist', 'GitHub Gist']].map(([k, label]) => ({ label, pressed: String(s.syncTarget === k), bg: s.syncTarget === k ? 'var(--card)' : 'transparent', onClick: () => { this.lsSet('lunyi-sync-target', k); this._needPull = true; this.setState({ syncTarget: k, syncStatus: '' }); } })),
-      syncDrive: s.syncTarget === 'drive', syncGist: s.syncTarget === 'gist',
       scholarUrl: cur ? 'https://scholar.google.com/scholar?q=' + encodeURIComponent(cur.title) : 'https://scholar.google.com/',
       exportDoc: () => cur && this.exportDoc(cur),
-      planOpen: s.planOpen && !!cur, planAt: s.planAt, onPlanAt: e => this.setState({ planAt: e.target.value }),
-      togglePlan: () => this.setState(st => { const t = new Date(Date.now() + 86400000); t.setHours(20, 0, 0, 0); return { planOpen: !st.planOpen, planAt: st.planAt || localDT(t) }; }),
-      planReading: () => cur && this.planReading(cur),
+      moreOpen: !!(s.rdMore && cur), moreAttr: String(!!s.rdMore), moreLabel: s.rdMore ? '收起 ▴' : '更多 ▾', toggleMore: () => this.setState(st => ({ rdMore: !st.rdMore })),
       driveQ: s.driveQ, onDriveQ: e => this.setState({ driveQ: e.target.value }),
       onDriveKey: e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); this.driveSearch(); } },
       driveSearch: () => this.driveSearch(), driveMsg: s.driveMsg || (s.gUser ? '輸入檔名搜尋，或直接按「搜尋」列出最近的 PDF。' : '按「搜尋」會先請你用 Google 登入。'),
       driveFiles: s.driveFiles.map(f => ({ name: f.name, meta: `${(f.modifiedTime || '').slice(0, 10)}${f.size ? ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : ''}`, bg: s.drivePicked === f.id ? 'var(--hover)' : 'transparent', onClick: () => this.drivePick(f) })),
       addDrive: s.addTab === 'drive',
-      tokenDraft: s.tokenDraft, gistDraft: s.gistDraft, syncStatus: s.syncStatus,
-      onTokenDraft: e => this.setState({ tokenDraft: e.target.value }), onGistDraft: e => this.setState({ gistDraft: e.target.value }),
-      saveSync: () => { this.lsSet('lunyi-gh-token', s.tokenDraft.trim()); try { sessionStorage.removeItem('lunyi-gh-token'); } catch (e) {} this.lsSet('lunyi-gist-id', s.gistDraft.trim()); this.toast('同步設定已儲存'); this._needPull = true; if (this.syncOn() && s.gistDraft.trim()) { clearTimeout(this._push); this._push = null; this._syncReady = false; this.pullCloud(true).then(r => { this._syncReady = true; this._needPull = !(r === true || r === 'empty'); }); } },
+      syncStatus: s.syncStatus,
       syncNow: () => this.syncNow(), syncNowLabel: s.syncBusy ? '同步中…' : '手動同步', syncBusyAttr: String(!!s.syncBusy),
-      ...(() => { const guest = !LIB_ACCT && s.syncTarget === 'drive', on = !guest && this.lsGet('lunyi-sync-auto') === '1', paused = on && !this.syncOn(); return { autoLabel: guest ? '自動同步：登入 Google 後開啟' : paused ? '自動同步：已暫停（缺少設定）' : on ? '自動同步：開' : '自動同步：關', autoBg: on && !paused ? 'var(--ink)' : 'var(--card)', autoColor: on && !paused ? 'var(--paper)' : 'var(--ink)', autoLine: on ? 'var(--ink)' : 'var(--line2)' }; })(),
-      toggleAuto: async () => { const on = this.lsGet('lunyi-sync-auto') !== '1', drive = this.cloudTarget() === 'drive'; if (on && drive && !LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並自動同步到你的雲端硬碟。'); if (on && drive && this.tokNoEmail() && !(await this.gFillEmail())) return this.toast('讀不到目前登入的 Google 帳號，請到「我的帳號」按「重新登入」後再開啟自動同步', '', 6000); this.lsSet('lunyi-sync-auto', on ? '1' : ''); if (!on) this.citeUpgradeAfter('off'); this._syncReady = !!this._ready; if (on) this._needPull = true; if (on && !drive && this.syncOn() && this._ready) this.pullThenPush(); this.setState({ syncStatus: this.state.syncStatus }); if (on && drive) this.syncPullPush(); this.toast(on ? (this.syncOn() ? '已開啟自動同步' : drive ? '已開啟，填好 Google 用戶端 ID 後生效' : '已開啟，填好權杖與 Gist ID 後生效') : '已關閉自動同步'); },
+      ...(() => { const guest = !LIB_ACCT, on = !guest && this.lsGet('lunyi-sync-auto') === '1', paused = on && !this.syncOn(); return { autoLabel: guest ? '自動同步：登入 Google 後開啟' : paused ? '自動同步：已暫停（缺少設定）' : on ? '自動同步：開' : '自動同步：關', autoBg: on && !paused ? 'var(--ink)' : 'var(--card)', autoColor: on && !paused ? 'var(--paper)' : 'var(--ink)', autoLine: on ? 'var(--ink)' : 'var(--line2)' }; })(),
+      toggleAuto: async () => { const on = this.lsGet('lunyi-sync-auto') !== '1'; if (on && !LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並自動同步到你的雲端硬碟。'); if (on && this.tokNoEmail() && !(await this.gFillEmail())) return this.toast('讀不到目前登入的 Google 帳號，請到「我的帳號」按「重新登入」後再開啟自動同步', '', 6000); this.lsSet('lunyi-sync-auto', on ? '1' : ''); if (!on) this.citeUpgradeAfter('off'); this._syncReady = !!this._ready; if (on) this._needPull = true; this.setState({ syncStatus: this.state.syncStatus }); if (on) this.syncPullPush(); this.toast(on ? (this.syncOn() ? '已開啟自動同步' : '已開啟，填好 Google 用戶端 ID 後生效') : '已關閉自動同步'); },
       exportJson: () => this.exportJson(), onImport: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.importJson(f); },
       openAdd: () => this.openAddDlg(), closeAdd: () => this.setState({ showAdd: false, importStatus: '' }),
       folderNames,
@@ -6569,7 +6376,6 @@ class Component extends DCLogic {
       doJoinCur: () => { const v = cur && s.joinFor === cur.id ? s.joinVal : ''; if (!v) return; this.setState({ joinVal: '', joinFor: null });
         if (v === '__new') return this.setState({ newProjOpen: true, newProj: '', newProjDir: '', newProjFor: cur.id, sbOpen: true }, () => this.focusSoon('input[aria-label="新專案名稱"]'));
         this.joinProj(cur.id, v); this.focusSoon('select[aria-label="加入專案"]'); },
-      curProjText: cur ? projText(cur) : '',
       curMeta: cur ? [cur.journal, cur.year].filter(Boolean).join(' · ') : '', curMeta2: cur ? [cur.journal, cur.year, projText(cur)].filter(Boolean).join(' · ') : '',
       orgThis: () => cur && this.organize([cur.id]),
       askAboutThis: () => cur && this.setState({ tab: 'chat', chatOne: true }, () => { this.chatBottom(true); this.focusSoon('.ly-askbar textarea'); }),
@@ -6596,8 +6402,6 @@ class Component extends DCLogic {
       introN: String(s.papers.length),
       ...(() => { const p = s.newProjOpen && s.newProjFor && this.find(s.newProjFor); return { newProjForOn: !!p, newProjForText: p ? `建立後會把「${p.title}」加入這個專案` : '' }; })(),
       closeIntro: () => { this.lsSet('lunyi-intro-seen', '1'); this.setState({ intro: false }); },
-      list: filtered.map(p => ({ title: p.title, meta: meta(p), tagsText: (p.tags || []).join(' · '), prog: `譯 ${p.paras.filter(x => x.zh).length}/${p.paras.length}`, bg: cur && p.id === cur.id ? 'var(--card)' : 'transparent', onClick: () => this.open(p.id) })),
-      listEmpty: !filtered.length,
       stats: `${s.papers.length} 篇 · ${s.notes.length} 筆記 · ${s.links.length} 手動串聯`,
       // 總覽的 BibTeX：和畫面上的篇數一致（範圍＋搜尋＋關鍵詞）
       ...(() => { const f = !!(ql || s.kw || s.rf), scope = s.folder === '全部' ? '全部論文' : `「${s.folder}」`, what = `${scope}${f ? '中符合篩選的' : ''}`; return { bibLabel: `複製 BibTeX（${filtered.length} 篇）`, bibTitle: `把${what} ${filtered.length} 篇論文複製成 BibTeX`,
@@ -6701,7 +6505,7 @@ class Component extends DCLogic {
         const qs = s.qa.filter(x => (x.proj || '全部') === s.folder), here = !s.asking || (s.askScope || '全部') === s.folder;
         const errOn = !!s.askErr && (s.askErr.scope || '全部') === s.folder && !s.asking;
         const oneName = id => { const p = id && this.find(id); return p ? shortName(p) : ''; };
-        const rdc = L === 'reader' && s.tab === 'chat', cc = L === 'chat' ? this.chatCur() : rdc ? cur : null, one = !!(s.chatOne && cc), n = s.papers.filter(inScope).length, cut = t => t.length > 24 ? t.slice(0, 23) + '…' : t;
+        const rdc = L === 'reader' && s.tab === 'chat', cc = rdc ? cur : null, one = !!(s.chatOne && cc), n = s.papers.filter(inScope).length, cut = t => t.length > 24 ? t.slice(0, 23) + '…' : t;
         const lastI = qs.length - 1;
         const md = (on, label, title, fn) => ({ on: String(on), label, title, onClick: fn, bd: on ? 'var(--ink)' : 'var(--line2)', bg: on ? 'var(--ink)' : 'var(--card)', fg: on ? 'var(--paper)' : 'var(--ink2)' });
         return {
