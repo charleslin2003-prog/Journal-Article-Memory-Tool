@@ -79,6 +79,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-omk{position:absolute;pointer-events:none;mix-blend-mode:multiply;z-index:1}
 .ly-trb .ly-mk{border-radius:2px}
 .ly-trb.ly-sel{outline:2px solid var(--ink);outline-offset:1px}
+@keyframes lyflash{0%,60%{box-shadow:0 0 0 3px var(--acc);background-color:var(--acc-bg)}100%{box-shadow:0 0 0 3px transparent}}
+.ly-flash{animation:lyflash 2.4s ease-out;border-radius:4px}
 .ly-laybar{position:absolute;z-index:6;display:flex;gap:4px;transform:translateY(-100%);padding-bottom:4px}
 .ly-laybar button{border:1px solid var(--line2);background:var(--card);border-radius:5px;padding:3px 9px;font-size:12px;color:var(--ink);box-shadow:0 1px 4px rgba(29,27,24,.18);white-space:nowrap}
 .ly-nbadge{position:absolute;z-index:5;border:1px solid var(--acc);background:var(--k-ok-0-97-0-02-200);color:var(--acc-d);border-radius:10px;padding:0 6px;font-size:11px;line-height:18px;min-height:18px;cursor:pointer}
@@ -366,7 +368,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               </sc-if>
               <div style="flex:1"></div>
               <button sc-camel-on-click="{{ startEdit }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">編輯資訊</button>
-              <button sc-camel-on-click="{{ askAboutThis }}" title="到 AI 對話，只問這一篇" style="border:0;background:none;font-size:12px;color:var(--acc2);padding:4px 6px" style-hover="color:var(--ink)">問 AI 這篇</button>
+              <button sc-camel-on-click="{{ askAboutThis }}" title="在右側欄開 AI 對話，只問這一篇，邊讀邊問" style="border:0;background:none;font-size:12px;color:var(--acc2);padding:4px 6px" style-hover="color:var(--ink)">問 AI 這篇</button>
               <button sc-camel-on-click="{{ orgThis }}" title="讓 AI 讀這篇的原文，補齊標題、作者、期刊、年份、卷期頁、DOI 與關鍵詞" style="border:0;background:none;font-size:12px;color:var(--acc2);padding:4px 6px" style-hover="color:var(--ink)">AI 整理資訊</button>
               <button sc-camel-on-click="{{ copyApa }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 APA</button>
               <button sc-camel-on-click="{{ copyBib }}" style="border:0;background:none;font-size:12px;color:var(--mute);padding:4px 6px" style-hover="color:var(--ink)">複製 BibTeX</button>
@@ -470,7 +472,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             <button sc-camel-on-click="{{ pt.onClick }}" aria-pressed="{{ pt.pressed }}" style="border:0;background:none;padding:14px 12px 12px;font-size:13px;color:{{ pt.color }};border-bottom:2px solid {{ pt.line }};margin-bottom:-1px">{{ pt.label }}</button>
           </sc-for>
         </div>
-        <div style="overflow:auto;padding:18px">
+        <sc-if value="{{ tabNotChat }}" hint-placeholder-val="{{ true }}"><div style="overflow:auto;padding:18px;min-height:0">
           <sc-if value="{{ tabLink }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:18px">
               <div style="display:flex;flex-direction:column;gap:8px">
@@ -539,7 +541,77 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               </sc-for>
             </div>
           </sc-if>
-        </div>
+        </div></sc-if>
+          <sc-if value="{{ tabChat }}" hint-placeholder-val="{{ false }}">
+          <div class="ly-rdchat" style="display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0">
+            <div class="ly-chatscroll" style="overflow:auto;padding:14px 0 20px">
+              <div class="ly-pad" style="padding:0 16px;display:flex;flex-direction:column;gap:20px">
+                <sc-if value="{{ chatHasLog }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)"><span style="flex:1;min-width:0">{{ chatHead }}</span><button sc-camel-on-click="{{ clearChat }}" title="清除這個範圍的對話紀錄，從頭開始（可以復原）" style="border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:4px 10px;font-size:12px" style-hover="border-color:var(--ink)">＋ 新對話</button></div>
+                </sc-if>
+                <sc-if value="{{ qaEmpty }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+                    <h2 style="margin:0;font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600">{{ rdChatTitle }}</h2>
+                    <div style="font-size:14px;color:var(--mute);line-height:1.7">{{ rdChatIntro }}</div>
+                    <sc-if value="{{ needCloud }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.6;background:var(--acc-bg);padding:10px 12px;border-radius:8px">AI 問答需要你自己的 Gemini 或 Claude API 金鑰，費用算在金鑰所屬的帳號。<button sc-camel-on-click="{{ openAdvSettings }}" style="border:0;padding:6px 12px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">設定金鑰</button></div></sc-if>
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+                      <span style="font-size:12px;color:var(--mute)">可以這樣問：</span>
+                      <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="3"><button sc-camel-on-click="{{ sg.onClick }}" style="text-align:left;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 12px;font-size:13px" style-hover="border-color:var(--ink)">{{ sg.label }}</button></sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-for list="{{ qa }}" as="x" hint-placeholder-count="0">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="align-self:flex-end;max-width:90%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ x.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ x.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ x.q }}</div></div>
+                    <div class="ly-ans" style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.85;color:var(--ink3);min-width:0">
+                      <sc-for list="{{ x.blocks }}" as="bk" hint-placeholder-count="1">
+                        <sc-if value="{{ bk.isText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;padding-left:{{ bk.pad }};border-left:{{ bk.bar }};color:{{ bk.color }};font-size:{{ bk.size }};font-weight:{{ bk.fw }};margin-top:{{ bk.mt }}"><sc-if value="{{ bk.hasMark }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;min-width:1.3em;color:var(--faint2);font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:2.2">{{ bk.mark }}</span></sc-if><div style="white-space:pre-wrap;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ bk.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;font-style:normal;white-space:nowrap" style-hover="background:var(--k-ok-0-88-0-05-200)">{{ sg.label }}</button></sc-if></sc-for></div></div></sc-if>
+                        <sc-if value="{{ bk.isTable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:{{ bk.mt }};overflow-x:auto;border:1px solid var(--line);border-radius:6px"><div style="display:grid;grid-template-columns:repeat({{ bk.cols }},minmax(96px,auto));gap:1px;background:var(--line);font-size:13px;line-height:1.6"><sc-for list="{{ bk.cells }}" as="c" hint-placeholder-count="2"><div style="background:{{ c.bg }};font-weight:{{ c.fw }};padding:6px 9px;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ c.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;white-space:nowrap">{{ sg.label }}</button></sc-if></sc-for></div></sc-for></div></div></sc-if>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;gap:4px;margin-left:-4px"><button sc-camel-on-click="{{ x.onCopy }}" aria-label="複製這則回答" style="border:0;background:none;padding:2px 4px;font-size:12px;color:var(--mute)" style-hover="color:var(--ink)">複製</button><sc-if value="{{ x.canRedo }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ redoAsk }}" title="用同樣的問題再問一次" style="border:0;background:none;padding:2px 4px;font-size:12px;color:var(--mute)" style-hover="color:var(--ink)">重新回答</button></sc-if></div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ pendOn }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="align-self:flex-end;max-width:90%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ pend.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ pend.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ pend.q }}</div></div>
+                    <sc-if value="{{ pend.waiting }}" hint-placeholder-val="{{ true }}"><div class="ly-thinking" style="font-size:13px;color:var(--acc)">{{ pend.status }}</div></sc-if>
+                    <div class="ly-ans" style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.85;color:var(--ink3);min-width:0">
+                      <sc-for list="{{ pend.blocks }}" as="bk" hint-placeholder-count="1">
+                        <sc-if value="{{ bk.isText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;padding-left:{{ bk.pad }};border-left:{{ bk.bar }};color:{{ bk.color }};font-size:{{ bk.size }};font-weight:{{ bk.fw }};margin-top:{{ bk.mt }}"><sc-if value="{{ bk.hasMark }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;min-width:1.3em;color:var(--faint2);font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:2.2">{{ bk.mark }}</span></sc-if><div style="white-space:pre-wrap;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ bk.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;font-style:normal;white-space:nowrap" style-hover="background:var(--k-ok-0-88-0-05-200)">{{ sg.label }}</button></sc-if></sc-for></div></div></sc-if>
+                        <sc-if value="{{ bk.isTable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:{{ bk.mt }};overflow-x:auto;border:1px solid var(--line);border-radius:6px"><div style="display:grid;grid-template-columns:repeat({{ bk.cols }},minmax(96px,auto));gap:1px;background:var(--line);font-size:13px;line-height:1.6"><sc-for list="{{ bk.cells }}" as="c" hint-placeholder-count="2"><div style="background:{{ c.bg }};font-weight:{{ c.fw }};padding:6px 9px;min-width:0;overflow-wrap:anywhere"><sc-for list="{{ c.segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};font-family:{{ sg.ff }};background:{{ sg.bg }}">{{ sg.text }}</span><sc-if value="{{ sg.isRef }}" hint-placeholder-val="{{ false }}"><button class="ly-cite" sc-camel-on-click="{{ sg.onClick }}" aria-label="{{ sg.aria }}" title="{{ sg.aria }}" style="border:0;background:var(--k-ok-0-93-0-035-200);color:var(--k-ok-0-34-0-09-200);border-radius:3px;padding:0 5px;margin:0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;white-space:nowrap">{{ sg.label }}</button></sc-if></sc-for></div></sc-for></div></div></sc-if>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ askAway }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--acc)">{{ askingText }}</div></sc-if>
+                <sc-if value="{{ errOn }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="align-self:flex-end;max-width:90%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><sc-if value="{{ err.hasOne }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--mute)">只問這篇：{{ err.oneName }}</span></sc-if><div style="background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px 10px 2px 10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">{{ err.q }}</div></div>
+                    <div role="alert" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.6;background:var(--k-ok-0-96-0-02-40);border:1px solid var(--k-ok-0-88-0-04-40);color:var(--k-ok-0-38-0-08-40);padding:10px 12px;border-radius:8px"><span style="flex:1;min-width:200px">{{ err.msg }}</span><button sc-camel-on-click="{{ retryAsk }}" style="border:0;padding:6px 12px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">重試</button><button sc-camel-on-click="{{ openAdvSettings }}" style="border:1px solid var(--line2);background:var(--card);padding:6px 12px;border-radius:6px;font-size:12px">AI 設定</button></div>
+                  </div>
+                </sc-if>
+                <div class="ly-sr" role="status" aria-live="polite">{{ chatLive }}</div>
+              </div>
+            </div>
+            <div class="ly-askbar" style="border-top:1px solid var(--line);padding:10px 14px 12px;background:var(--paper)">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-if value="{{ oneOn }}" hint-placeholder-val="{{ true }}">
+                  <div role="radiogroup" aria-label="AI 要讀哪些論文" style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center">
+                    <span style="color:var(--mute)">問：</span>
+                    <sc-for list="{{ askModes }}" as="md" hint-placeholder-count="2"><button role="radio" aria-checked="{{ md.on }}" sc-camel-on-click="{{ md.onClick }}" title="{{ md.title }}" style="border:1px solid {{ md.bd }};background:{{ md.bg }};color:{{ md.fg }};border-radius:999px;padding:3px 11px;font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ md.label }}</button></sc-for>
+                  </div>
+                </sc-if>
+                <div style="display:flex;gap:8px;align-items:flex-end">
+                  <textarea value="{{ ask }}" sc-camel-on-change="{{ onAsk }}" sc-camel-on-key-down="{{ onAskKey }}" rows="1" aria-label="問 AI" placeholder="{{ askPh }}" style="flex:1;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:14px;line-height:1.6;resize:none;outline:none;field-sizing:content;min-height:46px;max-height:200px"></textarea>
+                  <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ stopAsk }}" style="border:1px solid var(--ink);padding:11px 16px;border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap">■ 停止</button></sc-if>
+                  <sc-if value="{{ notAsking }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ submitAsk }}" style="border:0;padding:11px 18px;border-radius:10px;background:{{ sendBg }};color:var(--paper);font-size:13px;white-space:nowrap">送出</button></sc-if>
+                </div>
+                <div style="font-size:11px;color:var(--faint2)">Enter 送出，Shift + Enter 換行。{{ askCost }}</div>
+              </div>
+            </div>
+          </div>
+          </sc-if>
       </aside>
       </sc-if>
     </div>
@@ -2543,6 +2615,7 @@ class Component extends DCLogic {
     const s = this.state, ps = this._ps || s;
     this._ps = s;
     if (ps.layout !== s.layout && s.layout === 'chat' && !s.narrow) this.chatBottom(true);
+    if (s.layout === 'reader' && s.tab === 'chat' && (ps.tab !== 'chat' || ps.layout !== 'reader') && !s.narrow) this.chatBottom(true);
     if (pp.layout !== this.props.layout && this.props.layout) this.setState({ layout: this.props.layout });
     if (pp.defaultMode !== this.props.defaultMode && this.props.defaultMode) this.setState({ mode: this.props.defaultMode });
     const libChanged = ps.papers !== s.papers || ps.links !== s.links || ps.notes !== s.notes || ps.qa !== s.qa || ps.gone !== s.gone || ps.projects !== s.projects || ps.projAt !== s.projAt || ps.projDel !== s.projDel || ps.projMeta !== s.projMeta || ps.mxCols !== s.mxCols;
@@ -4660,10 +4733,10 @@ class Component extends DCLogic {
     const s = this.state, scope = s.folder, inScope = this.inScope(scope);
     const onePid = opt && 'one' in opt ? opt.one : s.chatOne && this.chatCur() ? this.chatCur().id : null, oneP = onePid && this.find(onePid);
     const pool = oneP ? [oneP] : s.papers.filter(inScope), poolIds = new Set(pool.map(p => p.id));
-    if (!pool.length) return this.setState(st => ({ ask: '', layout: 'chat', qa: [...st.qa, { q, a: '這個範圍裡還沒有論文。先新增論文，或在左側換一個範圍再問。', proj: scope, org: true }] }));
+    if (!pool.length) return this.setState(st => ({ ask: '', layout: this.rdChatOn() ? 'reader' : 'chat', qa: [...st.qa, { q, a: '這個範圍裡還沒有論文。先新增論文，或在左側換一個範圍再問。', proj: scope, org: true }] }));
     const run = this._askRun = (this._askRun || 0) + 1, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     this._askCtl = ctl; this._askScope = scope; this._askLate = null;
-    this.setState({ ask: '', asking: true, askQ: q, askOne: oneP ? oneP.id : null, askPart: '', askErr: null, askScope: scope, layout: 'chat' }, () => this.chatBottom(true));
+    this.setState({ ask: '', asking: true, askQ: q, askOne: oneP ? oneP.id : null, askPart: '', askErr: null, askScope: scope, layout: this.rdChatOn() ? 'reader' : 'chat' }, () => this.chatBottom(true));
     const ctx = this.askCtx(q, pool, !!oneP);
     const links = oneP ? '' : s.links.filter(l => poolIds.has(l.a) && poolIds.has(l.b)).map(l => `${l.a}↔${l.b}：${l.note}`).join('\n');
     const hist = s.qa.filter(x => (x.proj || '全部') === scope).filter(x => !x.error && !x.org && !x.stopped && x.a !== '（連線失敗，請稍後再試）').slice(-3).flatMap(x => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]);
@@ -4721,11 +4794,37 @@ class Component extends DCLogic {
     requestAnimationFrame(() => { const el = document.querySelector('.ly-chatscroll'); if (!el) return; if (this.state.narrow) { const end = document.querySelector('.ly-askbar'); if (force && end) end.scrollIntoView({ block: 'nearest' }); return; } if (force || el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight; });
   }
   // 右側「來源原文」顯示的論文（也是「只問這篇」問的那一篇）
-  chatCur() { const s = this.state; return this.find(s.sel) || null; }
+  chatCur() { const s = this.state; return this.find(s.layout === 'reader' && this._shown || s.sel) || null; }
   // 點了出處：右側換成那篇，標出並捲到那一段
   showCite(pid, i) {
+    if (this.rdChatOn()) return this.rdCite(pid, i);
     this.open(pid, 'chat');
     this.setState({ chatHit: i != null ? { pid, i } : null }, () => requestAnimationFrame(() => { const el = document.querySelector(`.ly-chat .ly-side .ly-para[data-pi="${i}"]`) || document.querySelector('.ly-chat .ly-side h3'); if (el) el.scrollIntoView({ block: i != null ? 'center' : 'start', behavior: 'smooth' }); }));
+  }
+
+  // 閱讀器右側欄的 AI 對話：可以一邊看論文一邊問
+  rdChatOn() { const s = this.state; return s.layout === 'reader' && s.tab === 'chat'; }
+  openRdChat() {
+    // 第一次在閱讀器打開對話時預設「只問這篇」；之後照使用者自己選的
+    const first = !this._rdChatSeen; this._rdChatSeen = true;
+    this.setState(st => ({ tab: 'chat', ...(first && !st.asking ? { chatOne: true } : {}) }), () => { this.chatBottom(true); if (!this.state.narrow) this.focusSoon('.ly-askbar textarea'); });
+  }
+  // 點了出處：在左邊閱讀器跳到那一段（別篇就先打開那篇），閃一下標出來
+  rdCite(pid, i) {
+    if (pid !== this._shown) this.open(pid, 'reader');
+    let n = 0;
+    const find = () => {
+      const m = document.querySelector('.ly-cols2 > .ly-main'); if (!m) return null;
+      if (i == null) return m.querySelector('.ly-h1') || m.querySelector('h1');
+      return m.querySelector(`.ly-para[data-pi="${i}"]`) || m.querySelector(`.ly-trb[data-pi="${i}"]`);
+    };
+    const go = () => {
+      const el = this._shown === pid && find();
+      if (!el) { if (++n < 30) setTimeout(go, 150); else if (i != null) this.toast(`第 ${i + 1} 段在目前的檢視找不到；切換到「中英對照」就看得到`); return; }
+      el.scrollIntoView({ block: i != null ? 'center' : 'start', behavior: 'smooth' });
+      if (i != null) { el.classList.remove('ly-flash'); void el.offsetWidth; el.classList.add('ly-flash'); setTimeout(() => el.classList.remove('ly-flash'), 2400); }
+    };
+    setTimeout(go, 60);
   }
 
   // 回答的文字（Markdown 的子集）：段落、標題、條列、編號、引言、表格；行內粗體、斜體、程式碼與出處
@@ -6473,7 +6572,7 @@ class Component extends DCLogic {
       curProjText: cur ? projText(cur) : '',
       curMeta: cur ? [cur.journal, cur.year].filter(Boolean).join(' · ') : '', curMeta2: cur ? [cur.journal, cur.year, projText(cur)].filter(Boolean).join(' · ') : '',
       orgThis: () => cur && this.organize([cur.id]),
-      askAboutThis: () => cur && this.setState({ layout: 'chat', chatOne: true, sel: cur.id }, () => this.focusSoon('.ly-askbar textarea')),
+      askAboutThis: () => cur && this.setState({ tab: 'chat', chatOne: true }, () => { this.chatBottom(true); this.focusSoon('.ly-askbar textarea'); }),
       ...(() => {
         const o = s.org, list = o ? o.list : [], sel = list.reduce((a, it) => a + it.fields.filter(f => f.on).length, 0);
         const ST = { wait: ['等待中', 'var(--mute)'], run: ['讀取中…', 'var(--acc2)'], ok: ['', 'var(--ok)'], none: ['原文裡沒有找到新的資訊', 'var(--mute)'], err: ['失敗', 'var(--warn)'], stop: ['已停止', 'var(--mute)'], skip: ['未執行：先修正 AI 設定再試一次', 'var(--mute)'] };
@@ -6503,7 +6602,7 @@ class Component extends DCLogic {
       // 總覽的 BibTeX：和畫面上的篇數一致（範圍＋搜尋＋關鍵詞）
       ...(() => { const f = !!(ql || s.kw || s.rf), scope = s.folder === '全部' ? '全部論文' : `「${s.folder}」`, what = `${scope}${f ? '中符合篩選的' : ''}`; return { bibLabel: `複製 BibTeX（${filtered.length} 篇）`, bibTitle: `把${what} ${filtered.length} 篇論文複製成 BibTeX`,
         exportAllBib: () => this.copyBibList(filtered, what, f && s.papers.some(inScope) ? '沒有符合目前篩選的論文' : '這個範圍沒有論文') }; })(),
-      hasPaper: !!cur, noPaper: !cur, readerCols: cur ? 'minmax(0,1fr) 340px' : 'minmax(0,1fr)',
+      hasPaper: !!cur, noPaper: !cur, readerCols: cur ? (s.tab === 'chat' ? 'minmax(0,1fr) clamp(360px,34vw,540px)' : 'minmax(0,1fr) 340px') : 'minmax(0,1fr)',
       ...(() => { const empty = !cur && s.papers.length > 0, live = this.isProj(s.folder) && this.projectNames().includes(s.folder);
         return { noPaperText: !empty ? '文獻庫是空的，從新增第一篇論文開始。' : live ? `「${s.folder}」還沒有論文。到「總覽」從推薦加入，或新增一篇論文到這個專案。` : s.folder === NOPROJ ? '「未分類」裡已經沒有論文，所有論文都放進專案了。' : `「${s.folder}」沒有論文。`,
           scopeEmpty: empty, scopeEmptyLabel: live ? '到總覽看推薦' : '看全部論文', onScopeEmpty: () => live ? this.openProject(s.folder) : this.setScope('全部') }; })(),
@@ -6558,8 +6657,8 @@ class Component extends DCLogic {
           return ps; })(), notes: [...st.notes, ...snap.notes], links: [...st.links, ...snap.links], gone: st.gone.filter(g => g !== snap.paper.id && !snap.notes.some(n => n.id === g)), sel: snap.paper.id }), () => { this.toast('已復原'); this.focusSoon(() => [...document.querySelectorAll('.ly-tools button')].find(b => b.innerText.trim() === '刪除')); }));
         this.setState(st => { const papers = st.papers.filter(p => p.id !== cur.id).map(p => (p.cites || []).includes(cur.id) ? { ...p, cites: p.cites.filter(c => c !== cur.id) } : p); return { papers, links: st.links.filter(l => l.a !== cur.id && l.b !== cur.id), notes: st.notes.filter(x => x.paperId !== cur.id), gone: [...st.gone, cur.id, ...snap.notes.map(n => n.id)], sel: papers[0] && papers[0].id, selPara: null, folder: st.folder === '全部' || papers.some(this.inScope(st.folder)) || this.liveProjects().includes(st.folder) ? st.folder : '全部' }; }); },
       paras,
-      panelTabs: [['link', '串聯'], ['note', `筆記 ${curNotes.length || ''}`]].map(([k, label]) => ({ label, pressed: String(s.tab === k), color: s.tab === k ? 'var(--ink)' : 'var(--mute)', line: s.tab === k ? 'var(--ink)' : 'transparent', onClick: () => this.setState({ tab: k }) })),
-      tabLink: s.tab === 'link', tabNote: s.tab === 'note',
+      panelTabs: [['link', '串聯'], ['note', `筆記 ${curNotes.length || ''}`], ['chat', 'AI 對話']].map(([k, label]) => ({ label, pressed: String(s.tab === k), color: s.tab === k ? 'var(--ink)' : 'var(--mute)', line: s.tab === k ? 'var(--ink)' : 'transparent', onClick: () => k === 'chat' ? this.openRdChat() : this.setState({ tab: k }) })),
+      tabLink: s.tab === 'link', tabNote: s.tab === 'note', tabChat: s.tab === 'chat', tabNotChat: s.tab !== 'chat',
       cites, citedBy, citesCount: cites.length, citedByCount: citedBy.length,
       citeHint: cur && citeStrong(cur) ? '引用是拿參考文獻去比對論憶裡其他論文的標題、DOI 與 arXiv 編號，只會連到已經在論憶裡的論文。' : '這篇沒有找到「References／參考文獻」段落，改用全文比對，可能會漏掉；只會連到已經在論憶裡的論文。',
       reciteLabel: s.reciting ? '比對中…' : '重新比對整個文獻庫的引用', recitingOff: String(!!s.reciting), reciteAll: () => { if (!s.reciting) this.reciteAll(true); },
@@ -6602,7 +6701,7 @@ class Component extends DCLogic {
         const qs = s.qa.filter(x => (x.proj || '全部') === s.folder), here = !s.asking || (s.askScope || '全部') === s.folder;
         const errOn = !!s.askErr && (s.askErr.scope || '全部') === s.folder && !s.asking;
         const oneName = id => { const p = id && this.find(id); return p ? shortName(p) : ''; };
-        const cc = L === 'chat' ? this.chatCur() : null, one = !!(s.chatOne && cc), n = s.papers.filter(inScope).length, cut = t => t.length > 24 ? t.slice(0, 23) + '…' : t;
+        const rdc = L === 'reader' && s.tab === 'chat', cc = L === 'chat' ? this.chatCur() : rdc ? cur : null, one = !!(s.chatOne && cc), n = s.papers.filter(inScope).length, cut = t => t.length > 24 ? t.slice(0, 23) + '…' : t;
         const lastI = qs.length - 1;
         const md = (on, label, title, fn) => ({ on: String(on), label, title, onClick: fn, bd: on ? 'var(--ink)' : 'var(--line2)', bg: on ? 'var(--ink)' : 'var(--card)', fg: on ? 'var(--paper)' : 'var(--ink2)' });
         return {
@@ -6614,14 +6713,16 @@ class Component extends DCLogic {
           errOn, err: errOn ? { q: s.askErr.q, hasOne: !!s.askErr.one, oneName: oneName(s.askErr.one), msg: s.askErr.msg } : { q: '', msg: '' },
           oneOn: !!cc,
           askModes: cc ? [md(!one, `${this.scopeName(s.folder)}（${n} 篇）`, `AI 讀「${this.scopeName(s.folder)}」裡所有論文的開頭，加上和問題最相關的段落`, () => this.setState({ chatOne: false }, () => this.focusSoon('.ly-askbar textarea'))),
-            md(one, `只問這篇：${cut(shortName(cc) + ' ' + cc.title)}`, `AI 只讀右側這篇「${cc.title}」（較長的論文會挑開頭與和問題相關的段落）`, () => this.setState({ chatOne: true }, () => this.focusSoon('.ly-askbar textarea')))] : [],
+            md(one, `只問這篇：${cut(shortName(cc) + ' ' + cc.title)}`, `AI 只讀${rdc ? '左邊正在看的' : '右側'}這篇「${cc.title}」（較長的論文會挑開頭與和問題相關的段落）`, () => this.setState({ chatOne: true }, () => this.focusSoon('.ly-askbar textarea')))] : [],
           askPh: one ? `問這篇論文，例如：它的研究方法和樣本是什麼？` : qs.length ? '繼續追問，或問新的問題' : '例如：哪些論文沿用了殘差連接？',
-          askCost: one ? 'AI 只讀右側這篇。' : n > 16 ? `AI 會讀每篇的開頭，再挑出和問題最相關的段落。` : '',
+          askCost: one ? (rdc ? 'AI 只讀正在看的這篇。' : 'AI 只讀右側這篇。') : n > 16 ? `AI 會讀每篇的開頭，再挑出和問題最相關的段落。` : '',
           notAsking: !s.asking, sendBg: String(s.ask || '').trim() ? 'var(--ink)' : 'var(--faint2)',
+          rdChatTitle: one && cc ? '問這篇論文' : '問你的文獻庫',
+          rdChatIntro: one ? '一邊讀一邊問：AI 只讀左邊這篇論文。回答標出的段落，點一下就跳到原文那一段。' : `跨論文比較、找出概念源頭、回想你讀過的重點：AI 會讀「${this.scopeName(s.folder)}」的 ${n} 篇論文。回答標出的段落，點一下就在左邊打開那篇並跳到那一段。`,
+          suggestions: (rdc && one ? ['用三點摘要這篇論文', '這篇的研究方法、樣本和主要發現是什麼？', '這篇有哪些限制，結論能推論到哪裡？'] : sugg).map(label => ({ label, onClick: () => this.submitAsk(label) })),
           stopAsk: () => this.stopAsk(), redoAsk: () => this.redoAsk(), retryAsk: () => this.retryAsk(), clearChat: () => this.clearChat(),
         };
       })(), asking: s.asking, askingText: !s.asking || (s.askScope || '全部') === s.folder ? '正在翻閱文獻庫…' : `AI 正在回答「${this.scopeName(s.askScope)}」的問題，回答會留在那裡的對話。`,
-      suggestions: sugg.map(label => ({ label, onClick: () => this.submitAsk(label) })),
       ask: s.ask, onAsk: e => this.setState({ ask: e.target.value }),
       onAskKey: e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); this.submitAsk(); } },
       submitAsk: () => this.submitAsk(),
