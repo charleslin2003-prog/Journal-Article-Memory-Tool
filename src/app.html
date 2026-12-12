@@ -97,6 +97,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-gmain{container-type:inline-size}
 @container (max-width:620px){.ly-graph{margin:24px 64px 40px!important}.ly-node{width:112px!important;padding:7px 8px!important}}
 .ly-node-sm{width:104px!important;padding:6px 8px!important}
+.ly-node-xs{width:auto!important;max-width:170px;padding:4px 9px!important;flex-direction:row!important;align-items:center;gap:6px!important;white-space:nowrap;z-index:2}.ly-node-xs>span:first-child{font-size:12px!important}.ly-node-xs>span:nth-child(2){display:none}.ly-node-xs>span:nth-child(3)>span:first-child{display:none}.ly-node-xs>span:nth-child(3){opacity:.7}
 .ly-pnum{border:0;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);padding:5px 4px 0;align-self:start;border-radius:4px;text-align:left}
 .ly-mxwrap{position:relative;overflow:auto;max-height:max(360px,calc(100vh - 260px));border:1px solid var(--line);border-radius:8px;background:var(--card);scroll-padding:72px 0 0 220px}
 .ly-mx-t{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
@@ -617,7 +618,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
 
   <sc-if value="{{ isB }}" hint-placeholder-val="{{ false }}">
     <div class="ly-cols2" style="display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0">
-      <main class="ly-gmain" style="display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:var(--paper)">
+      <main class="ly-gmain" style="display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:auto;background:var(--paper)">
         <div style="padding:20px 28px 0;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <h2 style="margin:0;font-family:'Noto Serif TC',serif;font-size:20px;font-weight:600">關聯圖譜</h2>
@@ -648,7 +649,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             </sc-for>
           </div>
         </div>
-        <div class="ly-graph" style="position:relative;margin:36px 110px 56px">
+        <div class="ly-graph" style="position:relative;margin:36px 110px 56px;min-height:{{ graphMinH }}">
           {{ graphSvg }}
           <sc-if value="{{ hasYearTicks }}" hint-placeholder-val="{{ false }}">
             <sc-for list="{{ yearTicks }}" as="yt" hint-placeholder-count="0"><div aria-hidden="true" style="position:absolute;left:{{ yt.x }};top:calc(100% + 18px);transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);white-space:nowrap">{{ yt.text }}</div></sc-for>
@@ -2244,6 +2245,40 @@ function bibBetween(ids, adj) {
   return new Map(ids.map(v => [v, bc.get(v) / norm]));
 }
 // 研究群集：加權標籤傳播（固定順序、同分取較小的標籤，每次結果一樣）
+// 論文多時的網絡圖：力導向排版（相連的靠近、所有論文互相推開、小卡不重疊），在 W×H 像素的畫布上算完再換成百分比。
+// 起點用圓形（依群集排好的順序），每次結果一樣。
+function forceLayout(ids, adj, W, H) {
+  const n = ids.length, X = new Float64Array(n), Y = new Float64Array(n), ix = new Map(ids.map((id, i) => [id, i]));
+  ids.forEach((id, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; X[i] = W / 2 + W * 0.4 * Math.cos(a); Y[i] = H / 2 + H * 0.4 * Math.sin(a); });
+  const E = []; ids.forEach((id, i) => adj.get(id).forEach((w, o) => { const j = ix.get(o); if (j > i) E.push([i, j, Math.min(w, 6)]); }));
+  const k = Math.sqrt(W * H / n) * 0.75, CW = 126, CH = 34;
+  for (let it = 0, T = Math.max(W, H) / 8; it < 300; it++, T *= 0.985) {
+    const dx = new Float64Array(n), dy = new Float64Array(n);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      let ax = X[i] - X[j], ay = Y[i] - Y[j]; if (!ax && !ay) { ax = 0.1 * (i - j); ay = 0.1; }
+      const d2 = ax * ax + ay * ay, d = Math.sqrt(d2), f = k * k / d2;
+      // 小卡是橫的長方形：靠太近時多推一把
+      const ox = CW - Math.abs(ax), oy = CH - Math.abs(ay), hit = ox > 0 && oy > 0 ? 4 : 1;
+      dx[i] += ax * f * hit; dy[i] += ay * f * hit; dx[j] -= ax * f * hit; dy[j] -= ay * f * hit; void d;
+    }
+    E.forEach(([i, j, w]) => { const ax = X[i] - X[j], ay = Y[i] - Y[j], d = Math.hypot(ax, ay) || 1, f = d / k * (0.6 + w * 0.2); dx[i] -= ax * f; dy[i] -= ay * f; dx[j] += ax * f; dy[j] += ay * f; });
+    for (let i = 0; i < n; i++) {
+      dx[i] += (W / 2 - X[i]) * 0.02; dy[i] += (H / 2 - Y[i]) * 0.02 * (W / H);
+      const m = Math.hypot(dx[i], dy[i]) || 1, step = Math.min(m, T); X[i] += dx[i] / m * step; Y[i] += dy[i] / m * step;
+    }
+  }
+  // 最後把重疊的小卡逐一推開
+  for (let r = 0; r < 60; r++) { let moved = false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const ax = X[i] - X[j], ay = Y[i] - Y[j], ox = CW - Math.abs(ax), oy = CH - Math.abs(ay);
+      if (ox > 0 && oy > 0) { moved = true; if (ox / CW < oy / CH) { const m = (ox / 2 + 1) * (ax < 0 ? -1 : 1); X[i] += m; X[j] -= m; } else { const m = (oy / 2 + 1) * (ay < 0 ? -1 : 1); Y[i] += m; Y[j] -= m; } } }
+    if (!moved) break; }
+  const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), out = {};
+  // 撐滿畫布但不縮小（縮小會讓小卡又疊在一起）
+  const sx = Math.max(1, (W - CW) / ((x1 - x0) || 1)), sy = Math.max(1, (H - CH) / ((y1 - y0) || 1)), s0 = Math.min(sx, sy), fx = Math.min(sx, s0 * 1.6), fy = Math.min(sy, s0 * 1.6);
+  const bw = (x1 - x0) * fx, bh = (y1 - y0) * fy, W2 = Math.max(W, bw + CW), H2 = Math.max(H, bh + CH);
+  ids.forEach((id, i) => { out[id] = [((X[i] - x0) * fx + (W2 - bw) / 2) / W2 * 100, ((Y[i] - y0) * fy + (H2 - bh) / 2) / H2 * 100]; });
+  return { pos: out, H: H2 };
+}
 function bibClusters(ids, adj) {
   const lab = new Map(ids.map((v, i) => [v, i]));
   for (let it = 0; it < 30; it++) {
@@ -2557,6 +2592,8 @@ class Component extends DCLogic {
   // 圖譜的連線標籤蓋到論文卡片時，沿著連線換位置；都會蓋到就先隱藏（關係仍列在右側面板）
   fitLabels() {
     const g = document.querySelector('.ly-graph'); if (!g) return;
+    // 力導向排版要知道畫布寬度：寬度變很多才重排
+    const gw = g.clientWidth; if (gw && Math.abs(gw - (this.state.gW || 0)) > 60) { this.setState({ gW: gw }); return; }
     const cards = [...g.querySelectorAll('.ly-node')].map(n => n.getBoundingClientRect());
     const hit = r => cards.some(c => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top);
     g.querySelectorAll('.ly-elab').forEach(l => {
@@ -6177,7 +6214,7 @@ class Component extends DCLogic {
     // 版面：網絡圖（圓形，依群集排在一起）或歷史引文圖（依發表年份由左到右）
     const yearOf = p => +(String(p.year || '').match(/\b(1[5-9]|20)\d\d\b/) || [0])[0];
     const years = [...new Set(vis.map(yearOf).filter(Boolean))].sort((a, b) => a - b), noYear = vis.some(p => !yearOf(p));
-    const yearTicks = [], hCols = [...years, ...(noYear ? [0] : [])];
+    const yearTicks = [], hCols = [...years, ...(noYear ? [0] : [])]; let graphMinH = 0;
     // 年份超過 3 個時改用小卡，相鄰年份上下錯開，橫向的引用線才不會被卡片蓋住
     const small = compact || (s.gLayout === 'hist' && hCols.length > 3);
     if (s.gLayout === 'hist' && n) {
@@ -6185,10 +6222,17 @@ class Component extends DCLogic {
       hCols.forEach((c, ci) => { const col = vis.filter(p => yearOf(p) === c).sort((a, b) => visCited(b.id) - visCited(a.id) || a.title.localeCompare(b.title));
         const sh = hCols.length > 1 ? (ci % 2 ? 0.25 : -0.25) : 0;
         col.forEach((p, k) => { pos[p.id] = [cx(c), Math.min(94, Math.max(6, 8 + 84 * (k + 0.5 + sh) / col.length))]; });
+        // 小卡一張約 34px 高：同一年太多篇時畫布變高（可以捲動），卡片才不會疊在一起
+        if (compact) graphMinH = Math.max(graphMinH, Math.round((col.length + 1) * 38 / 0.84));
         yearTicks.push({ x: cx(c) + '%', text: c ? String(c) : '年份不明' }); });
     } else {
       const order = s.gColor === 'clu' ? [...vis].sort((a, b) => (cluOf.has(a.id) ? cluOf.get(a.id).i : 1e9) - (cluOf.has(b.id) ? cluOf.get(b.id).i : 1e9) || vIds.indexOf(a.id) - vIds.indexOf(b.id)) : vis;
-      order.forEach((p, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1); pos[p.id] = n === 1 ? [50, 50] : [50 + 44 * Math.cos(a), 50 + 42 * Math.sin(a)]; });
+      if (compact) {
+        // 論文多時不排圓形（小卡會擠在圓周上）：用力導向排版，相連的論文自然聚在一起；畫布跟著篇數變高，可以捲動
+        const W = Math.max(480, s.gW || 800), H = Math.max(520, Math.round(n * 9000 / W) + 200), key = [W, H, order.map(p => p.id).join(','), [...adj].map(([a, m]) => a + ':' + [...m].map(([b, w]) => b + w).join('.')).join('|')].join('#');
+        if (!this._glay || this._glay.key !== key) this._glay = { key, ...forceLayout(order.map(p => p.id), adj, W, H) };
+        Object.assign(pos, this._glay.pos); graphMinH = this._glay.H;
+      } else order.forEach((p, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1); pos[p.id] = n === 1 ? [50, 50] : [50 + 44 * Math.cos(a), 50 + 42 * Math.sin(a)]; });
     }
     // 第二輪：畫線與標籤
     const edges = [], labels = [];
@@ -6205,16 +6249,17 @@ class Component extends DCLogic {
       if (s.ef.man && man) { ls.push({ stroke: ACC, w: 2, dash: '6 4' }); parts.push(man.note); color = 'var(--acc-d)'; }
       // 同一對論文有兩三種關係時，沿垂直方向平行錯開，不然幾種線型疊在一起分不出來
       const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
-      ls.forEach((e, k) => { const o = (k - (ls.length - 1) / 2) * 1.6; edges.push({ ...e, x1: x1 + nx * o, y1: y1 + ny * o, x2: x2 + nx * o, y2: y2 + ny * o }); });
+      const op = cur ? (A.id === cur.id || B.id === cur.id ? 1 : compact ? 0.08 : 0.25) : compact ? 0.4 : 1;
+      ls.forEach((e, k) => { const o = (k - (ls.length - 1) / 2) * 1.6; edges.push({ ...e, op, x1: x1 + nx * o, y1: y1 + ny * o, x2: x2 + nx * o, y2: y2 + ny * o }); });
       if (parts.length) {
         const touches = cur && (A.id === cur.id || B.id === cur.id);
         if (touches) { nbr.add(A.id); nbr.add(B.id); }
-        if (touches || !cur) { const t = cur && A.id === cur.id ? 0.58 : 0.42; const full = parts.join(' · '), short = parts.length > 1 || full.length > 22 ? (parts[0].length > 22 ? parts[0].slice(0, 21) + '…' : parts[0]) : full;
+        if (touches || (!cur && !compact)) { const t = cur && A.id === cur.id ? 0.58 : 0.42; const full = parts.join(' · '), short = parts.length > 1 || full.length > 22 ? (parts[0].length > 22 ? parts[0].slice(0, 21) + '…' : parts[0]) : full;
           labels.push({ seg: [x1, y1, x2, y2, t].join(','), x: (x1 + (x2 - x1) * t) + '%', y: (y1 + (y2 - y1) * t) + '%', text: s.narrow || small ? short : full.length > 40 ? full.slice(0, 39) + '…' : full, full, color }); }
       }
     });
     const graphSvg = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-      edges.map((e, i) => React.createElement('line', { key: i, x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2, style: { stroke: e.stroke }, strokeWidth: e.w, strokeDasharray: e.dash, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' })));
+      edges.map((e, i) => React.createElement('line', { key: i, x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2, style: { stroke: e.stroke, opacity: e.op }, strokeWidth: e.w, strokeDasharray: e.dash, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' })));
     // 節點指標：LCS＝本地被引次數、LCR＝本地引用數（HistCite 的說法），度中心性＝相連的論文數
     const lcr = id => (this.find(id).cites || []).filter(c => c !== id && adj.has(c)).length;
     const metricOf = id => s.gMetric === 'lcs' ? visCited(id) : s.gMetric === 'lcr' ? lcr(id) : s.gMetric === 'deg' ? adj.get(id).size : s.gMetric === 'btw' ? btw.get(id) || 0 : 0;
@@ -6224,7 +6269,7 @@ class Component extends DCLogic {
     const nodes = vis.map(p => { const on = cur && p.id === cur.id; const dim = cur && !on && nbr.size && !nbr.has(p.id), cn = visCited(p.id), mv = metricOf(p.id), cl = cluOf.get(p.id);
       const sw = s.gColor === 'clu' ? (cl ? cl.color : CAT_OTHER) : fColor(pKey(p));
       // 「被引 n」用 word joiner 與不換行空白黏在一起，換行時整組移到下一行
-      return { x: pos[p.id][0] + '%', y: pos[p.id][1] + '%', cls: small ? 'ly-node ly-node-sm' : 'ly-node', full: p.title, aria: `${p.title}（${shortName(p)}）${mName ? `，${mName} ${mFmt(mv)}` : ''}`, title: small ? shortName(p) : p.title.length > 58 ? p.title.slice(0, 58) + '…' : p.title,
+      return { x: pos[p.id][0] + '%', y: pos[p.id][1] + '%', cls: compact ? 'ly-node ly-node-sm ly-node-xs' : small ? 'ly-node ly-node-sm' : 'ly-node', full: p.title, aria: `${p.title}（${shortName(p)}）${mName ? `，${mName} ${mFmt(mv)}` : ''}`, title: small ? shortName(p) : p.title.length > 58 ? p.title.slice(0, 58) + '…' : p.title,
         meta: `${shortName(p)} · ${s.gColor === 'clu' ? (cl ? cl.name : '未分群') : projText(p)}${cn && s.gMetric !== 'lcs' ? ` · 被⁠引 ${cn}` : ''}`, swatch: dim ? 'var(--line2)' : sw, bg: on ? 'var(--ink)' : 'var(--card)', color: on ? 'var(--paper)' : dim ? 'var(--faint)' : 'var(--ink)', line: dim ? 'var(--line)' : 'var(--line2)',
         hasBar: s.gMetric !== 'none', barW: (mMax ? Math.max(4, mv / mMax * 100) : 4) + '%', barText: `${mName} ${mFmt(mv)}`, barColor: on ? 'var(--paper)' : dim ? 'var(--line3)' : 'var(--ink)',
         onClick: () => { this.open(p.id); if (s.narrow) this.focusSoon(() => { const h = document.querySelector('.ly-side h2'); h && h.scrollIntoView({ block: 'start' }); return null; }); } }; });
@@ -6504,7 +6549,7 @@ class Component extends DCLogic {
       saveNote: () => { const k = this._draftKeyNow, ta = document.querySelector('textarea.ly-note'), t = String(ta ? ta.value : this.draftOf(k)).trim(); if (!t || !cur) return this.toast('請先寫下筆記內容'); this.setState(st => ({ notes: [...st.notes, { id: 'n' + Date.now().toString(36), paperId: cur.id, para: st.selPara, text: t, date: today(), at: Date.now() }] })); this.setDraft(k, ''); if (ta) ta.value = ''; this.toast('筆記已儲存'); },
       draftList, hasDrafts: draftList.length > 0, draftCount: draftList.length,
       curNotes, curNoteCount: curNotes.length,
-      graphSvg, nodes, edgeLabels: labels,
+      graphSvg, nodes, edgeLabels: labels, graphMinH: graphMinH ? graphMinH + 'px' : '0px',
       graphEmpty: L === 'graph' && !vis.length,
       graphEmptyText: ql || s.kw || s.rf ? '沒有符合目前搜尋、關鍵詞或閱讀狀態的論文，清除篩選後就會畫出圖譜。' : !s.papers.length ? '文獻庫是空的，新增論文後這裡會畫出論文之間的關聯。' : `「${s.folder === '全部' ? '全部論文' : s.folder}」還沒有論文，加入論文後這裡會畫出它們之間的關聯。`,
       edgeFilters: [efBtn('kw', '共同關鍵詞', 'var(--line3)', 'solid'), efBtn('cite', '引用', 'var(--ink)', 'dotted'), efBtn('cpl', '書目耦合', BIB_CPL, 'dashed'), efBtn('coc', '共被引', BIB_COC, 'dotted'), efBtn('man', '手動串聯', ACC, 'dashed')],
