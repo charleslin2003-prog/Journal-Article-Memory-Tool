@@ -3938,7 +3938,7 @@ class Component extends DCLogic {
     ['volume', 'issue', 'pages'].forEach(k => { const v = this.orgValue(k, x[k]); if (v) p[k] = v; });
     if (doi) p.doi = doi;
     const url = str(x.url, 500); if (/^https?:\/\//i.test(url)) p.url = url;
-    return { p, pdf, abs };
+    return { p, pdf, abs, rep: x.replacePdf === true };
   }
   async inboxCheck(ia) {
     if (this._inboxBusy) { if (ia) this.toast('正在檢查收件匣…'); return; }
@@ -3970,8 +3970,16 @@ class Component extends DCLogic {
       const ripe = f => !(Date.now() - Date.parse(f.modifiedTime) < 120000);
       pdfs.filter(f => !used.has(f.id) && fresh(f) && ripe(f)).forEach(f => { specs.push({ p: { id: 'c' + fp(f.id).replace('.', ''), title: '', authors: '', journal: '', year: '', projects: [], lang: '', tags: [], keywords: [], paras: [], cites: [], via: 'claude', refText: '', head: '' }, pdf: f, abs: '' }); done.push(f); });
       const st = this.state, have = new Set(st.papers.map(p => p.id)), gone = new Set(st.gone || []), blobs = new Map(), ids = new Set();
+      let att = 0;
       for (const s of specs) {
-        const p = s.p;
+        const p = s.p, cur = have.has(p.id) && this.find(p.id);
+        // 文獻庫裡已經有這篇、但還沒有原始檔（或指定 replacePdf 換掉放錯的那份）：只附上 PDF，其他內容不動
+        if (cur && s.pdf && !gone.has(p.id) && (!cur.file || s.rep)) {
+          try { const blob = await (await get(s.pdf)).blob(); await filePut(p.id, blob);
+            this.upd(p.id, q => ({ ...q, file: { name: s.pdf.name, size: blob.size, pages: (q.file && !s.rep && q.file.pages) || 0, at: Date.now() } })); att++; }
+          catch (e) { if (/登入|帳號|權|啟用|Google HTTP/.test((e && e.message) || '')) throw e; bad++; }
+          continue;
+        }
         // 已經在文獻庫（別台裝置加過、或之前加過）或刪掉過的不再加；收件匣的檔案留在雲端硬碟，由你決定要不要刪
         if (have.has(p.id) || gone.has(p.id) || ids.has(p.id)) { dup++; continue; }
         try {
@@ -4004,10 +4012,11 @@ class Component extends DCLogic {
       done.forEach(f => { seen[f.id] = f.modifiedTime; }); const live = new Set(files.map(f => f.id)); Object.keys(seen).forEach(k => { if (!live.has(k)) delete seen[k]; });
       this.lsSet('lunyi-inbox-seen', JSON.stringify(seen));
       added = ok;
-      const extra = [dup && `${dup} 篇之前加過或已刪除`, bad && `${bad} 個項目讀不到內文`].filter(Boolean).join('、');
+      const extra = [att && `${att} 篇已有的論文附上原始檔`, dup && `${dup} 篇之前加過或已刪除`, bad && `${bad} 個項目讀不到內文`].filter(Boolean).join('、');
       this.setState({ inboxStatus: `最後檢查：${this.stamp()}，新增 ${ok.length} 篇${extra ? '（' + extra + '）' : ''}` });
+      if (att && !ok.length) this.toast(`Claude 收件匣替 ${att} 篇論文附上了原始 PDF`);
       if (ok.length) this.toastGo(`Claude 收件匣加入了 ${ok.length} 篇論文：${ok[0].title.slice(0, 40)}${ok.length > 1 ? ' 等' : ''}`, '查看', () => this.setState({ folder: '全部', sel: ok[0].id, selPara: null, layout: 'reader', showSet: false }), 12000);
-      else if (ia) this.toast(extra ? `收件匣沒有新的論文（${extra}）` : '收件匣沒有新的論文');
+      else if (ia && !att) this.toast(extra ? `收件匣沒有新的論文（${extra}）` : '收件匣沒有新的論文');
       if (ok.length && this.props.autoTranslate !== false) setTimeout(async () => { for (const p of ok) { if (!this.find(p.id)) continue; while (this.state.tAll) await new Promise(r => setTimeout(r, 1000)); await this.translateAll(p.id); } }, 300);
     } catch (e) { this.setState({ inboxStatus: '檢查失敗：' + e.message }); if (ia && !e.switched) this.toast('收件匣檢查失敗：' + e.message); }
     finally { this._inboxBusy = false; }
