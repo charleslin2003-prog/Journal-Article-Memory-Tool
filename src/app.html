@@ -1125,11 +1125,10 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
             <button sc-camel-on-click="{{ saveSync }}" style="align-self:flex-start;border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">儲存 Gist 設定</button>
           </sc-if>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <button sc-camel-on-click="{{ pushCloud }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">上傳到雲端</button>
-            <button sc-camel-on-click="{{ pullCloud }}" style="border:1px solid var(--line2);padding:7px 14px;border-radius:6px;background:var(--card);font-size:12px">從雲端下載並合併</button>
+            <button sc-camel-on-click="{{ syncNow }}" aria-disabled="{{ syncBusyAttr }}" style="border:0;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px">{{ syncNowLabel }}</button>
             <button sc-camel-on-click="{{ toggleAuto }}" style="border:1px solid {{ autoLine }};padding:7px 14px;border-radius:6px;background:{{ autoBg }};color:{{ autoColor }};font-size:12px">{{ autoLabel }}</button>
           </div>
-          <div style="font-size:12px;color:var(--mute);line-height:1.6">自動同步開啟時，開啟網站會先下載合併，之後每次變更約 3 秒後自動上傳。{{ syncStatus }}</div>
+          <div style="font-size:12px;color:var(--mute);line-height:1.6">「手動同步」會自動判斷：先把雲端上別台裝置的修改合併進來，再把這台的修改傳上去，兩邊都變成最新、不會互相蓋掉（同一篇論文兩邊都改過時，保留這台的版本；刪除的論文不會被加回來）。自動同步開啟時，開啟網站會先同步，之後每次變更約 3 秒後自動上傳。{{ syncStatus }}</div>
           <div style="border-top:1px solid var(--line);padding-top:14px;font-size:14px;font-weight:600">Claude 收件匣</div>
           <div style="font-size:12px;color:var(--mute);line-height:1.6">在 Claude 說「把這篇加到論憶」，Claude 會用 Google 雲端硬碟連接器把論文（JSON 或 PDF）放進你雲端硬碟的「論憶收件匣」資料夾；登入 Google 後，論憶每次開啟或回到這個分頁時自動加入、翻譯並比對引用。第一次請按下面的按鈕，讓 Google 允許論憶讀取雲端硬碟（唯讀；Google 的畫面會寫成可檢視所有檔案，但論憶只讀你自己擁有的「論憶收件匣」資料夾，和「從雲端硬碟匯入 PDF」用的是同一個權限）。已經在文獻庫或刪除過的論文不會再加入；收件匣裡的檔案不會被刪除。</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -3507,7 +3506,9 @@ class Component extends DCLogic {
   }
   async gistPull() {
     const token = this.secGet('lunyi-gh-token'), id = this.lsGet('lunyi-gist-id');
-    if (!token || !id) throw new Error('請先填入 GitHub 權杖與 Gist ID 並儲存');
+    if (!token) throw new Error('請先填入 GitHub 權杖並儲存');
+    // 還沒有 Gist：當作雲端還沒有資料（第一次上傳會自動建立）
+    if (!id) { const e = new Error('還沒有 Gist，第一次上傳時會自動建立'); e.empty = true; throw e; }
     const r = await fetch('https://api.github.com/gists/' + id, { headers: this.ghHeaders(token), cache: 'no-store' });
     if (!r.ok) throw this.ghError(r);
     const f = (await r.json()).files[GIST_FILE];
@@ -3528,7 +3529,7 @@ class Component extends DCLogic {
     return (await this.gFetch(`/drive/v3/files/${id}?alt=media`, { cache: 'no-store' }, null, ia, tok)).text();
   }
   // quiet = 自動同步：不跳 toast，也不開 Google 登入視窗；只用自動同步綁定帳號的權杖
-  async pushCloud(quiet) {
+  async pushCloud(quiet, mute) {
     if (!this._ready || this._boot === 'down') { if (!quiet) this.toast('文獻庫還在開啟中，請稍後再試'); return false; }
     this.setState({ syncStatus: '上傳中…' });
     try {
@@ -3536,20 +3537,43 @@ class Component extends DCLogic {
       const snap = this.state.papers, t0 = Date.now(), known = this._boot === 'idb' ? Math.min(t0, this._libSavedAt || 0) : t0, content = JSON.stringify(this.payload());
       const drive = this.cloudTarget() === 'drive', tok = drive ? (quiet ? this.syncTok() : await this.gToken(null, true)) : null;
       const msg = drive ? await this.drivePush(content, !quiet, tok) : await this.gistPush(content);
-      if (quiet) this._pushFailed = false;
+      if (quiet || mute) this._pushFailed = false;
       if (Number(this.lsGet('lunyi-sync-dirty') || 0) <= known) this.lsSet('lunyi-sync-dirty', '');
       this._syncBase = new Map(snap.map(p => [p.id, p]));
       this._synced = new Map(snap.map(p => [p.id, fpOf(p)])); this.persistSynced();
       this.setState({ syncStatus: `最後上傳：${this.stamp()}` });
-      if (!quiet) this.toast(msg);
+      if (!quiet && !mute) this.toast(msg);
       if (drive) this.pdfSyncUp(tok);
       return true;
-    } catch (e) { if (quiet) this._pushFailed = true; this.setState({ syncStatus: '上傳失敗：' + e.message }); if (!quiet && !e.switched) this.toast('上傳失敗：' + e.message); return false; }
+    } catch (e) { this._pushErr = e; if (quiet) this._pushFailed = true; this.setState({ syncStatus: '上傳失敗：' + e.message }); if (!quiet && !mute && !e.switched) this.toast('上傳失敗：' + e.message); return false; }
+  }
+  // 手動同步：先下載合併（上次同步後這台改過的論文保留這台的版本、刪除紀錄雙向生效），再把合併後的結果上傳，兩邊都變成最新
+  async syncNow() {
+    if (!this._ready || this._boot === 'down') return this.toast('文獻庫還在開啟中，請稍後再試');
+    if (this._manualSync) return;
+    this._manualSync = true; this.setState({ syncBusy: true });
+    try {
+      if (this.cloudTarget() === 'drive' && !LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並同步到你的雲端硬碟。');
+      clearTimeout(this._push); this._push = null;
+      if (this._pushing) await this._pushing;
+      if (this._pulling) await new Promise(ok => { const t = setInterval(() => { if (!this._pulling) { clearInterval(t); ok(); } }, 200); });
+      // 同步前這台有沒有還沒上傳的修改（只用來決定提示的文字）
+      const sy = this._synced, mine = !!this.lsGet('lunyi-sync-dirty') || !sy || this.state.papers.length !== sy.size || this.state.papers.some(p => sy.get(p.id) !== fpOf(p));
+      this._pullErr = null; this._pushErr = null;
+      const r = await this.pullCloud(false, true); this.citeUpgradeAfter(r);
+      if (r !== true && r !== 'empty') { const e = this._pullErr; if (!(e && e.switched)) this.toast('同步失敗：沒能從雲端下載，這台的資料沒有上傳（避免蓋掉雲端）。' + (e ? e.message : ''), '', 8000); return; }
+      this._needPull = false;
+      const got = r === true && this._pullCh;
+      const ok = await this.pushCloud(false, true);
+      if (!ok) { const e = this._pushErr; if (!(e && e.switched)) this.toast((got ? '已合併雲端的修改，但' : '') + '上傳失敗：' + (e ? e.message : ''), '', 8000); return; }
+      this.toast(r === 'empty' ? '已同步：雲端原本沒有資料，已把這台的文獻庫傳上去' : got && mine ? '已同步到最新：合併了雲端的修改，也上傳了這台的修改' : got ? '已同步到最新：合併了雲端（別台裝置）的修改' : mine ? '已同步到最新：上傳了這台的修改' : '已同步，兩邊都已是最新');
+    } finally { this._manualSync = false; this.setState({ syncBusy: false }); }
   }
   // 自動上傳：記下進行中的上傳，登出時可以等它結束
   autoPush() { const p = this._pushing = this.pushCloud(true).finally(() => { if (this._pushing === p) this._pushing = null; }); return p; }
   // 回傳 true（已合併）、'empty'（雲端還沒有資料）或 false（失敗）
-  async pullCloud(quiet) {
+  // mute：手動同步用，可以跳 Google 登入視窗但不跳 toast；合併有沒有改到這台記在 this._pullCh
+  async pullCloud(quiet, mute) {
     if (!this._ready || this._boot === 'down') { if (!quiet) this.toast('文獻庫還在開啟中，請稍後再試'); return false; }
     this.setState({ syncStatus: '下載中…' });
     // 上次同步之後在這台改過的論文不會被雲端的版本蓋掉
@@ -3558,13 +3582,14 @@ class Component extends DCLogic {
       const drive = this.cloudTarget() === 'drive', tok = drive ? (quiet ? this.syncTok() : await this.gToken(null, true)) : null;
       const d = J(drive ? await this.drivePull(!quiet, tok) : await this.gistPull());
       if (!d || !Array.isArray(d.papers)) throw new Error('雲端資料格式不符');
-      const n = this.mergeData(d, { base, sync: true, sy: sy0 });
+      let n = 0; this._pullCh = false;
+      await new Promise(ok => { n = this.mergeData(d, { base, sync: true, sy: sy0, done: ch => { this._pullCh = !!ch; ok(); } }); });
       this.applyExtras(d);
       this.setState({ syncStatus: `最後下載：${this.stamp()}` });
-      if (!quiet) this.toast(`已從雲端合併 ${n} 篇論文`);
+      if (!quiet && !mute) this.toast(`已從雲端合併 ${n} 篇論文`);
       this.citeUpgradeAfter(true);
       return true;
-    } catch (e) { this.setState({ syncStatus: e.empty ? '雲端還沒有論憶的資料，之後的修改會上傳' : '下載失敗：' + e.message }); if (!quiet && !e.switched) this.toast(e.empty ? '雲端還沒有論憶的資料' : '下載失敗：' + e.message); return e.empty ? 'empty' : false; }
+    } catch (e) { this._pullErr = e; this.setState({ syncStatus: e.empty ? '雲端還沒有論憶的資料，之後的修改會上傳' : '下載失敗：' + e.message }); if (!quiet && !mute && !e.switched) this.toast(e.empty ? '雲端還沒有論憶的資料' : '下載失敗：' + e.message); return e.empty ? 'empty' : false; }
   }
 
   // ---- Google 帳號（Google Identity Services，只在瀏覽器取得短效存取權杖）----
@@ -6230,7 +6255,7 @@ class Component extends DCLogic {
       tokenDraft: s.tokenDraft, gistDraft: s.gistDraft, syncStatus: s.syncStatus,
       onTokenDraft: e => this.setState({ tokenDraft: e.target.value }), onGistDraft: e => this.setState({ gistDraft: e.target.value }),
       saveSync: () => { this.lsSet('lunyi-gh-token', s.tokenDraft.trim()); try { sessionStorage.removeItem('lunyi-gh-token'); } catch (e) {} this.lsSet('lunyi-gist-id', s.gistDraft.trim()); this.toast('同步設定已儲存'); this._needPull = true; if (this.syncOn() && s.gistDraft.trim()) { clearTimeout(this._push); this._push = null; this._syncReady = false; this.pullCloud(true).then(r => { this._syncReady = true; this._needPull = !(r === true || r === 'empty'); }); } },
-      pushCloud: () => this.pushCloud(), pullCloud: () => this.pullCloud(),
+      syncNow: () => this.syncNow(), syncNowLabel: s.syncBusy ? '同步中…' : '手動同步', syncBusyAttr: String(!!s.syncBusy),
       ...(() => { const guest = !LIB_ACCT && s.syncTarget === 'drive', on = !guest && this.lsGet('lunyi-sync-auto') === '1', paused = on && !this.syncOn(); return { autoLabel: guest ? '自動同步：登入 Google 後開啟' : paused ? '自動同步：已暫停（缺少設定）' : on ? '自動同步：開' : '自動同步：關', autoBg: on && !paused ? 'var(--ink)' : 'var(--card)', autoColor: on && !paused ? 'var(--paper)' : 'var(--ink)', autoLine: on ? 'var(--ink)' : 'var(--line2)' }; })(),
       toggleAuto: async () => { const on = this.lsGet('lunyi-sync-auto') !== '1', drive = this.cloudTarget() === 'drive'; if (on && drive && !LIB_ACCT) return this.openLogin('雲端硬碟同步要先用 Google 登入；登入後會開啟你自己的文獻庫，並自動同步到你的雲端硬碟。'); if (on && drive && this.tokNoEmail() && !(await this.gFillEmail())) return this.toast('讀不到目前登入的 Google 帳號，請到「我的帳號」按「重新登入」後再開啟自動同步', '', 6000); this.lsSet('lunyi-sync-auto', on ? '1' : ''); if (!on) this.citeUpgradeAfter('off'); this._syncReady = !!this._ready; if (on) this._needPull = true; if (on && !drive && this.syncOn() && this._ready) this.pullThenPush(); this.setState({ syncStatus: this.state.syncStatus }); if (on && drive) this.syncPullPush(); this.toast(on ? (this.syncOn() ? '已開啟自動同步' : drive ? '已開啟，填好 Google 用戶端 ID 後生效' : '已開啟，填好權杖與 Gist ID 後生效') : '已關閉自動同步'); },
       exportJson: () => this.exportJson(), onImport: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.importJson(f); },
