@@ -1921,14 +1921,19 @@ function pdfBlocks(tc, T, name) {
     if (Math.abs(b) > 0.01 * Math.abs(a) + 0.01 || Math.abs(c) > 0.01 * Math.abs(d) + 0.01) { ln = null; continue; } // 旋轉的字（側邊浮水印、轉向的表格）不動
     const fh = Math.abs(d) || Math.abs(m[3]) || 10, x = T[0] * m[4] + T[2] * m[5] + T[4], y = T[1] * m[4] + T[3] * m[5] + T[5], w = Math.abs(it.width) || str.length * fh * 0.5;
     // 上標、下標（引用編號 ²²·²³、PM₂.₅）字比較小、位置高低不同，還是同一行
-    const F = ln ? Math.max(ln.fh, fh) : fh, small = ln && fh < ln.fh * 0.85;
-    if (ln && x >= ln.x1 - F * 0.6 && x <= ln.x1 + F * 2.2 && (Math.abs(y - ln.y) < F * 0.45 || small && Math.abs(y - ln.y) < ln.fh * 0.75)) {
-      ln.x1 = Math.max(ln.x1, x + w); ln.t += (ln.sp && !small ? ' ' : '') + str; if (!small) ln.fh = Math.max(ln.fh, fh); ln.sg.push({ x0: x, x1: x + w, t: str });
-    } else { ln = { x0: x, x1: x + w, y, fh, t: str, f: fontOf(it.fontName), sg: [{ x0: x, x1: x + w, t: str }] }; lines.push(ln); }
+    // 項目符號（•、■）常用比較大的字級：不算進這一行的字級，行高、字級才會跟內文一樣
+    const sym = !/[\p{L}\p{N}]/u.test(str), F = ln ? Math.max(ln.fh, fh) : fh, small = ln && fh < ln.fh * 0.85;
+    if (ln && x >= ln.x1 - F * 0.6 && x <= ln.x1 + F * 2.2 && (Math.abs(y - ln.y) < F * 0.45 || (small || ln.sym) && Math.abs(y - ln.y) < ln.fh * 0.75)) {
+      ln.x1 = Math.max(ln.x1, x + w); ln.t += (ln.sp && !small ? ' ' : '') + str; ln.sg.push({ x0: x, x1: x + w, t: str }); if (!sym) { const f = fontOf(it.fontName); ln.nc += str.length; if (f.bold) ln.nb += str.length; }
+      if (ln.sym && !sym) { ln.fh = fh; ln.y = y; ln.sym = false; ln.f = { ...fontOf(it.fontName) }; } else if (!small && !sym) ln.fh = Math.max(ln.fh, fh);
+    } else { const f = fontOf(it.fontName); ln = { x0: x, x1: x + w, y, fh, t: str, f, sym, nc: sym ? 0 : str.length, nb: !sym && f.bold ? str.length : 0, sg: [{ x0: x, x1: x + w, t: str }] }; lines.push(ln); }
     ln.sp = / $/.test(str) || !!it.hasEOL; if (it.hasEOL) ln = null;
   }
+  // 粗體看整行大部分的字（「Lay summary」開頭粗體、後面是內文的那一行不算粗體標題）
+  lines.forEach(l => { if (l.nc) l.f = { ...l.f, bold: l.nb > l.nc / 2 }; });
   const blocks = [];
-  for (const l of lines) {
+  // 只有符號的行（虛線、點線分隔線、單獨的項目符號）不是內文：不翻、不蓋
+  for (const l of lines.filter(l => /[\p{L}\p{N}]/u.test(l.t))) {
     const b = blocks.find(b => { const L = b.ls[b.ls.length - 1], gap = (l.y - l.fh) - L.y, r = l.fh / L.fh;
       if (!(gap > -L.fh * 0.4 && gap < Math.max(L.fh, l.fh) * 0.95 && r > 0.92 && r < 1.09 && l.f.bold === L.f.bold && l.x1 > b.x0 - L.fh && l.x0 > b.x0 - L.fh * (b.ls.length === 1 ? 3 : 1) && l.x0 < b.x1 - L.fh * 2)) return false;
       // 新的一段：上一行句子結束，而且這行縮排，或上一行明顯沒寫滿
@@ -1993,7 +1998,9 @@ function layRe(b, ls) {
 function blockLines(blocks) {
   const out = []; let prev = null;
   for (const b of blocks) {
-    if (prev && (PDF_END(prev.ls[prev.n - 1].t) || Math.abs(b.fs / prev.fs - 1) > 0.08 || prev.n === 1 && b.n > 1)) out.push('');
+    // 也要分開：左右並排的兩塊（左邊的小標「Aims」「Keywords」和右邊的內文）；單獨一行的標題跟底下隔很遠的區塊（「Graphical Abstract」和圖裡的字）
+    const side = prev && (prev.x1 < b.x0 || b.x1 < prev.x0) && b.y0 < prev.y1 && prev.y0 < b.y1, far = prev && prev.n === 1 && b.y0 - prev.y1 > prev.fs * 2.5;
+    if (prev && (PDF_END(prev.ls[prev.n - 1].t) || Math.abs(b.fs / prev.fs - 1) > 0.08 || prev.n === 1 && b.n > 1 || side || far)) out.push('');
     b.ls.forEach(l => out.push(l.t.trim())); prev = b;
   }
   return out;
@@ -2024,27 +2031,36 @@ function layPieces(b, cand, pn) {
   const n = 12, step = L < 40 ? 4 : 8, offs = []; for (let o = 0; o + n <= L; o += step) offs.push(o); if (offs[offs.length - 1] !== L - n) offs.push(L - n);
   // 每一小段在接起來的字串裡的位置 − 它在區塊裡的位置；同一個重複出現時取最接近中位數的
   const all = offs.map(o => { const g = key.slice(o, o + n), r = []; for (let q = C.indexOf(g); q >= 0 && r.length < 8; q = C.indexOf(g, q + 1)) r.push(q - o); return r; });
-  const flat = all.flat().sort((x, y) => x - y); if (!flat.length) return [];
-  const mid = flat[flat.length >> 1], tol = Math.max(24, L * 0.15), hit = all.filter(r => r.some(d => Math.abs(d - mid) <= tol)).length;
-  if (hit / offs.length < 0.5) return [];
-  const ds = all.map(r => r.filter(d => Math.abs(d - mid) <= tol)).flat().sort((x, y) => x - y), d0 = Math.max(0, ds[ds.length >> 1]), d1 = Math.min(C.length, d0 + L);
+  // 找最多小段都對得上的那個位置（常見的字會在很多段出現，不能取中位數）
+  const tol = Math.max(24, L * 0.15), vs = [...new Set(all.flat())]; if (!vs.length) return [];
+  const step2 = Math.max(1, Math.floor(vs.length / 300)); let mid = vs[0], hit = -1;
+  for (let j = 0; j < vs.length; j += step2) { const v = vs[j], c = all.filter(r => r.some(d => Math.abs(d - v) <= tol)).length; if (c > hit) { hit = c; mid = v; } }
+  // 對不成一整串（舊的匯入可能把左右欄的行交錯接在一起）：退回只看大部分字在哪一段
+  if (hit / offs.length < 0.5) { const m = layMatch(key, cand, pn); return m ? [{ k: m.k, s: m.s, e: m.e, b, d: 0 }] : []; }
+  const ds = all.map(r => r.filter(d => Math.abs(d - mid) <= tol)).flat().sort((x, y) => x - y), d0 = ds[ds.length >> 1], d1 = d0 + L;
   let ps = ks.map((k, j) => { const a = Math.max(d0, st[j]), e = Math.min(d1, st[j] + pn[k].length); return e > a ? { k, a: a - d0, e: e - d0, s: (a - st[j]) / pn[k].length, f: (e - st[j]) / pn[k].length } : null; }).filter(Boolean);
   if (ps.length > 1) ps = ps.filter(q => q.e - q.a >= 12); if (!ps.length) return [];
-  if (ps.length === 1) { const q = ps[0]; return [{ k: q.k, s: q.s, e: q.f, b, d: 0 }]; }
   // 每一行歸給佔它最多字的那一段；每一段至少一行（行數不夠就只留字多的段）
+  // 不在任何一段裡的行（例如沒翻譯的作者名字那一行）不蓋，留原文
   const lk = b.ls.map(l => layKey(l.t).length), c0 = []; lk.reduce((a, x, j) => (c0[j] = a, a + x), 0);
-  const own = lk.map((x, j) => { const mid = c0[j] + x / 2; let w = 0; ps.forEach((q, i) => { if (mid >= q.a) w = i; }); return w; });
+  const own = lk.map((x, j) => { const mid = c0[j] + x / 2; if (mid < ps[0].a - 2 || mid > ps[ps.length - 1].e + 2) return -1; let w = 0; ps.forEach((q, i) => { if (mid >= q.a) w = i; }); return w; });
+  if (own.every(w => w < 0)) { const j = lk.indexOf(Math.max(...lk)); own[j] = 0; }
+  if (ps.length === 1 && own.every(w => w === 0)) { const q = ps[0]; return [{ k: q.k, s: q.s, e: q.f, b, d: 0 }]; }
   while (ps.length > 1) { const cnt = ps.map((q, i) => own.filter(w => w === i).length), z = cnt.findIndex(c => !c); if (z < 0) break;
     // 沒分到行的段：從旁邊行數多的段借一行（它跟鄰段共用的那一行）
     const nb = [z - 1, z + 1].filter(i => i >= 0 && i < ps.length && cnt[i] > 1).sort((x, y) => cnt[y] - cnt[x])[0];
-    if (nb == null) { ps.splice(z, 1); own.forEach((w, j) => { if (w > z) own[j] = w - 1; else if (w === z) own[j] = Math.max(0, z - 1); }); continue; }
+    if (nb == null) { ps.splice(z, 1); own.forEach((w, j) => { if (w > z) own[j] = w - 1; }); continue; }
     if (nb < z) own[own.lastIndexOf(nb)] = z; else own[own.indexOf(nb)] = z; }
   return ps.map((q, i) => { const ls = b.ls.filter((l, j) => own[j] === i); if (!ls.length) return null; const j0 = b.ls.indexOf(ls[0]);
     return { k: q.k, s: q.s, e: q.f, b: { ...layRe(b, ls), x0: b.x0, x1: b.x1, key: '' }, d: c0[j0] - q.a }; }).filter(Boolean);
 }
 // 照比例在譯文裡找切點，盡量切在附近的標點後面；不切在 [12] 這類引用或英文字中間
+// 譯文裡的一長串點點（舊的匯入把分隔線也送去翻譯）不算長度，比例才不會被拉歪
+const LAY_FILL = /(?:[.。．·•・○◦●…]\s*){3,}/g;
 function layCut(zh, f, lim) {
-  const Z = zh.length, at = Math.round(f * Z); if (at <= 1) return 0; if (at >= Z - 1) return Z;
+  const Z = zh.length, idx = []; let fill = null; LAY_FILL.lastIndex = 0;
+  if (LAY_FILL.test(zh)) { fill = new Uint8Array(Z); zh.replace(LAY_FILL, (m, o) => { fill.fill(1, o, o + m.length); return m; }); for (let j = 0; j < Z; j++) if (!fill[j]) idx.push(j); }
+  const at = fill ? (idx.length ? (f <= 0 ? 0 : f >= 1 ? Z : idx[Math.min(idx.length - 1, Math.round(f * idx.length))]) : Math.round(f * Z)) : Math.round(f * Z); if (at <= 1) return 0; if (at >= Z - 1) return Z;
   const win = Math.max(2, Math.round(Math.min(Z * 0.12, lim == null ? 1e9 : lim))); let best = -1, bd = 1e9;
   for (let j = Math.max(1, at - win); j <= Math.min(Z - 1, at + win); j++) if (/[。！？；：，、.!?;,）)」』]/.test(zh[j - 1]) && !/[\]）)」』]/.test(zh[j]) && Math.abs(j - at) < bd) { bd = Math.abs(j - at); best = j; }
   if (best >= 0) return best;
@@ -3083,7 +3099,9 @@ class Component extends DCLogic {
     const pn = p.pn && p.pnFor === cur.paras ? p.pn : (p.pnFor = cur.paras, p.pn = cur.paras.map(x => layKey(x.en)));
     const cand = cur.paras.map((x, k) => k).filter(k => !cur.paras[k].pg || (cur.paras[k].pg >= i - 1 && cur.paras[k].pg <= i));
     // 頁首頁尾（期刊名、網址、頁碼）不蓋：舊的匯入可能把它們黏進段落尾巴
-    const H = page.getViewport({ scale: 1 }).height, hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn));
+    // 圖裡的小標籤（窄窄的、只佔那段一小截）也不蓋：照比例切出來的幾個字對不上，留原文比較好讀
+    const vp1 = page.getViewport({ scale: 1 }), H = vp1.height, PW = vp1.width;
+    const hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn)).filter(m => !(m.b.x1 - m.b.x0 < PW * 0.25 && m.e - m.s < 0.6));
     // 同一頁、同一段接連的區塊（例如跨欄）：前一塊的結尾就是後一塊的開頭，切點才不會重複或漏字
     const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
@@ -3096,7 +3114,7 @@ class Component extends DCLogic {
     const made = [], miss = new Set();
     for (const m of hits) {
       const zh = cur.paras[m.k].zh; if (!zh) { miss.add(m.k); const b = m.b, q = document.createElement('div'); q.className = 'ly-miss'; q.style.cssText = `left:${b.x0 * sc - 2}px;top:${b.y0 * sc - 2}px;width:${(b.x1 - b.x0) * sc + 4}px;height:${(b.y1 - b.y0) * sc + 4}px`; h.appendChild(q); continue; }
-      const raw = zh.slice(m.cs, m.ce), t = raw.trim(), b = m.b; if (!t) continue; const off = m.cs + (raw.length - raw.replace(/^\s+/, '').length), x = cur.paras[m.k];
+      const raw = zh.slice(m.cs, m.ce), lead = raw.length - raw.replace(/^\s*(?:(?:[.。．·•・○◦●…]\s*){2,})?/, '').length, t = raw.slice(lead).replace(/(?:\s*[.。．·•・○◦●…]){3,}\s*$/, '').trimEnd(), b = m.b; if (!t) continue; const off = m.cs + lead, x = cur.paras[m.k];
       const L = b.x0 * sc - 1, T = b.y0 * sc - 1, W = (b.x1 - b.x0) * sc + 2, H = (b.y1 - b.y0) * sc + 2, col = bg(L - 2, T - 2, L + W + 2, T + H + 2);
       const d = document.createElement('div'); d.className = 'ly-trb ly-tx'; d.dataset.pi = m.k; d.dataset.side = 'zh'; d.dataset.off = off;
       // 詞句螢光：這一截裡被畫到的範圍包成 span；整段螢光：底色換成螢光色
