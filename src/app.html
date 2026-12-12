@@ -1982,9 +1982,12 @@ function layTables(blocks) {
 function layNoTables(blocks, tabs) {
   if (!tabs.length) return blocks;
   const inT = l => tabs.some(t => t.lines.has(l));
-  return blocks.map(b => { const ls = b.ls.filter(l => !inT(l)); if (ls.length === b.ls.length) return b; if (!ls.length) return null;
-    const n = ls.length, fs = ls.map(l => l.fh).sort((x, y) => x - y)[n >> 1];
-    return { ...b, ls, n, fs, x0: Math.min(...ls.map(l => l.x0)), x1: Math.max(...ls.map(l => l.x1)), y0: ls[0].y - ls[0].fh * 0.92, y1: Math.max(...ls.map(l => l.y + l.fh * 0.25)), pitch: n > 1 ? (ls[n - 1].y - ls[0].y) / (n - 1) : fs * 1.2 }; }).filter(Boolean);
+  return blocks.map(b => { const ls = b.ls.filter(l => !inT(l)); if (ls.length === b.ls.length) return b; if (!ls.length) return null; return layRe(b, ls); }).filter(Boolean);
+}
+// 區塊只留其中幾行：範圍、行數、字級、行距重算
+function layRe(b, ls) {
+  const n = ls.length, fs = ls.map(l => l.fh).sort((x, y) => x - y)[n >> 1];
+  return { ...b, ls, n, fs, x0: Math.min(...ls.map(l => l.x0)), x1: Math.max(...ls.map(l => l.x1)), y0: ls[0].y - ls[0].fh * 0.92, y1: Math.max(...ls.map(l => l.y + l.fh * 0.25)), pitch: n > 1 ? (ls[n - 1].y - ls[0].y) / (n - 1) : b.pitch };
 }
 // 匯入用：每個區塊的行照順序排好，區塊之間放空行（splitParas 用空行分段）；上一塊句子沒結束、字級一樣（跨欄、跨頁接續）就不分
 function blockLines(blocks) {
@@ -2013,6 +2016,32 @@ function layMatch(key, cand, pn) {
   }
   return best;
 }
+// 一個區塊可能跨好幾段（匯入時太長的段落會切成幾段；也可能一塊裡剛好有段落的結尾和下一段的開頭）：
+// 把候選段落照順序接起來比對，找出區塊在哪幾段、各佔區塊的哪幾行，拆成一段一塊，每塊都有自己的譯文
+function layPieces(b, cand, pn) {
+  const key = b.key, L = key.length; if (L < 14) return [];
+  const ks = cand.filter(k => pn[k]), st = []; let C = ''; ks.forEach(k => { st.push(C.length); C += pn[k]; });
+  const n = 12, step = L < 40 ? 4 : 8, offs = []; for (let o = 0; o + n <= L; o += step) offs.push(o); if (offs[offs.length - 1] !== L - n) offs.push(L - n);
+  // 每一小段在接起來的字串裡的位置 − 它在區塊裡的位置；同一個重複出現時取最接近中位數的
+  const all = offs.map(o => { const g = key.slice(o, o + n), r = []; for (let q = C.indexOf(g); q >= 0 && r.length < 8; q = C.indexOf(g, q + 1)) r.push(q - o); return r; });
+  const flat = all.flat().sort((x, y) => x - y); if (!flat.length) return [];
+  const mid = flat[flat.length >> 1], tol = Math.max(24, L * 0.15), hit = all.filter(r => r.some(d => Math.abs(d - mid) <= tol)).length;
+  if (hit / offs.length < 0.5) return [];
+  const ds = all.map(r => r.filter(d => Math.abs(d - mid) <= tol)).flat().sort((x, y) => x - y), d0 = Math.max(0, ds[ds.length >> 1]), d1 = Math.min(C.length, d0 + L);
+  let ps = ks.map((k, j) => { const a = Math.max(d0, st[j]), e = Math.min(d1, st[j] + pn[k].length); return e > a ? { k, a: a - d0, e: e - d0, s: (a - st[j]) / pn[k].length, f: (e - st[j]) / pn[k].length } : null; }).filter(Boolean);
+  if (ps.length > 1) ps = ps.filter(q => q.e - q.a >= 12); if (!ps.length) return [];
+  if (ps.length === 1) { const q = ps[0]; return [{ k: q.k, s: q.s, e: q.f, b, d: 0 }]; }
+  // 每一行歸給佔它最多字的那一段；每一段至少一行（行數不夠就只留字多的段）
+  const lk = b.ls.map(l => layKey(l.t).length), c0 = []; lk.reduce((a, x, j) => (c0[j] = a, a + x), 0);
+  const own = lk.map((x, j) => { const mid = c0[j] + x / 2; let w = 0; ps.forEach((q, i) => { if (mid >= q.a) w = i; }); return w; });
+  while (ps.length > 1) { const cnt = ps.map((q, i) => own.filter(w => w === i).length), z = cnt.findIndex(c => !c); if (z < 0) break;
+    // 沒分到行的段：從旁邊行數多的段借一行（它跟鄰段共用的那一行）
+    const nb = [z - 1, z + 1].filter(i => i >= 0 && i < ps.length && cnt[i] > 1).sort((x, y) => cnt[y] - cnt[x])[0];
+    if (nb == null) { ps.splice(z, 1); own.forEach((w, j) => { if (w > z) own[j] = w - 1; else if (w === z) own[j] = Math.max(0, z - 1); }); continue; }
+    if (nb < z) own[own.lastIndexOf(nb)] = z; else own[own.indexOf(nb)] = z; }
+  return ps.map((q, i) => { const ls = b.ls.filter((l, j) => own[j] === i); if (!ls.length) return null; const j0 = b.ls.indexOf(ls[0]);
+    return { k: q.k, s: q.s, e: q.f, b: { ...layRe(b, ls), x0: b.x0, x1: b.x1, key: '' }, d: c0[j0] - q.a }; }).filter(Boolean);
+}
 // 照比例在譯文裡找切點，盡量切在附近的標點後面；不切在 [12] 這類引用或英文字中間
 function layCut(zh, f, lim) {
   const Z = zh.length, at = Math.round(f * Z); if (at <= 1) return 0; if (at >= Z - 1) return Z;
@@ -2039,6 +2068,13 @@ function dropRunning(pages) {
   const need = Math.max(3, Math.ceil(pages.length * 0.4));
   return pages.map(ls => { const e = edge(ls); return ls.filter((l, i) => !(e.has(i) && (cnt.get(key(l)) || 0) >= need)); });
 }
+// 第 j 頁的頁首頁尾區塊：在頁面上下 8% 以內的單行區塊，數字換掉後在四成以上（至少三頁）的頁面都出現
+function runningBlocks(bks, j) {
+  const key = b => b.ls[0].t.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ''), edge = (b, H) => b.n === 1 && (b.y1 < H * 0.08 || b.y0 > H * 0.92);
+  const pages = bks.filter(Boolean), need = Math.max(3, Math.ceil(pages.length * 0.4)), out = new Set(); if (pages.length < 3 || !bks[j]) return out;
+  const cnt = new Map(); pages.forEach(x => new Set(x.bk.filter(b => edge(b, x.H)).map(key)).forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)));
+  bks[j].bk.forEach(b => { if (edge(b, bks[j].H) && (cnt.get(key(b)) || 0) >= need) out.add(b); }); return out;
+}
 function splitParas(lines) {
   const lens = lines.filter(l => l.length > 20).map(l => l.length).sort((a, b) => a - b);
   const med = lens[Math.floor(lens.length / 2)] || 80;
@@ -2061,7 +2097,8 @@ function splitParas(lines) {
   const res = [];
   for (const p of out) {
     if (p.length <= 1600) { res.push(p); continue; }
-    const s = p.match(/[^.。!?！？]+[.。!?！？]+["”)]?\s*/g) || [p];
+    // 句點後面接空白才算句子結束（PM2.5、3.14 不會被切開）；中文句號直接切
+    const s = p.split(/(?<=[.!?]["”’)]?\s)|(?<=[。！？]["”」』]?)/).filter(Boolean);
     let b = '';
     for (const x of s) { if ((b + x).length > 1000 && b) { res.push(b.trim()); b = ''; } b += x; }
     if (b.trim()) res.push(b.trim());
@@ -3045,7 +3082,8 @@ class Component extends DCLogic {
     if (this._pdf !== p || !h.isConnected) return;
     const pn = p.pn && p.pnFor === cur.paras ? p.pn : (p.pnFor = cur.paras, p.pn = cur.paras.map(x => layKey(x.en)));
     const cand = cur.paras.map((x, k) => k).filter(k => !cur.paras[k].pg || (cur.paras[k].pg >= i - 1 && cur.paras[k].pg <= i));
-    const hits = blocks.map(b => layMatch(b.key, cand, pn)).map((m, bi) => m && { ...m, b: blocks[bi] }).filter(Boolean);
+    // 頁首頁尾（期刊名、網址、頁碼）不蓋：舊的匯入可能把它們黏進段落尾巴
+    const H = page.getViewport({ scale: 1 }).height, hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn));
     // 同一頁、同一段接連的區塊（例如跨欄）：前一塊的結尾就是後一塊的開頭，切點才不會重複或漏字
     const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
@@ -3140,7 +3178,7 @@ class Component extends DCLogic {
     if (x.hl) add(b.x0 * sc - 1, b.y0 * sc - 1, (b.x1 - b.x0) * sc + 2, (b.y1 - b.y0) * sc + 2, HL[x.hl]);
     if (!(x.marks || []).length || !P) return;
     // 段落原文的字元位置 → 比對用字串（只留字母數字）的位置；區塊在比對字串裡從 s0 開始
-    const k0 = Math.round(m.s * P.length), kpos = t => layKey(t).length;
+    const k0 = Math.round(m.s * P.length) + (m.d || 0), kpos = t => layKey(t).length;
     let acc = k0; const spans = b.ls.map(l => { const n = kpos(l.t), r = [acc, acc + n, l]; acc += n; return r; });
     x.marks.forEach(mk => { const r = resolveMark(x, mk).en; if (!r) return; const ka = kpos(x.en.slice(0, r[0])), kb = kpos(x.en.slice(0, r[1]));
       spans.forEach(([a, e, l]) => { const lo = Math.max(a, ka), hi = Math.min(e, kb); if (hi <= lo || e <= a) return; const f0 = (lo - a) / (e - a), f1 = (hi - a) / (e - a);
@@ -4357,7 +4395,7 @@ class Component extends DCLogic {
       const raw = new Uint8Array(await file.arrayBuffer());
       let doc = await lib.getDocument({ data: raw.slice() }).promise, fixed = false;
       const n = Math.min(doc.numPages, 150);
-      let pages = [], scan = [];
+      let pages = [], scan = [], bks = [];
       for (let i = 1; i <= n; i++) {
         status(`解析第 ${i} / ${n} 頁…`);
         const pg = await doc.getPage(i), tc = await pg.getTextContent();
@@ -4365,14 +4403,18 @@ class Component extends DCLogic {
         if (!fixed && tc.items.some(it => TEX_SUSPECT.test(it.str || ''))) {
           fixed = true; let fx = null;
           try { status('修正數學符號…'); fx = await pdfTexFix(raw); } catch (e) {}
-          if (fx) { const d2 = await lib.getDocument({ data: fx }).promise.catch(() => null); if (d2) { doc.destroy(); doc = d2; pages = []; scan = []; i = 0; continue; } }
+          if (fx) { const d2 = await lib.getDocument({ data: fx }).promise.catch(() => null); if (d2) { doc.destroy(); doc = d2; pages = []; scan = []; bks = []; i = 0; continue; } }
         }
         // 依版面切：同一欄連續的行是一塊，標題、縮排、段落間距都會分開；版面讀不出來時退回逐行
-        let lines; try { lines = blockLines(pdfBlocks(tc, pg.getViewport({ scale: 1 }).transform)); } catch (e) { lines = null; }
+        let lines, bk = null; try { bk = pdfBlocks(tc, pg.getViewport({ scale: 1 }).transform); lines = blockLines(bk); } catch (e) { lines = null; }
+        bks[i - 1] = bk && { bk, H: pg.getViewport({ scale: 1 }).height };
         if (!lines || !lines.some(Boolean)) { lines = []; let cur = ''; for (const it of tc.items) { cur += it.str || ''; if (it.hasEOL) { lines.push(cur.trim()); cur = ''; } } if (cur.trim()) lines.push(cur.trim()); }
         pages.push(lines);
         if (lines.join('').replace(/\s/g, '').length < 40) scan.push(i);
       }
+      // 頁首頁尾（期刊名、網址、頁碼）：頁面最上、最下的單行區塊，好幾頁都一樣就拿掉。
+      // pdf.js 常把頁首排在內文後面，不先拿掉會黏進跨頁段落的中間
+      bks.forEach((x, j) => { if (!x || scan.includes(j + 1)) return; const run = runningBlocks(bks, j); if (run.size) pages[j] = blockLines(x.bk.filter(b => !run.has(b))); });
       const ocrN = Math.min(scan.length, OCR_MAX);
       if (ocrN) {
         status(`有 ${scan.length} 頁是掃描影像，載入文字辨識（OCR）…`);
