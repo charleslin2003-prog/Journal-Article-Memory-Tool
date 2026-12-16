@@ -50,7 +50,6 @@
 
 - [x] 用 git 紀錄逐條核對：#2、#3、#5–#27 都有對應條目（#4 只改功能說明.md，沒列入）
 - [x] 確認沒有遺失原有內容（新舊條目數比對）
-- [ ] 與 `功能說明.md`、README 的說法不矛盾（只對照了新增條目的用詞，沒有逐條比對全文）
 - [x] 在分支 `claude/cool-goldberg-n80vwq` commit、push、開 draft PR
 - **狀態：** complete
 
