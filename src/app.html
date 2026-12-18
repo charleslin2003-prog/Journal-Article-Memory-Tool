@@ -63,6 +63,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-pdfpages{overflow-x:auto;max-width:100%;padding:2px 2px 12px}
 .ly-pdfpage canvas{width:100%;height:100%;display:block}
 .ly-article.ly-wide{max-width:none!important}
+/* 捲動區要當定位容器：不然裡面 position:absolute 的 .ly-sr／.ly-file 會跑到整頁上，把整頁撐高，捲下去下面一片空白 */
+.ly-sb,.ly-sblist,.ly-main,.ly-gmain,.ly-side{position:relative}
+@media (min-width:901px){.ly-root{position:relative;overflow:clip}}
 /* 左側欄收起（或側欄是浮層）時，閱讀區用掉空出來的寬度；PDF 直接填滿 */
 .ly-roomy{max-width:1400px!important}.ly-article.ly-roomy.ly-pdfon{max-width:none!important}
 .ly-pdfpage.ly-lay{display:flex;gap:12px;justify-content:center;background:transparent!important;box-shadow:none!important}
@@ -213,7 +216,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
         <sc-for list="{{ rfChips }}" as="rc" hint-placeholder-count="4"><button sc-camel-on-click="{{ rc.onClick }}" aria-pressed="{{ rc.pressed }}" title="{{ rc.title }}" style="flex:1 1 auto;min-width:0;border:0;border-radius:5px;padding:4px 4px;font-size:12px;white-space:nowrap;background:{{ rc.bg }};color:{{ rc.color }};font-weight:{{ rc.weight }};display:inline-flex;align-items:center;justify-content:center;gap:3px"><span aria-hidden="true" style="font-size:10px;color:{{ rc.glyphColor }}">{{ rc.glyph }}</span><span>{{ rc.label }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mute)">{{ rc.n }}</span></button></sc-for>
       </div>
     </div>
-    <div style="flex:1;min-height:0;overflow:auto;padding:6px 8px 10px;border-top:1px solid var(--line-mid)">
+    <div class="ly-sblist" style="flex:1;min-height:0;overflow:auto;padding:6px 8px 10px;border-top:1px solid var(--line-mid)">
       <button class="ly-sbrow" data-scope="全部" data-sel="{{ allProj.sel }}" aria-current="{{ allProj.current }}" sc-camel-on-click="{{ allProj.onClick }}" title="全部論文"><span aria-hidden="true" style="width:18px;text-align:center;color:var(--mute);font-weight:400">≡</span><span style="flex:1">全部論文</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);font-weight:400">{{ allProj.count }}</span></button>
       <sc-if value="{{ noHits }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:12px;color:var(--mute);padding:4px 8px 6px">{{ noHitsText }}</div></sc-if>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 8px 2px">
