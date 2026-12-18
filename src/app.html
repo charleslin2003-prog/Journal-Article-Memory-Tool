@@ -63,6 +63,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-pdfpages{overflow-x:auto;max-width:100%;padding:2px 2px 12px}
 .ly-pdfpage canvas{width:100%;height:100%;display:block}
 .ly-article.ly-wide{max-width:none!important}
+/* 左側欄收起（或側欄是浮層）時，閱讀區用掉空出來的寬度；PDF 直接填滿 */
+.ly-roomy{max-width:1400px!important}.ly-article.ly-roomy.ly-pdfon{max-width:none!important}
 .ly-pdfpage.ly-lay{display:flex;gap:12px;justify-content:center;background:transparent!important;box-shadow:none!important}
 .ly-half{position:relative;flex:none;background:var(--card);box-shadow:0 1px 4px rgba(29,27,24,.16);overflow:hidden}
 .ly-half[data-side="tr"]{overflow:visible}
@@ -310,7 +312,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
               <button sc-camel-on-click="{{ closeIntro }}" style="border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:4px 12px;font-size:12px;white-space:nowrap">知道了</button>
             </div>
           </sc-if>
-          <sc-if value="{{ mxBackOn }}" hint-placeholder-val="{{ false }}"><div style="max-width:1000px;margin:14px auto 0;padding:0 44px"><button sc-camel-on-click="{{ mxBackGo }}" style="border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:5px 12px;font-size:12px">← 回到比較矩陣：{{ mxBackLabel }}</button></div></sc-if>
+          <sc-if value="{{ mxBackOn }}" hint-placeholder-val="{{ false }}"><div class="{{ roomyCls }}" style="max-width:1000px;margin:14px auto 0;padding:0 44px"><button sc-camel-on-click="{{ mxBackGo }}" style="border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:5px 12px;font-size:12px">← 回到比較矩陣：{{ mxBackLabel }}</button></div></sc-if>
           <article class="{{ articleCls }}" style="max-width:1000px;margin:0 auto;padding:34px 44px 96px">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);letter-spacing:0.03em">
               <span>{{ curMeta }}</span><span>{{ curLang }}</span>
@@ -6534,7 +6536,7 @@ class Component extends DCLogic {
       curKeywords: cur ? cur.keywords.map(k => ({ label: k, onClick: () => this.setState({ kw: norm(k) }) })) : [],
       penBtns: [['y', '黃'], ['b', '藍'], ['', '關']].map(([k, label]) => { const on = (s.pen || '') === k; return { label, sw: k ? MK[k] : 'transparent', pressed: String(on), bg: on ? 'var(--card)' : 'transparent', aria: k ? `螢光筆用${label}色` : '關閉螢光筆', title: k ? `選取文字就直接用${label}色畫上` : '關閉螢光筆：選取文字時改成跳出小工具列，按顏色才畫', onClick: () => this.setPen(k) }; }),
       readHint: s.pdfOn && s.pdfLay ? 'PDF：左右兩邊是同一頁的原文與譯文。譯文用已經翻好的段落排進原檔版面，不會另外呼叫 AI。' : s.pdfOn ? 'PDF 只看原文：用上方的按鈕翻頁、縮放；在新分頁開啟可以用瀏覽器內建的 PDF 檢視器搜尋與列印。' : s.pen && !this.coarse() ? `選取文字就直接畫上${s.pen === 'y' ? '黃' : '藍'}色螢光（會自動補成完整單字），畫完可以換色、複製或取消；另一邊對應的地方會畫底線。只想複製文字時把螢光筆切到「關」。` : this.coarse() ? '長按選取文字、拖曳選取把手調整範圍，再按顏色畫上螢光；另一邊對應的地方會畫底線。點段落可加整段螢光、筆記或重新翻譯。' : '點選段落可加整段螢光、筆記或重新翻譯；選取一段文字會跳出小工具列，按顏色畫上螢光。',
-      articleCls: (s.pen ? 'ly-article ly-penon' : 'ly-article') + (s.pdfOn && s.pdfLay && cur ? ' ly-wide' : ''), readHintColor: s.pen ? 'var(--acc-d)' : 'var(--mute)', mkY: MK.y, mkB: MK.b,
+      articleCls: (s.pen ? 'ly-article ly-penon' : 'ly-article') + (s.pdfOn && s.pdfLay && cur ? ' ly-wide' : '') + (s.wide && s.sbOpen ? '' : ' ly-roomy' + (s.pdfOn && cur ? ' ly-pdfon' : '')), roomyCls: s.wide && s.sbOpen ? '' : 'ly-roomy', readHintColor: s.pen ? 'var(--acc-d)' : 'var(--mute)', mkY: MK.y, mkB: MK.b,
       keepSel: e => e.preventDefault(),
       ...(() => { const h = s.hlPick, W = window.innerWidth; if (!h) return { hlPickOn: false, hlPickX: '0px', hlPickY: '0px', hlPickTf: 'none', hlPickCanClear: false, hlPickYellow: () => {}, hlPickBlue: () => {}, hlPickClear: () => {} };
         const p = this.find(h.pid), x = p && p.paras[h.i], can = !!(x && (x.marks || []).some(o => markOver(x, o, h.side, h.s, h.e))), pl = popAt(h.top, h.bottom, 44);
