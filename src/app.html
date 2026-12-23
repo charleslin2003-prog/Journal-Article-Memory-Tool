@@ -111,7 +111,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-mx-t thead th{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 12px}
 .ly-mx-t .ly-mxrh{position:sticky;left:0;z-index:1;background:var(--card)}
 .ly-mx-t thead .ly-mxrh{z-index:3;background:var(--paper)}
-.ly-mx-t tr[data-cur="true"] .ly-mxrh{background:var(--card-hi)}
+.ly-mx-t tr[data-cur="true"] td{background:var(--card-hi)}
+.ly-mx-t tr[data-cur="true"] .ly-mxrh{background:var(--acc-bg);box-shadow:inset 4px 0 0 var(--acc)}
+.ly-mxcard[data-cur="true"]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.ly-mxnow{display:inline-block;align-self:flex-start;background:var(--acc);color:var(--card);border-radius:4px;padding:0 6px;font-size:11px;line-height:1.6;font-weight:500;white-space:nowrap}
 .ly-mxc,.ly-mxrb{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;height:100%;min-height:96px;border:1px solid transparent;background:transparent;text-align:left;padding:10px 12px;font-size:13px;line-height:1.6;color:var(--ink)}
 .ly-mxc:hover,.ly-mxrb:hover{background:var(--card-hi)}
 .ly-mxc:focus-visible,.ly-mxrb:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
@@ -906,6 +909,7 @@ button[aria-label="開啟側欄"]{width:44px!important;height:44px!important}
           <sc-if value="{{ mxColsOpen }}" hint-placeholder-val="{{ false }}"><section id="lunyi-mx-cols" aria-label="欄位設定" style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px">{{ mxColsPanel }}</section></sc-if>
           <sc-if value="{{ mxMdOpen }}" hint-placeholder-val="{{ false }}"><section id="lunyi-mx-md" aria-label="匯出比較矩陣" style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px">{{ mxMdPanel }}</section></sc-if>
           {{ mxStrip }}
+          {{ mxCur }}
           {{ mxBody }}
         </div>
       </main>
@@ -2632,6 +2636,8 @@ class Component extends DCLogic {
     // 離開總覽時元素直接卸載，收不到 mouseleave／blur，要自己清掉提示框
     if (ps.layout !== s.layout && s.hov) this.setState({ hov: null });
     if (s.layout === 'matrix') this.mxFixTab();
+    // 切到比較矩陣（或換成概念矩陣）時直接捲到目前論文；按「回到比較矩陣」則回到原本那一格
+    if (s.layout === 'matrix' && (ps.layout !== 'matrix' || ps.mxView !== s.mxView) && !(ps.mxBack && !s.mxBack)) this.mxReveal();
   }
   // 圖譜的連線標籤蓋到論文卡片時，沿著連線換位置；都會蓋到就先隱藏（關係仍列在右側面板）
   fitLabels() {
@@ -5912,10 +5918,10 @@ class Component extends DCLogic {
             : ce('button', { onClick: () => { this.setState(st2 => ({ mxEv: [...(st2.mxEv || []), { p: i, q: '', v: true, u: 1 }].slice(0, 3) })); this.focusSoon(() => { const bs = document.querySelectorAll('[aria-label^="移除第"]'); return bs[bs.length - 1]; }); }, 'aria-label': `把第 ${i + 1} 段加為出處`, disabled: ev.length >= 3, style: { ...small, padding: '3px 8px', whiteSpace: 'nowrap' } }, '加為出處')))) : null));
   }
   // 1e 的畫面：只有在比較矩陣分頁時才計算；同樣的輸入直接用上次的結果
-  matrixVals(s, filtered, ql, fSlot, fColor, pKey) {
+  matrixVals(s, filtered, ql, fSlot, fColor, pKey, hiddenBy) {
     const off = { mxGrid: 'minmax(0,1fr)', mxViews: [], mxSortVal: 'year', onMxSort: () => {}, mxTodoAttr: 'false', mxTodoBg: 'var(--card)', mxTodoLabel: '', onMxTodo: () => {}, mxHasTag: false, mxTagLabel: '', clearMxTag: () => {},
       mxNext: () => {}, mxNextOff: 'true', mxNextLabel: '', toggleMxCols: () => {}, mxColsAttr: 'false', toggleMxMd: () => {}, mxMdAttr: 'false', mxIdle: true, mxRedoOn: false, onMxRedo: () => {}, mxFill: () => {}, mxFillOff: 'true', mxFillTip: '', mxFillOp: 1, mxFillLabel: '',
-      mxBusy: false, mxStop: () => {}, mxAiNote: '', mxNeedKey: false, mxStatus: '', mxRetryOn: false, mxRetry: () => {}, mxRetryLabel: '', mxColsOpen: false, mxColsPanel: null, mxMdOpen: false, mxMdPanel: null, mxStrip: null, mxBody: null, mxPanelOn: false, mxPanel: null };
+      mxBusy: false, mxStop: () => {}, mxAiNote: '', mxNeedKey: false, mxStatus: '', mxRetryOn: false, mxRetry: () => {}, mxRetryLabel: '', mxColsOpen: false, mxColsPanel: null, mxMdOpen: false, mxMdPanel: null, mxStrip: null, mxCur: null, mxBody: null, mxPanelOn: false, mxPanel: null };
     if (s.layout !== 'matrix') { this._mxMemoKey = null; return off; }
     const ai = this.aiLabel();
     const key = [s.papers, s.notes, s.mxCols, s.folder, s.kw, s.rf, ql, s.mxSort, s.mxTodo, s.mxTag, s.mxView, s.narrow, s.wide, s.mxSel, s.mxEv, s.mxSug, s.mxSugBusy, s.mxAllParas, s.mxRun, s.mxRedo, s.mxSrc, s.mxGapA, s.mxGapB, s.mxColsOpen, s.mxMdOpen, s.mxMd, s.mxNarrowCol, s.sel, s.fslots, s.mxView !== 'table' ? s.hov : null, ai, this._mxVer, this._mxColVer];
@@ -5958,7 +5964,7 @@ class Component extends DCLogic {
     const live = this.isProj(s.folder) && this.projectNames().includes(s.folder);
     if (!s.papers.length) body = emptyBox('文獻庫是空的，從新增第一篇論文開始。', '＋ 新增論文', () => this.openAddDlg());
     else if (!s.papers.some(this.inScope(s.folder))) body = emptyBox(live ? `「${s.folder}」還沒有論文。到「總覽」從推薦加入，或新增一篇論文到這個專案。` : s.folder === NOPROJ ? '「未分類」裡已經沒有論文，所有論文都放進專案了。' : `「${s.folder}」沒有論文。`, live ? '到總覽看推薦' : '看全部論文', () => live ? this.openProject(s.folder) : this.setState({ folder: '全部' }));
-    else if (!filtered.length) body = emptyBox('沒有符合目前搜尋或關鍵詞的論文，清除篩選後就會列出。', '清除篩選', () => { clearTimeout(this._qT); this.setState({ q: '', kw: '' }); });
+    else if (!filtered.length) body = emptyBox('沒有符合目前篩選的論文，清除篩選後就會列出。', '清除篩選', () => { clearTimeout(this._qT); this.setState({ q: '', kw: '', rf: '' }); });
     else if (!cols.length) body = emptyBox('所有欄位都隱藏了，到「欄位設定」勾選要顯示的面向。', '打開欄位設定', () => this.setState({ mxColsOpen: true }));
     else if (!rows.length && s.mxTag.length) body = emptyBox('沒有論文符合這個分類篩選。', '清除分類篩選', () => this.setState({ mxTag: [] }));
     else if (!rows.length) body = emptyBox('目前範圍的每一格都已經填好，出處也都確認過了。', '顯示全部', () => this.setState({ mxTodo: false }));
@@ -5984,14 +5990,53 @@ class Component extends DCLogic {
       mxRetryOn: !!failed.length, mxRetry: () => this.fillMx(failed), mxRetryLabel: run && (run.end === 'paused' || run.end === 'nokey') ? `繼續（${failed.length} 篇）` : `重試失敗的 ${failed.length} 篇`,
       mxColsOpen: !!s.mxColsOpen, mxColsPanel: s.mxColsOpen ? this.mxColsPanelEl() : null,
       mxMdOpen: !!s.mxMdOpen, mxMdPanel: s.mxMdOpen ? this.mxMdPanelEl(rows, cols, scope) : null,
-      mxStrip: strip, mxBody: body,
+      mxStrip: strip, mxCur: this.mxCurEl(rows, cols, hiddenBy), mxBody: body,
       mxPanelOn: validSel && !s.narrow, mxPanel: validSel && !s.narrow ? this.mxEditorEl(p0, c0, false) : null };
     this._mxMemoKey = key; this._mxMemoVal = val;
     return val;
   }
+  // 最多列 MX_ROWS 篇；目前論文排在更後面時補在最後一列，不會找不到
+  mxVis(rows) {
+    const cur = rows.length > MX_ROWS && rows.slice(MX_ROWS).find(p => p.id === this.state.sel);
+    return cur ? [...rows.slice(0, MX_ROWS), cur] : rows.slice(0, MX_ROWS);
+  }
+  // 目前論文（閱讀器打開的那篇）在矩陣的哪裡：有列出就能捲過去；被篩掉就說明原因，按一下只取消擋住它的篩選
+  mxCurEl(rows, cols, hiddenBy) {
+    const s = this.state, p = this.find(s.sel);
+    if (!p || !cols.length || s.mxView === 'gap' || !this.inScope(s.folder)(p)) return null;
+    const btn = (label, fn) => ce('button', { onClick: fn, style: { border: '1px solid var(--line2)', background: 'var(--card)', borderRadius: 5, padding: '3px 10px', fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 } }, label);
+    const box = (warn, ...kids) => ce('div', { id: 'lunyi-mx-cur', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px', fontSize: 12.5, lineHeight: 1.6, color: 'var(--ink2)', ...(warn ? { background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', borderRadius: 8, padding: '8px 12px' } : {}) } }, ...kids);
+    const name = ce('span', { title: p.title, style: { minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '0 1 auto' } }, `${shortName(p)} · ${p.title}`);
+    if (rows.some(x => x.id === p.id)) return box(false, ce('span', { className: 'ly-mxnow', style: { alignSelf: 'center' } }, '目前論文'), name, btn('捲到這篇', () => this.mxReveal()));
+    const off = hiddenBy(p), why = off.map(k => ({ q: `搜尋「${s.q.trim()}」`, kw: '關鍵詞篩選', rf: `「只看${RD[s.rf]}」` })[k]);
+    const tagOff = s.mxTag.some(({ c, k }) => !((this.mxCell(p, c) || {}).g || []).some(g => norm(g) === k)), todoOff = s.mxTodo && !this.mxTodoN(p, cols);
+    if (tagOff) why.push('分類篩選');
+    if (todoOff) why.push('「只看待處理」');
+    const show = () => {
+      if (off.includes('q')) clearTimeout(this._qT);
+      this.setState({ ...Object.fromEntries(off.map(k => [k, ''])), ...(tagOff ? { mxTag: [] } : {}), ...(todoOff ? { mxTodo: false } : {}) }, () => this.mxReveal());
+    };
+    return box(true, ce('span', null, `目前論文沒有列出，被${why.join('、')}篩掉了：`), name, btn('取消篩選並顯示這篇', show));
+  }
+  // 把目前論文那一列捲到畫面中間，閃一下標出來；方向鍵也從這一列開始
+  mxReveal() {
+    const go = () => {
+      const el = document.querySelector('.ly-mx tr[data-cur="true"], .ly-mx .ly-mxcard[data-cur="true"]'); if (!el) return;
+      const wrap = el.closest('.ly-mxwrap'), b = el.querySelector('.ly-mxrb') || el.querySelector('.ly-mxrh') || el;
+      if (wrap) {
+        const w = wrap.getBoundingClientRect(), r = el.getBoundingClientRect(), hd = wrap.querySelector('thead').offsetHeight;
+        wrap.scrollTop += r.top - w.top - hd - Math.max(0, (wrap.clientHeight - hd - r.height) / 2);
+        wrap.scrollLeft = 0;
+      }
+      el.scrollIntoView({ block: wrap ? 'nearest' : 'center', inline: 'nearest' });
+      if (b.dataset.mx) { this._mxFocus = b.dataset.mx; this.mxFixTab(); }
+      b.classList.remove('ly-flash'); void b.offsetWidth; b.classList.add('ly-flash'); setTimeout(() => b.classList.remove('ly-flash'), 2400);
+    };
+    setTimeout(go, 60);
+  }
   // 桌面版：真正的表格，第一欄與表頭固定；整個表格只有一個 Tab 停留點，方向鍵移動
   mxTableEl(rows, cols, rowSt, swatch, scope) {
-    const s = this.state, vis = rows.slice(0, MX_ROWS), R = vis.length, C = cols.length, RW = s.wide ? 220 : 168;
+    const s = this.state, vis = this.mxVis(rows), R = vis.length, C = cols.length, RW = s.wide ? 220 : 168;
     this._mxR = R; this._mxC = C; this._mxVisIds = vis.map(p => p.id);
     const okKey = k => { const [r, c] = String(k || '').split(',').map(Number); return r >= 0 && r < R && c >= -1 && c < C; };
     if (!okKey(this._mxFocus)) this._mxFocus = C ? '0,0' : '0,-1';
@@ -6008,6 +6053,7 @@ class Component extends DCLogic {
       const rs = rowSt(p.id), filled = cols.filter(c => mxStat(this.mxCell(p, c.id)) !== 'empty').length, k0 = `${r},-1`;
       return ce('tr', { key: p.id, 'data-cur': String(p.id === s.sel) },
         ce('th', { scope: 'row', className: 'ly-mxrh' }, ce('button', { className: 'ly-mxrb', 'data-mx': k0, 'data-pid': p.id, tabIndex: fk === k0 ? 0 : -1, onClick: () => this.open(p.id, 'reader'), title: `在閱讀器開啟「${p.title}」` },
+          p.id === s.sel ? ce('span', { className: 'ly-mxnow', style: { marginBottom: 4 } }, '目前論文') : null,
           ce('span', { lang: LANG_CODE[p.lang] || 'en', className: 'ly-mxt2', style: { fontFamily: "'Noto Serif TC',serif", fontSize: 13, fontWeight: 600, lineHeight: 1.4 } }, p.title),
           ce('span', { style: { display: 'block', fontFamily: MONO, fontSize: 10.5, color: 'var(--mute)', marginTop: 4, overflowWrap: 'anywhere' } }, [shortName(p), p.journal].filter(Boolean).join(' · ')),
           ce('span', { style: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 11, color: 'var(--mute)' } }, swatch(p), ce('span', { style: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, projOf(p).join('、') || NOPROJ), ce('span', { style: { fontFamily: MONO } }, `已填 ${filled}/${C}`)),
@@ -6025,7 +6071,7 @@ class Component extends DCLogic {
         }));
     });
     return ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇；請先用專案或關鍵詞縮小範圍。AI 填寫與匯出仍會包含全部 ${rows.length} 篇。`) : null,
+      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇（目前論文排在後面時會另外列在最後）；請先用專案或關鍵詞縮小範圍。AI 填寫與匯出仍會包含全部 ${rows.length} 篇。`) : null,
       ce('span', { id: 'lunyi-mx-hint', className: 'ly-sr' }, '方向鍵在格子間移動，Enter 開啟這一格，Ctrl＋Enter 儲存並到下一篇，Esc 關閉。'),
       ce('div', { className: 'ly-mxwrap', role: 'region', 'aria-labelledby': 'lunyi-mx-title', tabIndex: -1, style: { scrollPadding: `72px 0 0 ${RW}px` } },
         ce('table', { className: 'ly-mx-t', 'aria-describedby': 'lunyi-mx-hint', onKeyDown: e => this.onMxKeyDown(e), onFocus: e => this.onMxFocus(e), style: { width: RW + 240 * C } },
@@ -6036,19 +6082,19 @@ class Component extends DCLogic {
   }
   // 手機版：一次比較一個面向，每篇一張卡片，點了在卡片下面展開編輯
   mxCardsEl(rows, cols, rowSt, swatch) {
-    const s = this.state, col = cols.find(c => c.id === s.mxNarrowCol) || cols.find(c => c.ai) || cols[0], vis = rows.slice(0, MX_ROWS);
+    const s = this.state, col = cols.find(c => c.id === s.mxNarrowCol) || cols.find(c => c.ai) || cols[0], vis = this.mxVis(rows);
     this._mxVisIds = vis.map(p => p.id);
     const filled = rows.filter(p => mxStat(this.mxCell(p, col.id)) !== 'empty').length;
     return ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇；請先用專案或關鍵詞縮小範圍。AI 填寫與匯出仍會包含全部 ${rows.length} 篇。`) : null,
+      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇（目前論文排在後面時會另外列在最後）；請先用專案或關鍵詞縮小範圍。AI 填寫與匯出仍會包含全部 ${rows.length} 篇。`) : null,
       ce('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--mute)' } }, '比較面向',
         ce('select', { 'aria-label': '比較面向', value: col.id, onChange: e => this.setState({ mxNarrowCol: e.target.value, mxSel: null }), style: { padding: '9px 10px', border: '1px solid var(--line2)', borderRadius: 6, background: 'var(--card)', fontSize: 16, color: 'var(--ink)' } }, ...cols.map(c => ce('option', { key: c.id, value: c.id }, c.label)))),
       ce('div', { style: { fontSize: 12.5, color: 'var(--ink2)' } }, `${col.label}：已填 ${filled}／${rows.length} 篇`),
       ce('ul', { role: 'list', style: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 } }, ...vis.map(p => {
         const x = this.mxCell(p, col.id), st = mxStat(x), open = !!(s.mxSel && s.mxSel.pid === p.id && s.mxSel.c === col.id), rs = rowSt(p.id), refs = x && x.ev && x.ev.length ? [...new Set(x.ev.map(e => e.p + 1))] : [];
         return ce('li', { key: p.id },
-          ce('button', { className: 'ly-mxcard', 'data-mxk': `${p.id}:${col.id}`, 'data-st': st, 'aria-expanded': String(open), 'aria-controls': open ? 'lunyi-mx-inline' : undefined, onClick: () => open ? this.closeMxCell() : this.openMxCell(p.id, col.id) },
-            ce('span', { style: { display: 'flex', alignItems: 'center', gap: 6, fontFamily: MONO, fontSize: 11, color: 'var(--mute)' } }, swatch(p), shortName(p)),
+          ce('button', { className: 'ly-mxcard', 'data-cur': String(p.id === s.sel), 'data-mxk': `${p.id}:${col.id}`, 'data-st': st, 'aria-expanded': String(open), 'aria-controls': open ? 'lunyi-mx-inline' : undefined, onClick: () => open ? this.closeMxCell() : this.openMxCell(p.id, col.id) },
+            ce('span', { style: { display: 'flex', alignItems: 'center', gap: 6, fontFamily: MONO, fontSize: 11, color: 'var(--mute)' } }, swatch(p), shortName(p), p.id === s.sel ? ce('span', { className: 'ly-mxnow', style: { alignSelf: 'center' } }, '目前論文') : null),
             ce('span', { className: 'ly-mxt2', lang: LANG_CODE[p.lang] || 'en', style: { fontFamily: "'Noto Serif TC',serif", fontSize: 14, fontWeight: 600, lineHeight: 1.4, margin: '3px 0 6px' } }, p.title),
             ce('span', { className: 'ly-sr' }, this.mxSrPre(st, x)), this.mxBadge(st === 'empty' ? 'empty-m' : st, x), st === 'empty' ? ce('span', { 'aria-hidden': true, style: { fontSize: 12, color: 'var(--mute)' } }, '未填，點一下填寫') : null,
             x && x.t ? ce('span', { style: { display: 'block', marginTop: 4, fontSize: 13.5, lineHeight: 1.65 } }, x.t) : null,
@@ -6068,7 +6114,7 @@ class Component extends DCLogic {
     const top = ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
       ce('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 } }, ce('span', { style: { fontSize: 13, color: 'var(--ink2)' } }, '概念矩陣（Webster & Watson, 2002）：每列一篇論文、每欄一個概念'), picker));
     if (!cc.top.length) return ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } }, top, chartEmpty('還沒有可以比較的概念：替論文加上關鍵詞，或用 AI 填寫有「分類」的欄位（例如研究方法）。'));
-    const max = cc.top[0].n, labels = this.inTexts(rows), hov = s.hov, vis = rows.slice(0, MX_ROWS);
+    const max = cc.top[0].n, labels = this.inTexts(rows), hov = s.hov, vis = this.mxVis(rows);
     const pick = x => cc.col ? this.setState({ mxTag: [{ c: src, k: x.k }], mxView: 'table' }) : this.setState({ kw: x.k, mxView: 'table' });
     const head = cc.top.map(x => {
       const on = hov === 'mxc:' + x.k, list = rows.filter(p => x.ps.has(p.id));
@@ -6083,8 +6129,8 @@ class Component extends DCLogic {
       ce('table', { className: 'ly-mx-t ly-mx-cc', style: { tableLayout: 'auto' } },
         ce('caption', { className: 'ly-sr' }, `概念矩陣：${srcName}，${rows.length} 篇論文 × ${cc.top.length} 個概念`),
         ce('thead', null, ce('tr', null, ce('th', { scope: 'col', className: 'ly-mxrh', style: { verticalAlign: 'bottom', minWidth: s.narrow ? 96 : 150 } }, '論文'), ...head, ce('th', { scope: 'col', style: { verticalAlign: 'bottom', fontSize: 12, textAlign: 'right' } }, '涵蓋'))),
-        ce('tbody', null, ...vis.map((p, i) => { const hits = cc.top.map(x => x.ps.has(p.id) ? (x.ps.get(p.id) ? 'f' : 'd') : '');
-          return ce('tr', { key: p.id }, ce('th', { scope: 'row', className: 'ly-mxrh', style: { padding: '6px 10px', fontSize: 12.5, maxWidth: s.narrow ? 110 : undefined } }, ce('span', { style: { fontWeight: 600 } }, s.narrow ? shortName(p) : labels[i]), ce('span', { className: 'ly-sr' }, `：${p.title}`)),
+        ce('tbody', null, ...vis.map(p => { const hits = cc.top.map(x => x.ps.has(p.id) ? (x.ps.get(p.id) ? 'f' : 'd') : '');
+          return ce('tr', { key: p.id, 'data-cur': String(p.id === s.sel) }, ce('th', { scope: 'row', className: 'ly-mxrh', style: { padding: '6px 10px', fontSize: 12.5, maxWidth: s.narrow ? 110 : undefined } }, ce('span', { style: { fontWeight: 600 } }, s.narrow ? shortName(p) : labels[rows.indexOf(p)]), p.id === s.sel ? ce('span', { className: 'ly-mxnow', style: { marginLeft: 6 } }, '目前論文') : null, ce('span', { className: 'ly-sr' }, `：${p.title}`)),
             ...hits.map((h, j) => ce('td', { key: j, style: cell }, ce('span', { 'aria-hidden': true, style: { color: h === 'f' ? ACC_DARK : 'var(--ink2)' } }, h === 'f' ? '●' : h === 'd' ? '○' : ''), ce('span', { className: 'ly-sr' }, h === 'f' ? (cc.col ? '有（已確認）' : '有') : h === 'd' ? '有（AI 草稿）' : '無'))),
             ce('td', { style: { ...cell, fontFamily: MONO, fontSize: 12, textAlign: 'right', paddingRight: 10 } }, String(hits.filter(Boolean).length))); }),
           ce('tr', null, ce('th', { scope: 'row', className: 'ly-mxrh', style: { padding: '6px 10px', fontSize: 12.5 } }, '篇數'), ...cc.top.map(x => ce('td', { key: x.k, style: { ...cell, fontFamily: MONO, fontSize: 12, fontWeight: 600 } }, String(x.n))), ce('td', { style: cell })))));
@@ -6092,7 +6138,7 @@ class Component extends DCLogic {
     return ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } }, top,
       ce('div', { style: { fontSize: 12, color: 'var(--mute)' } }, cc.col ? '●＝已確認　○＝只出現在未確認的 AI 草稿　空白＝沒有' : '●＝列為論文關鍵詞　空白＝沒有'),
       ce('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7, color: 'var(--ink3)' } }, ...ins.map((t, i) => ce('li', { key: i }, t))),
-      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇；數字仍以全部 ${rows.length} 篇計算。`) : null,
+      rows.length > MX_ROWS ? ce('div', { role: 'note', style: { fontSize: 12.5, color: 'var(--ink2)' } }, `論文超過 ${MX_ROWS} 篇，只列出前 ${MX_ROWS} 篇（目前論文排在後面時會另外列在最後）；數字仍以全部 ${rows.length} 篇計算。`) : null,
       table, cc.extra ? ce('div', { style: { fontSize: 12, color: 'var(--mute)' } }, `另有 ${cc.extra} 個概念未列出。`) : null);
   }
   // 缺口地圖：兩個分類欄位交叉；空格不一定是缺口，所以一律寫出篇數與提醒
@@ -6165,9 +6211,10 @@ class Component extends DCLogic {
     this._adopt = L === 'reader' && cur && cur.id !== s.sel ? cur.id : null;
     const ql = s.q.trim().toLowerCase();
     // 篩選三層：專案範圍、關鍵詞（完全相同才算）、搜尋字（全文）
-    const match0 = p => (!s.kw || p.keywords.some(k => norm(k) === s.kw)) && (!ql || [p.title, p.authors, p.journal, ...(p.tags || []), ...p.keywords, ...p.paras.map(x => x.en + x.zh)].join(' ').toLowerCase().includes(ql));
+    const okKw = p => !s.kw || p.keywords.some(k => norm(k) === s.kw), okQ = p => (!ql || [p.title, p.authors, p.journal, ...(p.tags || []), ...p.keywords, ...p.paras.map(x => x.en + x.zh)].join(' ').toLowerCase().includes(ql));
+    const match0 = p => okKw(p) && okQ(p);
     // 第四層：閱讀狀態（側欄的 全部／未讀／閱讀中／已讀）
-    const match = p => match0(p) && (!s.rf || rdOf(p) === s.rf);
+    const okRf = p => !s.rf || rdOf(p) === s.rf, match = p => match0(p) && okRf(p);
     const qAll = s.papers.filter(match);
     const filtered = qAll.filter(inScope);
     const folderNames = this.projectNames();
@@ -6426,7 +6473,7 @@ class Component extends DCLogic {
         return { storeOn: ls || !!i, storeText: ls ? '這台瀏覽器不能使用 IndexedDB，文獻庫存在 localStorage（上限約 5 MB，大約 80 篇全文），請定期匯出 JSON 或開啟雲端同步。'
           : i ? `這台瀏覽器的文獻庫存在 IndexedDB，已使用約 ${mb} MB${i.persisted ? '，瀏覽器已同意保留（空間不足時不會自動清掉）' : ''}。Safari 連續 7 天沒開啟網站可能會清除本機資料，建議開啟雲端同步或定期匯出 JSON。` : '',
           storeCanPersist: !ls && !!i && !i.persisted && i.canPersist, persistLabel: s.persistBusy ? '等待瀏覽器回應…' : '請瀏覽器保留資料', persistBusyAttr: String(!!s.persistBusy), askPersist: () => !s.persistBusy && this.askPersist() }; })(),
-      ...this.matrixVals({ ...s, layout: L }, filtered, ql, fSlot, fColor, pKey),
+      ...this.matrixVals({ ...s, layout: L }, filtered, ql, fSlot, fColor, pKey, p => [!okQ(p) && 'q', !okKw(p) && 'kw', !okRf(p) && 'rf'].filter(Boolean)),
       openMatrix: () => this.setState(st => ({ layout: 'matrix', hov: null, sbOpen: st.wide ? st.sbOpen : false })),
       ...(() => { const b = s.mxBack, on = L === 'reader' && !!b && !!cur && cur.id === b.pid, col = on && this.mxColsAll().find(c => c.id === b.c);
         return { mxBackOn: !!(on && col), mxBackLabel: on && col ? `${col.label} · ${shortName(cur)}` : '', mxBackGo: () => this.mxBackGo() }; })(),
