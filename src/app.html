@@ -2027,13 +2027,17 @@ function layRe(b, ls) {
   return { ...b, ls, n, fs, x0: Math.min(...ls.map(l => l.x0)), x1: Math.max(...ls.map(l => l.x1)), y0: ls[0].y - ls[0].fh * 0.92, y1: Math.max(...ls.map(l => l.y + l.fh * 0.25)), pitch: n > 1 ? (ls[n - 1].y - ls[0].y) / (n - 1) : b.pitch };
 }
 // 匯入用：每個區塊的行照順序排好，區塊之間放空行（splitParas 用空行分段）；上一塊句子沒結束、字級一樣（跨欄、跨頁接續）就不分
+const KW_HEAD = /^\s*(?:key\s*-?\s*words?(?: and phrases)?|index terms|關鍵[詞字]|关键[词字])(?![a-z])\s*[:：.\-–—]?\s*/i;
 function blockLines(blocks) {
-  const out = []; let prev = null;
+  const out = []; let prev = null, kw = 0; // kw：1＝上一塊只有「Keywords」這個標題，2＝上一塊是關鍵詞清單
   for (const b of blocks) {
     // 也要分開：左右並排的兩塊（左邊的小標「Aims」「Keywords」和右邊的內文）；單獨一行的標題跟底下隔很遠的區塊（「Graphical Abstract」和圖裡的字）
     const side = prev && (prev.x1 < b.x0 || b.x1 < prev.x0) && b.y0 < prev.y1 && prev.y0 < b.y1, far = prev && prev.n === 1 && b.y0 - prev.y1 > prev.fs * 2.5;
-    if (prev && (PDF_END(prev.ls[prev.n - 1].t) || Math.abs(b.fs / prev.fs - 1) > 0.08 || prev.n === 1 && b.n > 1 || side || far)) out.push('');
+    if (prev && (PDF_END(prev.ls[prev.n - 1].t) || Math.abs(b.fs / prev.fs - 1) > 0.08 || prev.n === 1 && b.n > 1 || side || far || kw === 2)) out.push('');
     b.ls.forEach(l => out.push(l.t.trim())); prev = b;
+    // 關鍵詞清單沒有句號，後面的塊（Introduction 的內文）要另外起一段，不然會黏在一起
+    const bt = b.ls.map(l => l.t).join(' '), hd = KW_HEAD.exec(bt), only = hd && !bt.slice(hd[0].length).trim();
+    kw = only ? 1 : (hd || kw === 1) && bt.length < 600 ? 2 : 0;
   }
   return out;
 }
@@ -2089,9 +2093,32 @@ function layPieces(b, cand, pn) {
 // 照比例在譯文裡找切點，盡量切在附近的標點後面；不切在 [12] 這類引用或英文字中間
 // 譯文裡的一長串點點（舊的匯入把分隔線也送去翻譯）不算長度，比例才不會被拉歪
 const LAY_FILL = /(?:[.。．·•・○◦●…]\s*){3,}/g;
-function layCut(zh, f, lim) {
+// 原文與譯文的對應點：兩邊都剛好出現一次的英文字、數字（譯文括號裡保留的原文），再加上「Keywords」這種標題。
+// 回傳 [原文比例, 譯文位置]，兩邊都由前往後；清單的譯文會多出括號，只照長度比例切會差很多
+function layAnchors(en, zh) {
+  const K = layKey(en).length; if (!K || !zh) return [];
+  const toks = t => { const m = new Map(); for (const x of t.matchAll(/[A-Za-z][A-Za-z-]{2,}|\d+(?:[.,]\d+)+|\d{2,}/g)) { const k = x[0].toLowerCase(), e = x.index + x[0].length; m.set(k, m.has(k) ? -1 : e); } return m; };
+  const A = toks(en), B = toks(zh), ps = [];
+  A.forEach((e, k) => { const z = B.get(k); if (e >= 0 && z >= 0) ps.push([e, z]); });
+  const h = KW_HEAD.exec(en), hz = KW_HEAD.exec(zh); if (h && hz) ps.push([h[0].length, hz[0].length]);
+  ps.sort((a, b) => a[0] - b[0]);
+  // 語序不同會前後交錯：留下最長的一串遞增的
+  const L = ps.map(() => 1), pv = ps.map(() => -1); let top = -1;
+  ps.forEach((p, i) => { for (let j = 0; j < i; j++) if (ps[j][1] < p[1] && ps[j][0] < p[0] && L[j] + 1 > L[i]) { L[i] = L[j] + 1; pv[i] = j; } if (top < 0 || L[i] > L[top]) top = i; });
+  const out = []; for (let i = top; i >= 0; i = pv[i]) out.unshift(ps[i]);
+  return out.map(([e, z]) => [layKey(en.slice(0, e)).length / K, z]);
+}
+function layCut(zh, f, lim, anc, tol) {
+  if (anc && anc.length && f > 0 && f < 1) {
+    // 剛好切在對應點上：就切在那裡（右括號、標點跟著前一塊）
+    const hit = anc.find(a => Math.abs(a[0] - f) <= (tol || 0));
+    if (hit) { let j = hit[1]; while (j < zh.length && /[\s\]）)」』。！？；：，、.!?;,]/.test(zh[j])) j++; return j; }
+    // 在兩個對應點中間：照這一小段的比例算
+    let a = [0, 0], b = [1, zh.length]; for (const x of anc) { if (x[0] <= f) a = x; else { b = x; break; } }
+    if (b[0] > a[0]) f = (a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0])) / (zh.length || 1);
+  }
   const Z = zh.length, idx = []; let fill = null; LAY_FILL.lastIndex = 0;
-  if (LAY_FILL.test(zh)) { fill = new Uint8Array(Z); zh.replace(LAY_FILL, (m, o) => { fill.fill(1, o, o + m.length); return m; }); for (let j = 0; j < Z; j++) if (!fill[j]) idx.push(j); }
+  if (!(anc && anc.length) && LAY_FILL.test(zh)) { fill = new Uint8Array(Z); zh.replace(LAY_FILL, (m, o) => { fill.fill(1, o, o + m.length); return m; }); for (let j = 0; j < Z; j++) if (!fill[j]) idx.push(j); }
   const at = fill ? (idx.length ? (f <= 0 ? 0 : f >= 1 ? Z : idx[Math.min(idx.length - 1, Math.round(f * idx.length))]) : Math.round(f * Z)) : Math.round(f * Z); if (at <= 1) return 0; if (at >= Z - 1) return Z;
   const win = Math.max(2, Math.round(Math.min(Z * 0.12, lim == null ? 1e9 : lim))); let best = -1, bd = 1e9;
   for (let j = Math.max(1, at - win); j <= Math.min(Z - 1, at + win); j++) if (/[。！？；：，、.!?;,）)」』]/.test(zh[j - 1]) && !/[\]）)」』]/.test(zh[j]) && Math.abs(j - at) < bd) { bd = Math.abs(j - at); best = j; }
@@ -3178,8 +3205,8 @@ class Component extends DCLogic {
     const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
       // 切點只算一次：相鄰兩塊共用同一個切點；找標點的範圍不超過較短那塊的四成（短短的標題不會吃掉一大截）
-      const zh = cur.paras[k].zh || '', Z = zh.length, len = m => Math.max(0, m.e - m.s) * Z;
-      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : layCut(zh, m.s, len(m) * 0.4); m.ce = layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4); if (m.ce < m.cs) m.ce = m.cs; }); });
+      const zh = cur.paras[k].zh || '', Z = zh.length, anc = layAnchors(cur.paras[k].en, zh), tol = 3 / Math.max(1, pn[k].length), len = m => Math.max(0, m.e - m.s) * Z;
+      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (m.ce < m.cs) m.ce = m.cs; }); });
     h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage,.ly-tbc,.ly-tbbtn').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
     const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
     const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: 'var(--card)', dark: false }; };
