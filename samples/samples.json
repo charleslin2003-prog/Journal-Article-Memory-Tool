@@ -2,6 +2,189 @@
  "samples": [
   {
    "v": 1,
+   "pages": 2,
+   "pdf": "two-column-table.pdf",
+   "note": {
+    "para": 20,
+    "text": "看這裡：第 2 頁的表 1，列名應該一列一個、對齊右邊原本的數字；第 1 頁左下的 2.1. 小標題應該是「可解釋的建成環境特徵」，2.1.1. 的標題自己一行。修正前，表格的列名擠成一團、數字移位，2.1. 顯示成別段句子裡的一截小字。"
+   },
+   "paper": {
+    "id": "smp-table2",
+    "title": "範本 10：兩欄的表格擠成一團（PR 36）",
+    "authors": "Moorthy S, Chen Z, Zhang T, Ponnana SR, Sirasapalli SK, Shivanantham K, Khraishah H, Dazard JE, Al-Kindi SG, Deo SV, Rajagopalan S",
+    "journal": "Science of the Total Environment",
+    "year": "2025",
+    "doi": "10.1016/j.scitotenv.2025.179596",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "tbz": {
+     "Characteristic": "特徵",
+     "Age": "年齡",
+     "Gender": "性別",
+     "Female": "女性",
+     "Male": "男性",
+     "Urban": "都市",
+     "Obesity": "肥胖",
+     "Smokers": "吸菸者",
+     "Diabetes": "糖尿病",
+     "CKD": "CKD",
+     "CAD": "CAD",
+     "CeVD": "CeVD",
+     "PAD": "PAD",
+     "Race": "種族",
+     "White": "白人",
+     "Black": "黑人",
+     "Asian": "亞裔",
+     "Others": "其他",
+     "SBP (mmHg)": "SBP (mmHg)",
+     "EGFR (ml/min/m2)": "eGFR (ml/min/m2)",
+     "LDL (mg/dL)": "LDL (mg/dL)",
+     "Event": "事件",
+     "No Event": "無事件",
+     "MACE Event": "MACE 事件",
+     "Non-CV Mortality": "非心血管死亡",
+     "2.1. Interpretable built environment features": "2.1. 可解釋的建成環境特徵",
+     "2.2. Statistical analysis": "2.2. 統計分析"
+    },
+    "paras": [
+     {
+      "en": "Question: Can AI-extracted interpretable built environment features predict major adverse cardiovascular events (MACE) in a national veteran population?",
+      "zh": "問題：人工智慧（AI）擷取之可解釋性建築環境特徵，是否能預測全國退伍軍人族群的主要心血管不良事件（major adverse cardiovascular events, MACE）？",
+      "pg": 1
+     },
+     {
+      "en": "Importance: The relationship between built environment features and major adverse cardiovascular events (MACE) in patients with atherosclerotic cardiovascular disease (ASCVD) remains understudied. Our study aims to discover what specific built environmental features influence cardiovascular mortality.",
+      "zh": "重要性：在動脈粥狀硬化心血管疾病（atherosclerotic cardiovascular disease, ASCVD）患者中，建築環境特徵與主要不良心血管事件（major adverse cardiovascular events, MACE）之間的關聯仍缺乏充分研究。本研究旨在探討哪些具體的建築環境特徵會影響心血管死亡率。",
+      "pg": 1
+     },
+     {
+      "en": "Design: Retrospective cohort study of US Veterans (2016–2021) (98 % male, 86 % white) with stable ASCVD (coronary artery disease, cerebrovascular disease, or peripheral artery disease).",
+      "zh": "研究設計：針對罹患穩定型動脈粥狀硬化心血管疾病（atherosclerotic cardiovascular disease, ASCVD；包含冠狀動脈疾病、腦血管疾病或周邊動脈疾病）之美國退伍軍人（US Veterans，2016–2021年；98% 男性，86% 白人）進行的回溯性世代研究（retrospective cohort study）。",
+      "pg": 1
+     },
+     {
+      "en": "Exposures: Built environment features were assessed using 164 million Google Street View images (2019) sampled every 50 m across the US. Eleven features, including greenery, sidewalks, and non-single-family homes, were analyzed as the percentage of images containing each element. These were summarized at the census tract level and linked to participant healthcare data via residential addresses.",
+      "zh": "暴露評估：建成環境（built environment）特徵係利用在全美每隔50公尺採樣的1.64億張Google街景（Google Street View）影像（2019年）進行評估。共分析了包含綠化（greenery）、人行道（sidewalks）及非單戶住宅（non-single-family homes）等11項特徵，計算各元素在影像中所佔的百分比。這些特徵在人口普查統計區（census tract）層級進行彙整，並透過居住地址連結至參與者的醫療照護資料。",
+      "pg": 1
+     },
+     {
+      "en": "Outcome: The primary outcome was first MACE occurrence (non-fatal myocardial infarction, non-fatal stroke, or cardiovascular mortality). Associations were analyzed using multivariable Fine Gray models, adjusting for demographics, clinical factors, the social deprivation index, and competing risks.",
+      "zh": "預後結果：主要預後結果為首次發生主要心血管不良事件（major adverse cardiovascular events, MACE；包含非致命性心肌梗塞、非致命性中風或心血管死亡）。關聯性分析採用多變項Fine-Gray模型（multivariable Fine-Gray models），並校正人口學特徵、臨床因素、社會剝奪指數（social deprivation index, SDI）及競爭風險（competing risks）。",
+      "pg": 1
+     },
+     {
+      "en": "Results: Over a 4-year median follow-up, features associated with increased MACE risk included greenery (subHR: 1.054, 95 % CI: 1.047–1.061), single-lane roads (subHR: 1.059, 95 % CI: 1.054–1.065), sidewalks (subHR: 1.023, 95 % CI: 1.020–1.026), crosswalks (subHR: 1.062, 95 % CI: 1.040–1.083), non-single-family homes (subHR: 1.088, 95 % CI: 1.083–1.094), and two or more cars (subHR: 1.013, 95 % CI: 1.006–1.019). Features linked to lower MACE risk included old buildings (subHR: 0.976, 95 % CI: 0.971–0.982) and visible wiring (subHR: 0.972, 95 % CI: 0.967–0.976).",
+      "zh": "研究結果：在4年的中位數追蹤期間，與MACE風險增加相關的特徵包括綠化（次分布危險比［subdistribution hazard ratio, subHR］：1.054，95% 信賴區間［confidence interval, CI］：1.047–1.061）、單線道（single-lane roads）（subHR：1.059，95% CI：1.054–1.065）、人行道（subHR：1.023，95% CI：1.020–1.026）、行人穿越道（crosswalks）（subHR：1.062，95% CI：1.040–1.083）、非單戶住宅（subHR：1.088，95% CI：1.083–1.094）以及兩輛以上的汽車（subHR：1.013，95% CI：1.006–1.019）。與較低MACE風險相關的特徵則包括老舊建築（old buildings）（subHR：0.976，95% CI：0.971–0.982）以及外露電線（visible wiring）（subHR：0.972，95% CI：0.967–0.976）。",
+      "pg": 1
+     },
+     {
+      "en": "Conclusions: Built environment features influence MACE risk in US Veterans with ASCVD, emphasizing the role of the exposome in cardiovascular health.",
+      "zh": "結論：建成環境特徵會影響罹患ASCVD之美國退伍軍人的MACE風險，突顯了暴露體（exposome）在心血管健康中的重要角色。",
+      "pg": 1
+     },
+     {
+      "en": "Cardiovascular disease (CVD) is the leading cause of death each year in the United States contributing to over 900,000 deaths in 2021. Furthermore, CVD poses significant social and economic burdens accumulating 422 million dollars in total costs (AHA, 2024). Traditional risk factors such as hypertension, hyperlipidemia, diabetes, physical inactivity, and poor dietary habits have long been established as major contributors to the development and outcome of people with CVD (Lloyd-Jones et al., 2022). However, apart from these traditional patient-level factors, external factors such as air pollution, green space, tree canopy coverage, as well as neighborhood characteristics comprising the built environment are increasingly being recognized as equally important in keeping society healthy.",
+      "zh": "心血管疾病（cardiovascular disease, CVD）是美國每年最主要的死因，在2021年造成超過90萬人死亡。此外，CVD帶來了顯著的社會與經濟負擔，累積總成本達4.22億美元 (AHA, 2024)。長期以來，高血壓、高血脂、糖尿病、缺乏身體活動以及不良飲食習慣等傳統危險因子，已被確立為CVD病患疾病發展與預後的主要促成因素 (Lloyd-Jones et al., 2022)。然而，除了這些傳統的病患層次因素外，空氣污染、綠地、樹冠覆蓋率，以及構成建成環境（built environment）的社區特徵等外部因素，在維持社會健康方面也日益被視為同等重要。",
+      "pg": 1
+     },
+     {
+      "en": "Recent advancements in sensor technologies and computational methodologies have enabled researchers to quantify built environment features with unprecedented accuracy. Geospatial data sources, such as satellite imagery, street-level views, and location-based services (LBS), combined with machine learning and computer vision techniques, now allow for the systematic evaluation of neighborhood attributes, including proximity to healthy dining options, grocery stores, and urban green spaces. These methods provide high-resolution insights, both spatial and temporal, into how neighborhood characteristics influence cardiovascular outcomes, offering significant potential for targeted urban planning and public health strategies (Chen et al., 2024).",
+      "zh": "感測器技術與計算方法學的最新進展，使研究人員能夠以前所未有的精準度量化建成環境特徵。地理空間資料來源（例如衛星影像、街景視圖與適地性服務〔location-based services, LBS〕）結合機器學習與電腦視覺技術，現在已能系統性評估社區屬性，包括與健康飲食選擇、雜貨店及都市綠地的鄰近性。這些方法在空間與時間層面上皆提供了高解析度的深入見解，闡明社區特徵如何影響心血管結果，並為具針對性的都市規劃與公共衛生策略提供了巨大潛力 (Chen et al., 2024)。",
+      "pg": 1
+     },
+     {
+      "en": "It is well known that, compared to the general population, US Veterans have higher rates of CVD risk factors, including obesity, diabetes, and hypertension. Hence, understanding the association between the built environment and CVD outcomes is especially important in this high-risk cohort. Therefore, our study sought to test the hypothesis that census tract-level.",
+      "zh": "眾所周知，相較於一般族群，美國退伍軍人的CVD危險因子（包括肥胖、糖尿病與高血壓）盛行率更高。因此，深入了解建成環境與CVD預後之間的關聯，在此高風險世代中尤為關鍵。有鑑於此，本研究旨在檢驗以下假說：人口普查區層級（census tract-level）。",
+      "pg": 1
+     },
+     {
+      "en": "derived interpretable built environment characteristics influence major adverse cardiovascular events (MACE) in a national cohort of US Veterans with established stable atherosclerotic cardiovascular disease (ASCVD).",
+      "zh": "所衍生之具可解釋性建成環境特徵，會影響已確立罹患穩定性動脈粥狀硬化性心血管疾病（atherosclerotic cardiovascular disease, ASCVD）之全美退伍軍人世代的主要心血管不良事件（major adverse cardiovascular events, MACE）。",
+      "pg": 1
+     },
+     {
+      "en": "Street View data were collected in November 2019 via the Google Street View API, sampling over 164 million images spaced 50 m apart across U.S. roads. Each location included four 640 × 640 pixel images (0◦, 90◦, 180◦, 270◦) for comprehensive coverage. ImageNet-pretrained Convolutional Neural Networks (ConvNets) were fine-tuned on these images to classify built environment features (Fig. 1). Neighborhood environment characteristics were quantified using 11 interpretable built environment features, including urban development, walkability, and physical disorder. These features included the percent of images with chain linked fencing, percent of images with a crosswalk, percent of greenery (images where street trees and landscaping comprised at least 30 % of image), percent of images with any building that was not a single family home, old/dilapidated buildings, percent of images with a sidewalk, percent of images with street signs, percent of images with any streetlights, percent of images with 2 or more cars, percent of images with visible utility wires overhead, and percent of images with a single lane road (This feature includes 1 way streets as well as 2-way single track roads). The eFigures 1–7 in the Supplemental section 1 provide the distribution of these features at the census tract level in the US. Each interpretable built environment feature was categorized into quintile for each respective map legend.",
+      "zh": "街景資料於2019年11月透過Google街景API（Google Street View API）收集，橫跨全美道路以50公尺間隔採樣了超過1.64億張影像。每個地點均包含四張640 × 640像素的影像（0◦、90◦、180◦、270◦）以達到全面覆蓋。在這些影像上微調經ImageNet預訓練的卷積神經網路（Convolutional Neural Networks, ConvNets），以分類建成環境特徵 (Fig. 1)。社區環境特徵使用11項具可解釋性的建成環境特徵進行量化，涵蓋都市發展、適步性（walkability）及物質失序（physical disorder）。這些特徵包括：含有鐵絲網圍欄的影像百分比、含有行人穿越道的影像百分比、綠化百分比（行道樹與景觀綠化佔影像至少30%的影像）、含有非單棟住宅建築的影像百分比、老舊／殘破建築、含有人行道的影像百分比、含有道路標誌的影像百分比、含有任何路燈的影像百分比、含有2輛或以上汽車的影像百分比、頭頂上方有可見公用電線的影像百分比，以及含有單線道路的影像百分比（此特徵包括單行道以及雙向單線道）。補充資料第1節中的電子附圖1–7（eFigures 1–7）提供了這些特徵在全美人口普查區層級的分佈情形。每項具可解釋性的建成環境特徵均在其各自的地圖圖例中分類為五分位數。",
+      "pg": 1
+     },
+     {
+      "en": "The fine-tuning process utilized a dataset of 18,700 manually annotated images (December 2016–February 2017), ensuring geographic and demographic diversity, with inter-rater agreement >85 %. Images were resized to 224 × 224 pixels and processed using VGG-19 in TensorFlow. Models achieved high accuracy (e.g., 97.2 % for crosswalks, 88.7 % for street greenness) (Nguyen et al., 2021). Features were aggregated at the census tract level (66,545 tracts total), linking physical environments to health outcomes, such as cardiometabolic disease prevalence in urban areas. The supplemental section contains eFigures 1–7 which are maps displaying the magnitude of the respective features. Correlation between built environmental features and between these features and baseline demographic information was observed as weak or moderate (Supplemental section 2).",
+      "zh": "微調過程（fine-tuning）利用了包含 18,700 張人工標註影像（2016 年 12 月至 2017 年 2 月）的資料集，確保了地理與人口統計學的多樣性，且評分者間信度（inter-rater agreement）>85%。影像被調整為 224 × 224 像素，並在 TensorFlow 中使用 VGG-19 進行處理。模型達到了高準確度（例如，行人穿越道為 97.2%，街道綠化度為 88.7%）(Nguyen et al., 2021)。各項特徵在人口普查區（census tract）層級進行彙整（共計 66,545 個普查區），將實體環境與健康結果（例如都市地區的心臟代謝疾病盛行率）連結起來。補充資料部分包含電子附圖（eFigures）1–7，為顯示各特徵強度的地圖。建成環境特徵之間，以及這些特徵與基線人口統計資訊之間的相關性經觀察為弱或中等程度（補充資料第 2 節）。",
+      "pg": 1
+     },
+     {
+      "en": "2.1.1. Overview of the study cohort A cohort of US Veterans that received outpatient care for established ASCVD [coronary artery disease (CAD), cerebrovascular disease (CeVD), or peripheral artery disease (PAD)] at VA medical centers nationwide (January 1, 2016, through December 31, 2021) were identified (n = 1,804,286; eFigure 8). Patients were only selected if ASCVD, as defined by the International Classification of Disease (ICD) 10th edition codes, was the primary reason for their outpatient visit. The date of their first outpatient visit during the whole study period was defined as their index date, and the census tract they belonged to obtained from the residential address listed at their index visit. From these patients, those with missing census tract linkage (n = 163,068) were excluded. A further 872 patients were excluded as their vital status was unknown during the study period. This left a total of 1,640,346 patients available to be merged with built environment features.",
+      "zh": "2.1.1. 研究世代概述\n納入在全美退伍軍人事務部（VA）醫療中心因已確立的動脈粥狀硬化性心血管疾病（atherosclerotic cardiovascular disease, ASCVD）［冠狀動脈疾病（coronary artery disease, CAD）、腦血管疾病（cerebrovascular disease, CeVD）或周邊動脈疾病（peripheral artery disease, PAD）］接受門診照護的美國退伍軍人世代（2016年1月1日至2021年12月31日）（n = 1,804,286；eFigure 8）。僅在依據國際疾病分類第十版（International Classification of Disease, 10th edition, ICD-10）代碼定義的 ASCVD 為其門診就醫的主要原因時，才選納患者。他們在整個研究期間首次門診就醫的日期被定義為其指標日期（index date），其所屬的人口普查區（census tract）則由指標就醫時登記的居住地址取得。從這些患者中，排除了缺少人口普查區串連資料者（n = 163,068）。另有 872 名患者因在研究期間存活狀態（vital status）不明而被排除。這使得共有 1,640,346 名患者可用於與建成環境（built environment）特徵合併。",
+      "pg": 1
+     },
+     {
+      "en": "The final study cohort of 777,990 patients with complete information were obtained after linkage to their census-tract derived interpretable built environment features (Supplemental section 1; eFigure 8). Demographic information [age at index visit, gender, self-reported race (White, Black, Others), and ethnicity (Hispanic, non-Hispanic)], and clinical characteristics (presence of type 2 diabetes (T2D), chronic kidney disease (CKD) (estimated glomerular filtration rate glomerular filtration rate (<60 ml/min/m2 ), obesity (body mass index >30 kg/m2 ), Heart Failure (HF), LDL (mg/dL), eGFR (ml/min/m2), and smoking status (current smoker, currently not a smoker) were also collected (Table 1). The RUCA (Rural-Urban Commuting Area Codes) standards were used to group Veterans into rural or urban based on their residential census tracts.",
+      "zh": "在與源自人口普查區的可解釋建成環境特徵串聯後，獲得了包含 777,990 名完整資訊病患的最終研究世代（補充章節 1；附圖 8 [eFigure 8]）。人口統計學資訊［指標就診年齡 (age at index visit)、性別、自述種族（白人、黑人、其他）及族裔（西語裔、非西語裔）］，以及臨床特徵（是否存在第 2 型糖尿病 (type 2 diabetes, T2D)、慢性腎臟病 (chronic kidney disease, CKD)（預估腎絲球過濾率 [estimated glomerular filtration rate] <60 ml/min/m2）、肥胖（身體質量指數 [body mass index] >30 kg/m2）、心臟衰竭 (heart failure, HF)、低密度脂蛋白 [LDL] (mg/dL)、預估腎絲球過濾率 (eGFR) (ml/min/m2) 以及吸菸狀態（目前吸菸、目前不吸菸））亦一併被收集（表 1）。研究採用城鄉通勤區域代碼（RUCA，Rural-Urban Commuting Area Codes）標準，依據退伍軍人的居住人口普查區將其分為鄉村或城市。",
+      "pg": 2
+     },
+     {
+      "en": "Additionally, the social deprivation index (SDI), a publicly available reliable measure of the social determinants of health (SDoH) was obtained at the census-tract level and linked to the above patient-level information. The SDI (2018) is a composite measure of seven representative features of the SDoH (percent living in poverty, percent with <12 years of education, percent single-parent households, the percentage living in rented housing units, the percentage living in the overcrowded housing unit, percent of households without a car, and percentage non-employed adults under 65 years of age) obtained from the American Community Survey (2014–2018) (Robert Graham Center, 2018). The SDI score is reported as a summary integer between 0 and 100 with a higher score indicating a lower SDoH. For our analysis, patients were grouped into quartiles (Group 1: 0–25, Group II: 26–50, Group III: 51–75, Group IV: 76–100) based on their census-tract derived SDI.",
+      "zh": "此外，在人口普查區層級取得了社會匱乏指數（social deprivation index, SDI）——這項公開可用且可靠的健康社會決定因素（social determinants of health, SDoH）衡量指標，並將其與上述病患層級的資訊進行串聯。SDI（2018）是一項綜合指標，包含取自美國社區調查（American Community Survey, 2014–2018）的七項 SDoH 代表性特徵（生活在貧困中的人口百分比、受教育年數 <12 年的人口百分比、單親家庭百分比、居住在租賃住宅單位的百分比、居住在過度擁擠住宅單位的百分比、無車家庭百分比，以及 65 歲以下未就業成年人百分比）(Robert Graham Center, 2018)。SDI 分數以 0 到 100 之間的綜合整數呈現，分數越高表示 SDoH 狀況越差。在我們的分析中，患者根據其源自人口普查區的 SDI 被分為四分位數組（第 1 組：0–25，第 2 組：26–50，第 3 組：51–75，第 4 組：76–100）。",
+      "pg": 2
+     },
+     {
+      "en": "Patients were studied for a median follow-up of 4.33 years (maximum: 6.33 years) with vital status data available up to May 30, 2022, at which time patients were censored from the study. The studied endpoint was MACE using a time-to-event framework. MACE was defined as a composite of the first inpatient admission for myocardial infarction (MI), first inpatient admission for stroke, or cardiovascular mortality. The inpatient admission for MI and stroke were considered only if they were the primary cause in their admission or discharge notes. Data regarding admissions at all VA centers nationally was queried; additionally, US Veterans who were admitted at non-VA hospitals and had their care paid for by the VA were also identified. Cardiovascular mortality was defined using ICD 10th version codes listed in",
+      "zh": "患者的中位數追蹤時間為 4.33 年（最長：6.33 年），存活狀態資料可取得至 2022 年 5 月 30 日，此時患者於研究中設限（censored）。所研究的終點是以時間至事件（time-to-event）架構評估的 MACE。MACE 定義為首次因心肌梗塞（myocardial infarction, MI）住院、首次因中風住院或心血管死亡的複合結局。因 MI 和中風住院僅在其為入院或出院病歷摘要中的主要原因時才予以計入。查詢了全美所有 VA 中心的住院資料；此外，亦識別出在非 VA 醫院住院且醫療費用由 VA 支付的美國退伍軍人。心血管死亡是使用列於",
+      "pg": 2
+     },
+     {
+      "en": "the primary column for the cause of death and all those that died but did not have a cardiovascular cause listed were defined as having experienced a non-cardiovascular mortality.",
+      "zh": "死因主要欄位中的 ICD 第十版代碼來定義，而所有死亡但未列出心血管死因者，均被定義為經歷了非心血管死亡。",
+      "pg": 2
+     },
+     {
+      "en": "Continuous and categorical variables were reported using mean (standard deviation) and counts (percentages) respectively. To study the association between our primary exposures (11 interpretable built environment features) and MACE, competing risk Fine Gray models were fitted (Austin et al., 2016; Wolbers et al., 2014; Austin and Fine,",
+      "zh": "連續變數與類別變數分別以平均值（標準差，standard deviation）與計數（百分比）呈現。為探討主要暴露變數（11 項可解釋的建築環境特徵 [built environment features]）與 MACE 之間的關聯，本研究配適了競爭風險 Fine-Gray 模型（competing risk Fine-Gray models）(Austin et al., 2016; Wolbers et al., 2014; Austin and Fine,",
+      "pg": 2
+     },
+     {
+      "en": "Fig. 1. This figure presents a simplified pictorial representation of the approach to obtain built environmental features from Google Street view images.",
+      "zh": "圖 1. 本圖呈現從 Google 街景影像（Google Street View images）獲取建築環境特徵方法的簡化示意圖。",
+      "pg": 2
+     },
+     {
+      "en": "Table 1 Baseline Cohort Characteristics: Mean (SD) are displayed for continuous characteristics as well as N (%) for categorical characteristics.",
+      "zh": "表 1 基線世代特徵：連續特徵以平均值（SD）呈現，類別特徵則以 N（%）呈現。",
+      "pg": 2
+     },
+     {
+      "en": "Gender Female Male Urban Obesity Smokers Diabetes HF CKD CAD CeVD PAD",
+      "zh": "性別 女性 男性 都市 肥胖 吸菸者 糖尿病 HF CKD CAD CeVD PAD",
+      "pg": 2
+     },
+     {
+      "en": "16,465 (2.1 %) 761,525 (98 %) 515,899 (66 %) 221,291 (28 %) 186,432 (24 %) 396,144 (51 %) 202,083 (26 %) 243,892 (31 %) 633,463 (81 %) 253,923 (33 %) 308,259 (40 %) Race White Black Asian Others SBP (mmHg) EGFR (ml/min/m2 ) LDL (mg/dL)",
+      "zh": "16,465（2.1%） 761,525（98%） 515,899（66%） 221,291（28%） 186,432（24%） 396,144（51%） 202,083（26%） 243,892（31%） 633,463（81%） 253,923（33%） 308,259（40%） 種族 白人 黑人 亞裔 其他 SBP（mmHg） EGFR（ml/min/m2） LDL（mg/dL）",
+      "pg": 2
+     },
+     {
+      "en": "667,797 (86 %) 94,623 (12 %) 3852 (0.5 %) 11,718 (1.5 %) 132.67 (18.72) 67.67 (22.1) 114.12 (36.12) Event No Event MACE Event Non-CV Mortality",
+      "zh": "667,797（86%） 94,623（12%） 3852（0.5%） 11,718（1.5%） 132.67（18.72） 67.67（22.1） 114.12（36.12） 事件 無事件 MACE事件 非心血管死亡",
+      "pg": 2
+     },
+     {
+      "en": "550,730 (71 %) 160,262 (21 %) 66,998 (8.6 %) 2017). Fine Gray models are an extension of the cause-specific semiparametric Cox proportional hazard models where coefficients for each model variable for the event of interest (which was MACE in our study) are obtained adjusting for the occurrence of a competing event which may preclude the primary endpoint from occurring (which was noncardiovascular mortality in our study). The Fine Gray models provide covariate estimates after accounting for the occurrence of the competing event; these models are better than Cox models in determining the relative hazard when the occurrence rate of the competing event is high. As our cohort has established ASCVD, high rates of multi-morbidity, and are older, the Fine Gray models were selected to calculate the relative risk of MACE for each interpretable built environment feature.",
+      "zh": "550,730（71%） 160,262（21%） 66,998（8.6%） 2017）。Fine-Gray 模型（Fine Gray models）為特定原因半參數 Cox 比例風險模型（cause-specific semiparametric Cox proportional hazard models）的延伸，其針對感興趣事件（本研究中為 MACE）之各模型變項係數，是在校正可能妨礙主要終點（primary endpoint）發生的競爭事件（competing event，本研究中為非心血管死亡）之發生後所得。Fine-Gray 模型在考量競爭事件的發生後提供共變量估計值；當競爭事件的發生率較高時，此類模型在判定相對風險方面優於 Cox 模型。由於本研究世代已確診 ASCVD、共病率高且年齡較大，因此選用 Fine-Gray 模型來計算各個具可解釋性建成環境特徵對 MACE 的相對風險。",
+      "pg": 2
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
    "pdf": "short-headings.pdf",
    "note": {
     "para": 1,
