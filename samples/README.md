@@ -12,7 +12,7 @@
 
 | 檔案 | 來源 | 授權 |
 | --- | --- | --- |
-| `heading-same-words.pdf`、`keywords-list.pdf` | 自製，文字與數字皆為虛構 | 無限制 |
+| `short-headings.pdf`、`slanted-p-value.pdf`、`heading-same-words.pdf`、`keywords-list.pdf` | 自製，文字與數字皆為虛構 | 無限制 |
 | `tone-and-terms.pdf` | Vanoli et al. 2024, Environ. Int., doi:10.1016/j.envint.2024.109011（第 1 頁） | CC BY 4.0 |
 | `two-column-layout.pdf` | Brown et al. 2025, Eur. J. Prev. Cardiol., doi:10.1093/eurjpc/zwaf165（第 1 頁） | CC BY 4.0 |
 | `missing-paragraphs.pdf`、`table.pdf` | Ma et al. 2026, Environ. Health Perspect., doi:10.1021/EHP.6c00004（第 9、4 頁） | CC BY 4.0 |
