@@ -1800,6 +1800,9 @@ const fp = t => { let h = 2166136261; const s = String(t); for (let i = 0; i < s
 const FPC = new WeakMap();
 const fpOf = p => { let v = FPC.get(p); if (!v) { v = fp(JSON.stringify(p)); FPC.set(p, v); } return v; };
 const SEED_IDS = new Set(SEED.papers.map(p => p.id));
+// 修正範本（samples/）：只在 Vercel 的分支預覽網址自動放進訪客文獻庫，正式網站不會載入。id 一律 smp- 開頭
+const SMP_HOST = (h => /-git-(?!main-)[a-z0-9-]+\.vercel\.app$/.test(h) || /-[a-z0-9]{9}-toya0923\.vercel\.app$/.test(h))(location.hostname);
+const isSmp = id => String(id).startsWith('smp-');
 // 打開資料庫；缺少資料表時升一版補上。ms 之後還沒打開就回報 slow（不代表失敗，連線之後仍可能成功）
 function idbOpen(onSlow, ms, name = IDB_NAME) {
   return new Promise(ok => {
@@ -2107,6 +2110,14 @@ function layAnchors(en, zh) {
   ps.forEach((p, i) => { for (let j = 0; j < i; j++) if (ps[j][1] < p[1] && ps[j][0] < p[0] && L[j] + 1 > L[i]) { L[i] = L[j] + 1; pv[i] = j; } if (top < 0 || L[i] > L[top]) top = i; });
   const out = []; for (let i = top; i >= 0; i = pv[i]) out.unshift(ps[i]);
   return out.map(([e, z]) => [layKey(en.slice(0, e)).length / K, z]);
+}
+// 這一段的開頭或結尾有一小截沒有蓋譯文（「Abstract」這種短標題、黏在段尾的頁尾期刊名）：只略過譯文裡對應的那幾個字，不要連正文一起略過
+// 對不出來回傳 -1，照原本的方式切
+function layEdge(en, zh, f, tail) {
+  const n = Math.round(f * layKey(en).length); let i = 0; for (let c = 0; i < en.length && c < n; i++) c += layKey(en[i]).length;
+  if (tail) { const t = en.slice(i).trim(), z = zh.trimEnd(); return t.length > 3 && z.endsWith(t) ? z.length - t.length : -1; }
+  if (n > 30 || !/^\s*[A-Z]/.test(en) || !/^[\s:.：]*[A-Z]/.test(en.slice(i))) return -1;
+  const m = /^\s*[\u4e00-\u9fff]{2,8}(?:\s*[:：]\s*|\s+)/.exec(zh); return m ? m[0].length : -1;
 }
 function layCut(zh, f, lim, anc, tol) {
   if (anc && anc.length && f > 0 && f < 1) {
@@ -2777,6 +2788,28 @@ class Component extends DCLogic {
     db.onclose = () => { if (this._db !== db) return; this._db = null; clearTimeout(this._recon); this._recon = setTimeout(() => { if (!this._db && !this._vc && this._boot === 'idb') this.reconnect().then(() => this.rehydrate()); }, 300); };
   }
   dropDb() { if (this._db) { try { this._db.close(); } catch (e) {} } this._db = null; }
+  // 預覽網址：把 samples/ 的範本論文與 PDF 放進來並打開第一篇；內容（v）沒變的不重放，刪掉的也不會再跑回來
+  async loadSamples() {
+    let had = {}; try { had = JSON.parse(this.lsGet('lunyi-smp') || '{}') || {}; } catch (e) {}
+    try {
+      const get = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${u} ${r.status}`); return r; };
+      const all = (await (await get('samples/samples.json')).json()).samples, add = all.filter(x => had[x.paper.id] !== x.v);
+      if (!add.length) return;
+      const at = Date.now(), date = new Date(at).toISOString().slice(0, 10);
+      const papers = await Promise.all(add.map(async x => {
+        const blob = new Blob([await (await get('samples/' + x.pdf)).arrayBuffer()], { type: 'application/pdf' });
+        await filePut(x.paper.id, blob);
+        return withMx(fromStore({ ...x.paper, file: { name: x.pdf, size: blob.size, pages: 1, at } }));
+      }));
+      const ids = new Set(papers.map(p => p.id)), nids = new Set(papers.map(p => 'n-' + p.id)), one = papers[0], pj = projOf(one)[0];
+      const notes = add.map(x => ({ id: 'n-' + x.paper.id, paperId: x.paper.id, para: x.note.para, text: x.note.text, date }));
+      this.lsSet('lunyi-intro-seen', '1');
+      this.setState(st => ({ papers: [...papers, ...st.papers.filter(p => !ids.has(p.id))], notes: [...notes, ...st.notes.filter(n => !nids.has(n.id))], projects: [...new Set([pj, ...st.projects])], projOpen: { [pj]: true },
+        intro: false, sel: one.id, selPara: null, folder: '全部', layout: 'reader', tab: 'note', pdfOn: true, pdfLay: true, layOrig: true }));
+      this.lsSet('lunyi-smp', JSON.stringify({ ...had, ...Object.fromEntries(add.map(x => [x.paper.id, x.v])) }));
+      this.toast(`這是預覽網址：左邊「${pj}」有 ${all.length} 篇範本，每篇右邊的筆記寫著要看哪裡`, '', 12000);
+    } catch (e) { console.warn('samples', e); this.toast('範本沒有載入成功，重新整理再試一次', '', 9000); }
+  }
   bootDone(mode, d, { late = null, lost = false, migr = null, synced = null } = {}) {
     if (this._boot === 'down') return;
     this._boot = mode;
@@ -2811,7 +2844,8 @@ class Component extends DCLogic {
     if (this._boot === 'idb') { this.applyPending(); if (late) this.mergeLate(late); }
     if (lost) this.toast('這台瀏覽器裡的文獻庫資料不見了（可能被瀏覽器清掉）。開啟了自動同步的話會從雲端下載；也可以到「設定 → 同步與備份」匯入 JSON 備份。', '', 12000);
     const fresh = this._firstVisit && !hadLib && !lost && !!this.gClient() && !this.provider() && !this.syncOn() && !!this.lsGet('lunyi-login-seen');
-    if (fresh && !this.state.gUser) this.setState({ showLogin: true });
+    if (SMP_HOST && !LIB_ACCT && !this.syncOn()) this.loadSamples();
+    else if (fresh && !this.state.gUser) this.setState({ showLogin: true });
     // 剛換過文獻庫（登入、登出、換帳號）：說明現在開的是誰的
     const sw = this.takeSwitch();
     if (sw && sw.msg) this.toast(sw.msg, '', 6000);
@@ -3206,7 +3240,8 @@ class Component extends DCLogic {
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
       // 切點只算一次：相鄰兩塊共用同一個切點；找標點的範圍不超過較短那塊的四成（短短的標題不會吃掉一大截）
       const zh = cur.paras[k].zh || '', Z = zh.length, anc = layAnchors(cur.paras[k].en, zh), tol = 3 / Math.max(1, pn[k].length), len = m => Math.max(0, m.e - m.s) * Z;
-      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (m.ce < m.cs) m.ce = m.cs; }); });
+      const en = cur.paras[k].en, h0 = zh && ms[0].s > 0 ? layEdge(en, zh, ms[0].s) : -1, t1 = zh && ms[ms.length - 1].e < 1 ? layEdge(en, zh, ms[ms.length - 1].e, true) : -1;
+      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : h0 >= 0 ? h0 : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = j + 1 === ms.length && t1 >= 0 ? t1 : layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (m.ce < m.cs) m.ce = m.cs; }); });
     h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage,.ly-tbc,.ly-tbbtn').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
     const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
     const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: 'var(--card)', dark: false }; };
@@ -3987,7 +4022,7 @@ class Component extends DCLogic {
     try { return libFrom(await idbRead(db)); } catch (e) { return null; } finally { db.close(); }
   }
   // 訪客文獻庫裡自己加的、這個帳號還沒有的論文（示範論文不算）
-  guestExtra(g) { const have = new Set(this.state.papers.map(p => p.id)); return g ? g.papers.filter(p => p && !SEED_IDS.has(String(p.id)) && !have.has(String(p.id))) : []; }
+  guestExtra(g) { const have = new Set(this.state.papers.map(p => p.id)); return g ? g.papers.filter(p => p && !SEED_IDS.has(String(p.id)) && !isSmp(p.id) && !have.has(String(p.id))) : []; }
   // 帳號的文獻庫第一次在這台電腦開啟：問要不要把訪客文獻庫的論文複製過來
   async offerGuest() {
     const n = this.guestExtra(await this.readGuest()).length;

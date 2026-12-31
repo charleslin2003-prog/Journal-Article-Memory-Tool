@@ -1,0 +1,480 @@
+{
+ "samples": [
+  {
+   "v": 1,
+   "pdf": "keywords-list.pdf",
+   "note": {
+    "para": 3,
+    "text": "看這裡：六個關鍵詞的譯文應該全部留在 Keywords 底下，橫線下面的內文從「在大城市中」開始。修正前，後半串關鍵詞會跑到內文第一行。這一頁是仿照原論文版面自己寫的，因為原論文沒有開放授權，不能放上公開網址。"
+   },
+   "paper": {
+    "id": "smp-keywords",
+    "title": "範本 1：關鍵詞跑進內文（PR 33）",
+    "authors": "論憶測試頁",
+    "journal": "自製範本",
+    "year": "2026",
+    "doi": "",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "Road traffic noise and cardiometabolic health: a layout sample",
+      "zh": "道路交通噪音與心血管代謝健康：版面範本",
+      "pg": 1
+     },
+     {
+      "en": "Sample page written for testing. Not a real article; the numbers are invented.",
+      "zh": "為了測試而寫的範本頁面，不是真實論文；數字皆為虛構。",
+      "pg": 1
+     },
+     {
+      "en": "Abstract Road traffic noise is a common exposure in cities, yet its long-term health effects are often discussed separately from those of air pollution. This page was written to test how a translation is laid out on top of a printed article. It describes an imaginary cohort of 1,250 adults followed for 8.5 years. Residents of louder streets reported poorer sleep, and the difference was larger among people who also lived far from a park.",
+      "zh": "摘要 道路交通噪音是城市中常見的暴露，但其長期健康影響往往與空氣污染的影響分開討論。本頁是為了測試譯文如何排在印刷文章上而寫，描述一個虛構的世代：1,250 名成年人，追蹤 8.5 年。住在較吵街道的居民自述睡眠較差，而在同時住得離公園較遠的人當中，這項差異更大。",
+      "pg": 1
+     },
+     {
+      "en": "Keywords noise exposure; cardiometabolic; cardiovascular diseases; sleep quality; exposome; green space In large cities, about 40% of residents live beside a road that carries heavy traffic at night, and in the imaginary cohort this share reached 52% in 2021. Noise at night shortens deep sleep, and poor sleep in turn is linked with higher blood pressure. People on the loudest streets slept 38 minutes less than those on the quietest streets, compared with 12 minutes less for shift work, which shows why noise deserves attention as an urban risk factor. In 2022 the total cost of noise barriers in the sample city was $75 million, equal to 0.3% of its annual budget.",
+      "zh": "關鍵詞 噪音暴露（noise exposure）；心血管代謝（cardiometabolic）；心血管疾病（cardiovascular diseases）；睡眠品質（sleep quality）；暴露體（exposome）；綠地（green space）。在大城市中，約 40% 的居民住在夜間車流繁忙的道路旁，而在這個虛構的世代中，2021 年這個比例達到 52%。夜間噪音會縮短深層睡眠，而睡眠不佳又與血壓較高有關。住在最吵街道的人比住在最安靜街道的人少睡 38 分鐘，相較之下輪班工作為少睡 12 分鐘，這說明了為何噪音作為都市風險因子（risk factor）值得關注。2022 年，範本城市的隔音牆總成本為 7,500 萬美元，相當於其年度預算的 0.3%。",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "tone-and-terms.pdf",
+   "note": {
+    "para": 4,
+    "text": "看這裡：原文 has been suggested 應該譯成「有研究認為…可能」這種推測語氣，不能譯成肯定句；整頁的 outcome 都應該是「結局」，不會一下「預後」一下「結局」。"
+   },
+   "paper": {
+    "id": "smp-tone",
+    "title": "範本 2：譯文語氣與譯名（PR 32）",
+    "authors": "Vanoli, J. et al.",
+    "journal": "Environ. Int.（CC BY 4.0，節錄單頁）",
+    "year": "2024",
+    "doi": "10.1016/j.envint.2024.109011",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "Association between long-term exposure to low ambient PM2.5 and cardiovascular hospital admissions: A UK Biobank study",
+      "zh": "長期暴露於低濃度環境 PM2.5 與心血管疾病住院之關聯：一項英國人體生物資料庫（UK Biobank）研究",
+      "pg": 1
+     },
+     {
+      "en": "Jacopo Vanolia,b,*, Jennifer K. Quintc, Sanjay Rajagopaland, Massimo Stafoggiae, Sadeer Al-Kindif, Malcolm N. Mistryb,g, Pierre Masselotb, Arturo de la Cruz Libardib, Chris Fook Sheng Ngh, Lina Madaniyazia, Antonio Gasparrinib",
+      "zh": "Jacopo Vanolia,b,*, Jennifer K. Quintc, Sanjay Rajagopaland, Massimo Stafoggiae, Sadeer Al-Kindif, Malcolm N. Mistryb,g, Pierre Masselotb, Arturo de la Cruz Libardib, Chris Fook Sheng Ngh, Lina Madaniyazia, Antonio Gasparrinib",
+      "pg": 1
+     },
+     {
+      "en": "a School of Tropical Medicine and Global Health, Nagasaki University, Nagasaki, Japan b Environment & Health Modelling (EHM) Lab, Department of Public Health Environments and Society, London School of Hygiene & Tropical Medicine, London, UK c School of Public Health, Imperial College London, London, UK d Harrington Heart and Vascular Institute, University Hospitals Cleveland Medical Center, Cleveland, OH 44106, United States e Department of Epidemiology, Lazio Region Health Service ASL ROMA 1, Rome, Italy f Center for Health and Nature, Houston Methodist, Houston, TX, United States g Department of Economics, Ca’ Foscari University of Venice, Venice, Italy h Department of Global Health Policy, Graduate School of Medicine, The University of Tokyo, Tokyo, Japan",
+      "zh": "a 日本長崎長崎大學熱帶醫學暨全球健康學院\nb 英國倫敦倫敦衛生與熱帶醫學院公共衛生環境與社會學系環境與健康建模（Environment & Health Modelling, EHM）實驗室\nc 英國倫敦倫敦帝國學院公共衛生學院\nd 美國俄亥俄州克里夫蘭 44106 大學醫院克利夫蘭醫學中心哈靈頓心臟與血管研究所\ne 義大利羅馬拉齊奧大區衛生服務處 ASL ROMA 1 流行病學科\nf 美國德州休士頓休士頓衛理公會健康與自然中心\ng 義大利威尼斯威尼斯卡佛斯卡里大學經濟學系\nh 日本東京東京大學大學院醫學系研究科全球健康政策學專攻",
+      "pg": 1
+     },
+     {
+      "en": "Air pollution Cardiovascular disease Hospital admissions Long-term",
+      "zh": "空氣污染 心血管疾病 住院 長期",
+      "pg": 1
+     },
+     {
+      "en": "Introduction: A causal link between air pollution exposure and cardiovascular events has been suggested. However fewer studies have investigated the shape of the associations at low levels of air pollution and identified the most important temporal window of exposure. Here we assessed long-term associations between particulate matter < 2.5 μm (PM2.5) at low concentrations and multiple cardiovascular endpoints using the UK Biobank cohort.",
+      "zh": "前言：有研究認為空氣污染暴露與心血管事件之間可能存在因果關聯。然而，較少有研究探討低濃度空氣污染下關聯的曲線形狀，並確定最重要的暴露時間窗（temporal window of exposure）。在此，我們利用英國人體生物資料庫（UK Biobank）世代，評估了低濃度粒徑 < 2.5 μm 懸浮微粒（PM2.5）與多種心血管終點（endpoints）之間的長期關聯。",
+      "pg": 1
+     },
+     {
+      "en": "Methods: Using data on adults (aged > 40) from the UK Biobank cohort, we investigated the associations between 1-year, 3-year and 5-year time-varying averages of PM2.5 and incidence of major adverse cardiovascular events (MACE), myocardial infarction (MI), heart failure, atrial fibrillation and flutter and cardiac arrest. We also investigated outcome subtypes for MI and stroke. Events were defined as hospital inpatient admissions. We fitted Cox proportional hazard regression models applying extensive control for confounding at both individual and area level. Finally, we assessed the shape of the exposure–response functions to assess effects at low levels of exposure.",
+      "zh": "方法：我們使用來自英國人體生物資料庫世代的成年人（年齡 > 40 歲）資料，探討了 1 年、3 年與 5 年時變平均 PM2.5 濃度與主要心血管不良事件（major adverse cardiovascular events, MACE）、心肌梗塞（myocardial infarction, MI）、心臟衰竭（heart failure）、心房顫動與撲動（atrial fibrillation and flutter）以及心搏驟停（cardiac arrest）發生率之間的關聯。我們亦探討了 MI 與中風（stroke）的結局亞型。事件定義為住院收治。我們擬合了 Cox 比例風險迴歸模型（Cox proportional hazard regression models），在個人與區域層級皆廣泛控制混雜因素。最後，我們評估了暴露—反應函數的形狀，以評估低暴露水準下的效應。",
+      "pg": 1
+     },
+     {
+      "en": "Results: We analysed data from 377,736 study participants after exclusion of prevalent subjects. The average follow-up (2006–2021) was 12.9 years. We detected 19,353 cases of MACE, 6,562 of acute MI, 6,278 of heart failure, 1,258 for atrial fibrillation and flutter, and 16,327 for cardiac arrest. Using a 5-year exposure window, we detected positive associations (for 5 μg/m3 increase in PM2.5) for 5-point MACE of [1.12 (95 %CI: 1.00–1.26)], heart failure [1.22 (1.00–1.50)] and cardiac arrest [1.16 (1.03–1.31)]. We did not find any association with acute MI, while non-ST-elevation MI was associated with the 1-year exposure window [1.52 (1.12–2.07)]. The assessment of the shape of the exposure–response relationships suggested that risk is approximately linear for most of the outcomes.",
+      "zh": "結果：排除既有病患後，我們分析了 377,736 名研究參與者的資料。平均追蹤時間（2006–2021 年）為 12.9 年。我們共發現 19,353 例 MACE、6,562 例急性 MI、6,278 例心臟衰竭、1,258 例心房顫動與撲動，以及 16,327 例心搏驟停。使用 5 年暴露時間窗時，我們發現 PM2.5 每增加 5 μg/m3，與 5 點 MACE [1.12 (95 %CI: 1.00–1.26)]、心臟衰竭 [1.22 (1.00–1.50)] 及心搏驟停 [1.16 (1.03–1.31)] 呈正相關。我們未發現與急性 MI 的任何關聯，而無 ST 段上升心肌梗塞（non-ST-elevation MI）則與 1 年暴露時間窗相關 [1.52 (1.12–2.07)]。對暴露—反應關係之形狀的評估顯示可能在多數結局中，風險大致呈線性。",
+      "pg": 1
+     },
+     {
+      "en": "Conclusions: We found positive associations between long-term exposure to PM2.5 and multiple cardiovascular outcomes for different exposure windows. The cardiovascular risk tends to rise even at exposure concentrations below 12–15 μg/m3, indicating high risk below UK national and international thresholds.",
+      "zh": "結論：我們發現，在不同的暴露時間窗下，長期暴露於 PM2.5 與多種心血管結局呈正相關。心血管風險即使在暴露濃度低於 12–15 μg/m3 時仍趨於上升，顯示在英國國家與國際門檻之下仍存在高風險。",
+      "pg": 1
+     },
+     {
+      "en": "E-mail addresses: jacopo.vanoli@lshtm.ac.uk (J. Vanoli), j.quint@imperial.ac.uk (J.K. Quint), sxr647@case.edu (S. Rajagopalan), m.stafoggia@deplazio.it (M. Stafoggia), sal-kindi@houstonmethodist.org (S. Al-Kindi), Malcolm.Mistry@lshtm.ac.uk (M.N. Mistry), Pierre.Masselot@lshtm.ac.uk (P. Masselot), Arturo.dela-Cruz-Libardi@lshtm.ac.uk (A. de la Cruz Libardi), chrisng@m.u-tokyo.ac.jp (C. Fook Sheng Ng), lina.madaniyazi@nagasaki-u.ac.jp (L. Madaniyazi), Antonio. Gasparrini@lshtm.ac.uk (A. Gasparrini).",
+      "zh": "電子郵件地址：jacopo.vanoli@lshtm.ac.uk (J. Vanoli)、j.quint@imperial.ac.uk (J.K. Quint)、sxr647@case.edu (S. Rajagopalan)、m.stafoggia@deplazio.it (M. Stafoggia)、sal-kindi@houstonmethodist.org (S. Al-Kindi)、Malcolm.Mistry@lshtm.ac.uk (M.N. Mistry)、Pierre.Masselot@lshtm.ac.uk (P. Masselot)、Arturo.dela-Cruz-Libardi@lshtm.ac.uk (A. de la Cruz Libardi)、chrisng@m.u-tokyo.ac.jp (C. Fook Sheng Ng)、lina.madaniyazi@nagasaki-u.ac.jp (L. Madaniyazi)、Antonio. Gasparrini@lshtm.ac.uk (A. Gasparrini)。",
+      "pg": 1
+     },
+     {
+      "en": "https://doi.org/10.1016/j.envint.2024.109011 Received 28 May 2024; Received in revised form 22 August 2024; Accepted 12 September 2024 Available online 14 September 2024 0160-4120/© 2024 The Author(s). Published by Elsevier Ltd. This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).",
+      "zh": "https://doi.org/10.1016/j.envint.2024.109011 2024 年 5 月 28 日收件；2024 年 8 月 22 日收到修訂版；2024 年 9 月 12 日接受 2024 年 9 月 14 日線上發表 0160-4120/© 2024 作者群。由 Elsevier Ltd. 出版。本文章為採用 CC BY 授權（http://creativecommons.org/licenses/by/4.0/）的開放獲取文章。",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "two-column-layout.pdf",
+   "note": {
+    "para": 5,
+    "text": "看這裡：左邊的 Aims、Methods 等小標題和右邊的摘要內容應該各在各的位置，譯文不會疊到標題上，也不會錯到隔壁段。"
+   },
+   "paper": {
+    "id": "smp-layout",
+    "title": "範本 3：期刊首頁版型錯位（PR 21）",
+    "authors": "Brown, J. R. G. et al.",
+    "journal": "Eur. J. Prev. Cardiol.（CC BY 4.0，節錄單頁）",
+    "year": "2025",
+    "doi": "10.1093/eurjpc/zwaf165",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "European Journal of Preventive Cardiology (2025) 32, 1903–1912 https://doi.org/10.1093/eurjpc/zwaf165",
+      "zh": "歐洲預防心臟病學期刊（European Journal of Preventive Cardiology）(2025) 32, 1903–1912 https://doi.org/10.1093/eurjpc/zwaf165",
+      "pg": 1
+     },
+     {
+      "en": "Impact of neighbourhood and environmental factors on the risk of incident cardiovascular disease: a systematic review and meta-analysis",
+      "zh": "鄰里與環境因子對新發心血管疾病風險的影響：系統性回顧與統合分析",
+      "pg": 1
+     },
+     {
+      "en": "Jack R.G. Brown1, Paris J. Baptiste1, Hajar Hajmohammadi1, Ramesh Nadarajah2,3,4, Chris P. Gale2,3,4, and Jianhua Wu1*",
+      "zh": "Jack R.G. Brown1, Paris J. Baptiste1, Hajar Hajmohammadi1, Ramesh Nadarajah2,3,4, Chris P. Gale2,3,4, and Jianhua Wu1*",
+      "pg": 1
+     },
+     {
+      "en": "1Centre for Primary Care, Wolfson Institute of Population Health, Queen Mary University of London, London, E1 2AT, UK;2Leeds Institute of Data Analytics, University of Leeds, Leeds, LS2 9NL, UK;3Leeds Institute for Cardiovascular and Metabolic Medicine, University of Leeds, Leeds, LS2 9NL, UK; and4Department of Cardiology, Leeds Teaching Hospitals NHS Trust, Leeds, LS1 3EX, UK Received 15 November 2024; revised 6 January 2025; accepted 22 February 2025; online publish-ahead-of-print 19 March 2025",
+      "zh": "1 英國倫敦瑪麗皇后大學沃夫森人口健康研究所基層照護中心，倫敦 E1 2AT；2 英國里茲大學里茲資料分析研究所，里茲 LS2 9NL；3 英國里茲大學里茲心血管與代謝醫學研究所，里茲 LS2 9NL；4 英國里茲教學醫院 NHS 信託心臟科，里茲 LS1 3EX 2024 年 11 月 15 日收件；2025 年 1 月 6 日修訂；2025 年 2 月 22 日接受；2025 年 3 月 19 日於付印前線上發表",
+      "pg": 1
+     },
+     {
+      "en": "See the editorial comment for this article ‘The heart of the matter: why cardiovascular prevention needs an environmental revolution’, by G. Guida, https://doi.org/10.1093/eurjpc/zwaf238.",
+      "zh": "請參閱本文的編輯評論：G. Guida，「問題的核心：為何心血管預防需要一場環境革命」，https://doi.org/10.1093/eurjpc/zwaf238。",
+      "pg": 1
+     },
+     {
+      "en": "We aimed to study the association of five key neighbourhood exposures in large cohort studies and risk of incident cardiovascular disease (CVD).",
+      "zh": "我們旨在探討大型世代研究中五項關鍵鄰里暴露與新發心血管疾病（cardiovascular disease, CVD）風險之間的關聯。",
+      "pg": 1
+     },
+     {
+      "en": "We conducted a systematic search of MEDLINE, The Cochrane Library, Web of Science, and Embase from database inception to 20th October 2024. Included studies reported both incident (first-time) CVD diagnosis and neighbourhood exposures across five domains: retail environment, health services, physical environment, pollution, and neighbourhood deprivation. A random-effects meta-analysis was performed to estimate pooled risk of CVD across domains. Of 39 studies included in the systematic review, 28 qualified for meta-analysis representing over 41 million people. The most frequently examined exposures were air pollution (n = 17), followed by noise pollution (n = 9), socioeconomic (n = 6), green and blue spaces (n = 3), and health and retail environments (n = 4). Higher concentrations of particulate matter 2.5 {PM2.5 ; hazard ratio (HR): 1.16 [95% confidence interval (95% CI): 1.09–1.24] per 10 μg/m³ increase}, higher nitrogen dioxide [NO2; HR: 1.05 (95% CI: 1.02–1.07) per 10 ppb increase], road traffic noise [risk ratio (RR): 1.03 (95% CI: 1.02–1.05) per 10 dB increase], and high neighbourhood-level deprivation [RR: 1.24 (95% CI: 1.17–1.31) vs. low] were each associated with increased risk of incident CVD development.",
+      "zh": "我們系統性檢索了 MEDLINE、The Cochrane Library、Web of Science 與 Embase，範圍自資料庫建立至 2024 年 10 月 20 日。納入的研究須同時報告新發（首次）CVD 診斷，以及五個領域的鄰里暴露：零售環境、健康服務、物理環境、污染與鄰里剝奪。我們進行隨機效應統合分析，以估計各領域的 CVD 合併風險。系統性回顧納入 39 項研究，其中 28 項符合統合分析條件，涵蓋超過 4,100 萬人。最常被檢視的暴露為空氣污染（n = 17），其次為噪音污染（n = 9）、社會經濟（n = 6）、綠地與藍地（n = 3），以及健康與零售環境（n = 4）。較高濃度的懸浮微粒 2.5 {PM2.5；風險比（hazard ratio, HR）：每增加 10 μg/m³ 為 1.16 [95% 信賴區間（95% CI）：1.09–1.24]}、較高的二氧化氮 [NO2；HR：每增加 10 ppb 為 1.05（95% CI：1.02–1.07）]、道路交通噪音 [相對風險（risk ratio, RR）：每增加 10 dB 為 1.03（95% CI：1.02–1.05）]，以及高度的鄰里層級剝奪 [RR：相較於低度剝奪為 1.24（95% CI：1.17–1.31）]，各自與新發 CVD 風險增加相關。",
+      "pg": 1
+     },
+     {
+      "en": "Our findings indicate a modest yet significant increase in CVD risk associated with elevated levels of air pollution, road noise, and neighbourhood deprivation, emphasizing these exposures as consequential targets for policy intervention.",
+      "zh": "我們的研究結果指出，空氣污染、道路噪音與鄰里剝奪程度較高，與 CVD 風險幅度不大但具顯著性的增加相關，凸顯這些暴露是政策介入的重要目標。",
+      "pg": 1
+     },
+     {
+      "en": "Lay summary We performed a review of existing literature (up to 20th October 2024) that examined first-time cardiovascular disease diagnosis and neighbourhood exposures across five domains: retail environment, health services, physical environment, pollution, and neighbourhood deprivation.",
+      "zh": "淺白摘要 我們回顧了既有文獻（截至 2024 年 10 月 20 日），這些文獻檢視首次心血管疾病診斷與五個領域的鄰里暴露：零售環境、健康服務、物理環境、污染與鄰里剝奪。",
+      "pg": 1
+     },
+     {
+      "en": "•Higher concentrations of air pollutants (particulate matter 2.5 and nitrogen dioxide), exposure to road traffic noise and greater levels of deprivation increase the risk of first-time cardiovascular disease (CVD) diagnosis.",
+      "zh": "•較高濃度的空氣污染物（懸浮微粒 2.5 與二氧化氮）、道路交通噪音暴露，以及較高程度的剝奪，會增加首次診斷心血管疾病（CVD）的風險。",
+      "pg": 1
+     },
+     {
+      "en": "•There is a lack of large studies examining effects pollution and other neighbourhood determinants based in the Global South; limited reported research on the effects of access to green or blue spaces, as well as the health and retail environment on incident CVD.",
+      "zh": "•目前缺乏以全球南方為對象、檢視污染與其他鄰里決定因子影響的大型研究；關於綠地或藍地可及性，以及健康與零售環境對新發 CVD 影響的研究報告也有限。",
+      "pg": 1
+     },
+     {
+      "en": "* Corresponding author. Tel: +44 20 7882 6801, Email: Jianhua.Wu@qmul.ac.uk.",
+      "zh": "* 通訊作者。電話：+44 20 7882 6801，電子郵件：Jianhua.Wu@qmul.ac.uk。",
+      "pg": 1
+     },
+     {
+      "en": "© The Author(s) 2025. Published by Oxford University Press on behalf of the European Society of Cardiology. This is an Open Access article distributed under the terms of the Creative Commons Attribution License (https://creativecommons.org/licenses/by/4.0/), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is properly cited.",
+      "zh": "© 作者群 2025。由牛津大學出版社代表歐洲心臟學會出版。本文為依創用 CC 姓名標示授權條款（https://creativecommons.org/licenses/by/4.0/）發布的開放取用文章，允許在任何媒介中不受限制地重複使用、散布與重製，惟須適當引用原著。",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "missing-paragraphs.pdf",
+   "note": {
+    "para": 6,
+    "text": "看這裡：很長的段落在匯入時會切成好幾段。修正前，這種段落的右欄會空白或沒有譯文；現在左右兩欄都應該從頭到尾是中文。"
+   },
+   "paper": {
+    "id": "smp-missing",
+    "title": "範本 4：右欄整段沒有翻譯（PR 20）",
+    "authors": "Ma, G. et al.",
+    "journal": "Environ. Health Perspect.（CC BY 4.0，節錄單頁）",
+    "year": "2026",
+    "doi": "10.1021/EHP.6c00004",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "Mixture analysis further revealed a positive association between the overall air pollution burden and the odds of accelerated aging, with PM10 and O3 identified as the dominant mixture contributors. Notably, mediation analysis indicated that approximately 25% of the protective association between green space and biological aging trajectories may be statistically mediated by lower air pollution levels in greener environments. However, since environmental exposures were assessed concurrently, these mediation findings should be interpreted as associative patterns consistent with a mediation hypothesis rather than as evidence of definitive causal pathways.",
+      "zh": "混合物分析進一步顯示，整體空氣污染負荷與加速老化的勝算呈正相關，其中 PM10 與 O3 被確定為混合物中的主要貢獻因子。值得注意的是，中介分析指出，綠地與生物老化軌跡之間約有 25% 的保護性關聯，在統計學上可能是由綠化環境中較低的空氣污染程度所中介。然而，由於環境暴露量是同時進行評估的，因此這些中介分析結果應被解讀為與中介假說相符的關聯模式，而非確定性因果途徑的證據。",
+      "pg": 1
+     },
+     {
+      "en": "We observed that individuals with higher long-term green space exposure were more likely to exhibit a healthier aging pattern. This finding is consistent with recent evidence linking urban green/blue spaces with healthier biological aging metrics, as well as previous cross-sectional studies; for instance, a study of 156,690 participants reported a protective association between green space and epigenetic age acceleration,24 and another cohort study linked urban greenery to reduced KDM biological age.23 However, by identifying distinct aging patterns based on repeated measurements, our study extends these “static” associations to a dynamic longitudinal perspective. Rather than reflecting transient physiological improvements, our findings suggest that green space may contribute to sustained physiological resilience against biological aging. In urban environments characterized by persistently high pollution burdens, green space may therefore function as a vital resilience resource.",
+      "zh": "我們觀察到，長期具有較高綠地暴露量的個體，更有可能展現出較健康的老化模式。這項發現與近期將城市綠地／藍地與較健康生物老化指標連結的證據，以及先前的橫斷面研究一致；例如一項針對 156,690 名參與者的研究報告指出，綠地與表觀遺傳年齡加速（epigenetic age acceleration）之間存在保護性關聯，24 另一項世代研究則將城市綠化與較低的 KDM 生物年齡（Klemera-Doubal method biological age）連結。23 然而，透過基於重複測量識別出不同的老化模式，本研究將這些「靜態」關聯拓展至動態的縱貫性視角。我們的研究結果並非反映短暫的生理改善，而是顯示綠地可能有助於維持對抗生物老化的持久生理韌性。因此，在以持續高污染負荷為特徵的城市環境中，綠地可作為一項關鍵的韌性資源。",
+      "pg": 1
+     },
+     {
+      "en": "The potential biological mechanisms underlying this protection are likely multifaceted. First, mediation analysis provides quantitative support for an indirect pathway whereby the protective association of green space is partly explained by lower ambient air pollution levels. Second, the predominant direct effect likely stems from the psychophysiological restorative functions of nature. Evidence suggests that contact with natural environments can alleviate chronic stress, improve mental health, and downregulate the overactivation of the hypothalamic-pituitaryadrenal (HPA) axis, thereby mitigating systemic inflammation and oxidative stress, processes intimately linked to biological aging.17,18,20 Additionally, green spaces may promote physical activity, a well-recognized behavioral pathway contributing to slower biological aging.",
+      "zh": "此保護作用背後的潛在生物學機制可能具多面向性。首先，中介分析（mediation analysis）為一條間接路徑提供了量化支持，即綠地（green space）的保護性關聯可部分由較低的環境空氣污染（ambient air pollution）程度來解釋。其次，主要的直接效應可能源於大自然的心理生理復原功能（psychophysiological restorative functions）。實證顯示，接觸自然環境可緩解慢性壓力、改善心理健康，並下調下視丘-腦下垂體-腎上腺軸（hypothalamic-pituitary-adrenal axis, HPA axis）的過度活化，進而減輕全身性發炎（systemic inflammation）與氧化壓力（oxidative stress），這些過程皆與生物老化（biological aging）密切相關17,18,20。此外，綠地亦可能促進身體活動（physical activity），而這是減緩生物老化公認的行為途徑。",
+      "pg": 1
+     },
+     {
+      "en": "While physical activity could not be directly assessed in this study, it likely operates as a complementary mechanism alongside stress alleviation and air pollution mitigation.",
+      "zh": "儘管本研究無法直接評估身體活動，但它很可能作為一種互補機制，與壓力緩解及空氣污染減輕共同發揮作用。",
+      "pg": 1
+     },
+     {
+      "en": "Regarding air pollution, this study substantiates and extends prior evidence by showing that both individual pollutants and the overall air pollution mixture were associated with heterogeneous BAA patterns. The single-pollutant results were broadly consistent with prior findings in European and Chinese populations showing that exposure to PM2.5, PM10, NO2, and O3 is associated with accelerated biological aging.22,24,25 Notably, these associations were detected despite relatively limited interindividual variation in air pollutant concentrations, likely reflecting three-year exposure averaging, clustering of participants within shared workplaces, and the uniformly elevated pollution background that generally exceeded WHO air quality guideline values.",
+      "zh": "在空氣污染方面，本研究藉由顯示個別污染物與整體空氣污染混合物均與異質性的生物年齡加速（biological age acceleration, BAA）模式相關，證實並擴展了先前的實證。單一污染物的結果與先前在歐洲及中國人群中的發現大體一致，該等研究顯示暴露於 PM2.5、PM10、NO2 及 O3 與加速的生物老化相關22,24,25。值得注意的是，儘管空氣污染物濃度在個體間的變異相對有限，這些關聯仍被偵測出來，這可能反映了三年的暴露平均、參與者在共同工作場所內的聚集，以及普遍超過世界衛生組織（WHO）空氣品質指引值的整體偏高污染背景。",
+      "pg": 1
+     },
+     {
+      "en": "Although such constrained exposure contrast requires cautious interpretation of the exposure-response magnitude, the consistent associations observed across analyses suggest that biological aging may remain sensitive to even modest differences in pollution exposure. This observation aligns with growing evidence that the adverse health effects of air pollution persist without a clear safe threshold, leaving physiological systems vulnerable to even small increments in exposure under conditions of chronic environmental stress. Air pollution may induce DNA damage, telomere attrition, and mitochondrial dysfunction via oxidative stress and chronic inflammatory responses, thereby accelerating cellular senescence and systemic physiological decline.14−16 Furthermore, alterations in DNA methylation and epigenetic aging markers linked to multipollutant exposure provide molecular plausibility for these long-term associations.",
+      "zh": "雖然這種受限的暴露對比要求對暴露-反應（exposure-response）幅度進行謹慎詮釋，但各分析中觀察到的一致關聯表明，生物老化即使對污染暴露的微小差異可能仍相當敏感。這項觀察與日益增多的證據相符，即空氣污染的不良健康影響在沒有明確安全閾值的情況下持續存在，使得生理系統在慢性環境壓力條件下，即使暴露量有些微增加也極為脆弱。空氣污染可能透過氧化壓力與慢性發炎反應誘發 DNA 損傷、端粒耗損（telomere attrition）及粒線體功能障礙（mitochondrial dysfunction），進而加速細胞衰老（cellular senescence）與全身生理衰退14−16。此外，與多污染物暴露相關的 DNA 甲基化（DNA methylation）及表觀遺傳老化標記（epigenetic aging markers）的改變，為這些長期關聯提供了分子層面的合理性。",
+      "pg": 1
+     },
+     {
+      "en": "60 In this context, our KDM-based outcome should be interpreted as a clinically grounded measure of systemic physiological aging rather than as a direct molecular clock. Although KDM-BA does not directly capture DNA methylation clocks or other omics-based markers and is constrained by available routine clinical measurements, it is well suited to large-scale health examination cohorts and captures multisystem physiological integrity relevant to inflammation- and oxidative stress-related environmental pathways. To evaluate environmental correlates of this systemic aging process more comprehensively, our application of WQS and qgcomp models captured the complexity of real-world joint exposures and consistently indicated an adverse mixture association. Both models identified PM10 and O3 as the highest-weighted components, further implicating oxidative stress as a core pathway driving pollution-related accelerated aging. Although the GAMM splines suggested departures from linearity for PM2.",
+      "zh": "60 在此脈絡下，我們基於 Klemera-Doubal 法（Klemera-Doubal method, KDM）的結果應被詮釋為以臨床為基礎的全身生理老化指標，而非直接的分子時鐘（molecular clock）。儘管 KDM 生物年齡（KDM-BA）並未直接涵蓋 DNA 甲基化時鐘或其他基於體學（omics-based）的標記，且受限於現有的例行臨床測量項目，但它非常適用於大型健康檢查世代，並能捕捉與發炎及氧化壓力相關之環境路徑具關聯性的多系統生理完整性。為了更全面評估此全身性老化過程的環境相關因子，我們應用加權分位數總和（weighted quantile sum, WQS）與分位數 g-計算（quantile g-computation, qgcomp）模型，捕捉了現實世界中聯合暴露的複雜性，並一致顯示出有害的混合物效應關聯。這兩種模型皆將 PM10 與 O3 確定為權重最高的成分，進一步暗示氧化壓力是驅動污染相關加速老化的核心路徑。儘管廣義加法混合模型（generalized additive mixed models, GAMM）樣條函數顯示 PM2.",
+      "pg": 1
+     },
+     {
+      "en": "5 and PM10, their uneven and multimodal exposure distributions limited data support across portions of the exposure ranges; the detailed curve shapes should therefore not be regarded as conclusive evidence of U-shaped or threshold relationships. The broadly comparable GAMM and GLMM estimates across data-supported contrasts, together with interaction tests that provided no statistical evidence of slope heterogeneity between exposure components, suggest that these local spline fluctuations did not materially alter the overall interpretation of the primary GLMM results.",
+      "zh": "5 與 PM10，其不均勻且多峰的暴露分佈限制了部分暴露範圍內的數據支持；因此，詳細的曲線形狀不應被視為 U 型或閾值（threshold）關係的決定性證據。在有數據支持的對比中，廣義加成混合模型（Generalized Additive Mixed Model, GAMM）與廣義線性混合模型（Generalized Linear Mixed Model, GLMM）的估計值大致相當，再加上交互作用檢定未提供暴露成分之間斜率異質性的統計證據，顯示這些局部樣條（spline）波動並未實質改變主要 GLMM 結果的整體詮釋。",
+      "pg": 1
+     },
+     {
+      "en": "Beyond delineating independent effects, we found that approximately 25% of the protective association between green space and healthier aging patterns was statistically mediated by mitigation of air pollution exposure. This suggests that green space may function as a dual-purpose environmental resource: acting as a “passive barrier” to pollutants while engaging in “active restoration”.61 The coexistence of direct and indirect effects provides a novel perspective on the synergistic potential of these environments. Our findings suggest that particularly in high-pollution scenarios, green space exerts a substantial indirect protective effect by facilitating pollutant deposition and dispersion.62 From a public health perspective, increasing urban greenery may represent a robust strategy with complementary benefits even in densely populated, highpollution urban settings. Our findings provide supportive evidence for synergistic urban governance approaches, in which green infrastructure development is integrated with air quality management to promote healthier aging.",
+      "zh": "除了描繪獨立效應之外，我們發現綠地（green space）與較健康老化模式之間的保護性關聯，約有 25% 在統計上是由減輕空氣污染暴露所中介（mediated）。這顯示綠地可能扮演雙重用途的環境資源：既作為污染物的「被動屏障」（passive barrier），同時又進行「主動復原」（active restoration）。61 直接效應與間接效應的共存，為這些環境的協同潛力提供了嶄新的視角。我們的研究結果顯示，特別是在高污染情境下，綠地透過促進污染物沉降與擴散，發揮了顯著的間接保護效應。62 從公共衛生的角度來看，即使在人口稠密、高污染的都市環境中，增加都市綠化也可能代表一種具有互補效益的穩健策略。我們的研究結果為協同都市治理方法提供了支持性證據，即將綠色基礎設施（green infrastructure）發展與空氣品質管理相結合，以促進更健康的老化。",
+      "pg": 1
+     },
+     {
+      "en": "Our subgroup analyses revealed significant heterogeneity in the associations between environmental exposures and biological aging, delineating a complex “population susceptibility profile”. Stratified analyses by sex indicated a heightened environmental sensitivity among females. The association between O3 and accelerated aging was observed almost exclusively in women (Pinteraction = 0.003), and adverse associations with PM2.5, SO2, and NO2 also appeared more Environmental Health Perspectives",
+      "zh": "我們的次群組分析（subgroup analyses）揭示了環境暴露與生物老化之間關聯的顯著異質性，描繪出複雜的「群體易感性特徵」（population susceptibility profile）。按性別進行的分層分析顯示，女性具有較高的環境敏感性。O3 與加速老化之間的關聯幾乎僅在女性中觀察到（Pinteraction = 0.003），且與 PM2.5、SO2 及 NO2 的不良關聯也顯得更加 Environmental Health Perspectives",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "table.pdf",
+   "note": {
+    "para": 4,
+    "text": "看這裡：表格的欄名、列名應該是中文，數字保留原本的樣子和位置。"
+   },
+   "paper": {
+    "id": "smp-table",
+    "title": "範本 5：表格的版面對照（PR 19）",
+    "authors": "Ma, G. et al.",
+    "journal": "Environ. Health Perspect.（CC BY 4.0，節錄單頁）",
+    "year": "2026",
+    "doi": "10.1021/EHP.6c00004",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "statistical significance. Upon confirming no significant interaction (P > 0.1), we proceeded to formal mediation analysis to explore whether the air pollution mixture (WQS index) mediates the potential protective association between green space (NDVI) and aging trajectories. Using the mediation package in R, we estimated the total effect (TE), natural direct effect (NDE), and natural indirect effect (NIE) via a two-step regression approach (regressing the mediator on exposure, then the outcome on both exposure and mediator), adjusting for the same set of covariates.57 Confidence intervals were obtained using quasi-Bayesian approximation (1,000 simulations), and the proportion mediated was calculated as NIE/TE.",
+      "zh": "統計顯著性的主要準則。在確認無顯著交互作用（P > 0.1）後，我們進行了正式的中介分析（mediation analysis），以探討空氣污染混合物（WQS 指標）是否中介了綠地（NDVI）與老化軌跡之間潛在的保護性關聯。我們使用 R 軟體中的 mediation 套件，透過兩步驟迴歸法（先將中介變數對暴露變數進行迴歸，再將結果變數對暴露變數與中介變數進行迴歸），並在調整相同共變數的情況下估計總效應（total effect, TE）、自然直接效應（natural direct effect, NDE）以及自然間接效應（natural indirect effect, NIE）。57 信賴區間透過準貝氏逼近法（quasi-Bayesian approximation，1,000 次模擬）獲得，中介比例則計算為 NIE/TE。",
+      "pg": 1
+     },
+     {
+      "en": "The robustness of the findings was systematically assessed across data, model specifications, and potential biases. (1) Robustness of association: We additionally employed linear mixed models (LMM) with continuous BAA as the outcome to verify the consistency of the results with the primary trajectory analysis while accounting for the same set of covariates and random effects.",
+      "zh": "研究結果的穩健性（robustness）從數據、模型設定與潛在偏誤等方面進行了系統性評估。(1) 關聯的穩健性：我們額外採用以連續型生物年齡加速（biological age acceleration, BAA）為結果變項的線性混合模型（linear mixed models, LMM），在考量相同共變數（covariates）與隨機效應（random effects）的情況下，驗證結果與主要軌跡分析的一致性。",
+      "pg": 1
+     },
+     {
+      "en": "(2) Subgroup analysis: Stratified by sex and age (<40 vs ≥ 40 years) to detect potential effect modification; (3) Exposure categorization: Modeling continuous exposures as quartiles; (4) Temporal stability: Repeating the primary analysis using a one-year lagged exposure window (2020−2022); (5) Spatial scale and alternative greenspace metric: Re-evaluating the primary models using NDVI at alternative buffer sizes (250 m, 750 m, and 1000 m) and employing the Enhanced Vegetation Index (EVI) to ensure the robustness of the findings across different spatial scales and vegetation indices; (6) Missing data: Repeating analyses on the complete-case data set (without imputation); (7) Occupational confounding: additionally adjusting for five broad occupational categories, classified using individual-level occupational information and workplace unit names, to assess potential residual confounding by occupational characteristics related to workplace-based exposure assessment; (8) Outcome model validation: Reidentifying trajectories using growth mixture modeling (GMM), a method with more relaxed assumptions than GBTM;48 (9) Mixture model validation: Using quantile g-computation (qgcomp) as an alternative mixture-modeling approach to WQS,58 qgcomp estimates the overall mixture effect by jointly shifting all pollutants by one quantile and does not require the assumption of a unidirectional mixture effect.",
+      "zh": "(2) 次群組分析（subgroup analysis）：依性別與年齡（<40 歲 vs. ≥40 歲）進行分層，以偵測潛在的效應修飾（effect modification）；(3) 暴露分類（exposure categorization）：將連續型暴露以四分位數（quartiles）進行建模；(4) 時間穩定性：使用滯後一年的暴露時間窗（2020−2022 年）重複主要分析；(5) 空間尺度與替代綠地指標：在不同的環域大小（250 公尺、750 公尺與 1000 公尺）下，使用常態化差異植被指數（Normalized Difference Vegetation Index, NDVI）重新評估主要模型，並採用增強型植被指數（Enhanced Vegetation Index, EVI），以確保研究結果在不同空間尺度與植被指數下的穩健性；(6) 缺失值：在完整案例資料集（無插補）上重複進行分析；(7) 職業混淆：額外校正五大類職業類別（利用個人層級的職業資訊及工作單位名稱分類），以評估與基於工作場所之暴露評估相關的職業特徵所產生的潛在殘餘混淆（residual confounding）；(8) 結果模型驗證：使用成長混合模型（growth mixture modeling, GMM）重新識別軌跡，該方法的假設相較於 GBTM 更加寬鬆；48 (9) 混合模型驗證：使用分位數 g-計算（quantile g-computation, qgcomp）作為 WQS,58 的替代混合模型方法，qgcomp 透過將所有污染物共同平移一個分位數來估計整體混合效應，且不需要單向混合效應的假設。",
+      "pg": 1
+     },
+     {
+      "en": "We additionally tested parameter sensitivity by changing WQS quantiles from quartiles to deciles; and (10) Unmeasured confounding: Calculating E-values for significant associations to assess the potential impact of unmeasured confounders.",
+      "zh": "我們亦透過將 WQS 分位數從四分位數改為十分位數來測試參數敏感度；以及 (10) 未測量混淆：針對顯著關聯計算 E-值（E-values），以評估未測量混淆變數的潛在影響。",
+      "pg": 1
+     },
+     {
+      "en": "Table 1. Participant Baseline Characteristics and Three-Year Mean Environmental Exposures by Aging Trajectorya",
+      "zh": "表 1. 依老化軌跡劃分之受試者基線特徵與三年平均環境暴露量a",
+      "pg": 1
+     },
+     {
+      "en": "Slow aging (N = 3,832) Moderate aging (N = 5,875) Accelerated aging (N = 2,053) Overall (N = 11,760) 40.645 ± 8.441",
+      "zh": "緩慢老化 (N = 3,832) 中度老化 (N = 5,875) 加速老化 (N = 2,053) 整體 (N = 11,760) 40.645 ± 8.441",
+      "pg": 1
+     },
+     {
+      "en": "Age (years; mean ± SD) Sex, n (%) Male Female Smoking, n (%) Never Ever Drinking, n (%) Never Ever Household income, RMB/YEAR, n (%) <100,000 100,000−200,000 >200,000 Major diseases, n (%) Hypertension Diabetes Hypothyroidism Coronary heart disease Hyperlipidemia Biological age KDMAge (years; mean ± SD) KDMAge acceleration Green space (NDVI, mean ± SD) 250 m 500 m 750 m 1000 m Air pollution (mean ± SD) PM2.5",
+      "zh": "年齡（歲；平均值 ± 標準差） 性別，n (%) 男性 女性 吸菸狀況，n (%) 從未 曾有 飲酒狀況，n (%) 從未 曾有 家庭收入，人民幣／年，n (%) <100,000 100,000−200,000 >200,000 主要疾病，n (%) 高血壓 (Hypertension) 糖尿病 (Diabetes) 甲狀腺功能低下症 (Hypothyroidism) 冠狀動脈心臟病 (Coronary heart disease) 高血脂症 (Hyperlipidemia) 生物學年齡 (Biological age) KDM年齡（KDMAge；歲；平均值 ± 標準差） KDM年齡加速 (KDMAge acceleration) 綠地（常態化差值植被指數 [NDVI]，平均值 ± 標準差） 250 公尺 500 公尺 750 公尺 1000 公尺 空氣污染（平均值 ± 標準差） 細懸浮微粒 (PM2.5)",
+      "pg": 1
+     },
+     {
+      "en": "1,335 (34.8) 2,497 (65.2) 2,652 (45.2) 3,223 (54.8) 685 (33.4) 1,368 (66.6) 4,672 (39.7) 7,088 (60.3) 3,444 (89.9) 388 (10.1) 5,028 (85.6) 847 (14.4) 1,765 (86.0) 288 (14.0) 10,237 (87.0) 1,523 (13.0) 2,970 (77.5) 862 (22.5) 4,153 (70.7) 1,722 (29.3) 1,568 (76.4) 485 (23.6) 8,691 (73.9) 3,069 (26.1) 609 (15.9) 2,819 (73.6) 404 (10.5) 1,094 (18.6) 4,112 (70.0) 669 (11.4) 486 (23.7) 1,343 (65.4) 224 (10.9) 2,189 (18.6) 8,274 (70.4) 1,297 (11.0) 123 (3.2) 20 (0.5) 38 (1.0) 22 (0.6) 20 (0.5) 406 (6.9) 92 (1.6) 47 (0.8) 37 (0.6) 23 (0.4) 271 (13.2) 142 (6.9) 19 (0.9) 21 (1.0) 8 (0.4) 800 (6.8) 254 (2.2) 104 (0.9) 80 (0.7) 51 (0.4) 34.717 ± 8.560 −7.254 ± 4.505",
+      "zh": "1,335 (34.8) 2,497 (65.2) 2,652 (45.2) 3,223 (54.8) 685 (33.4) 1,368 (66.6) 4,672 (39.7) 7,088 (60.3) 3,444 (89.9) 388 (10.1) 5,028 (85.6) 847 (14.4) 1,765 (86.0) 288 (14.0) 10,237 (87.0) 1,523 (13.0) 2,970 (77.5) 862 (22.5) 4,153 (70.7) 1,722 (29.3) 1,568 (76.4) 485 (23.6) 8,691 (73.9) 3,069 (26.1) 609 (15.9) 2,819 (73.6) 404 (10.5) 1,094 (18.6) 4,112 (70.0) 669 (11.4) 486 (23.7) 1,343 (65.4) 224 (10.9) 2,189 (18.6) 8,274 (70.4) 1,297 (11.0) 123 (3.2) 20 (0.5) 38 (1.0) 22 (0.6) 20 (0.5) 406 (6.9) 92 (1.6) 47 (0.8) 37 (0.6) 23 (0.4) 271 (13.2) 142 (6.9) 19 (0.9) 21 (1.0) 8 (0.4) 800 (6.8) 254 (2.2) 104 (0.9) 80 (0.7) 51 (0.4) 34.717 ± 8.560 −7.254 ± 4.505",
+      "pg": 1
+     },
+     {
+      "en": "47.2 ± 1.4 93.5 ± 1.9 33.1 ± 1.3 8.3 ± 0.9 117.2 ± 1.7 0.73 ± 0.04",
+      "zh": "47.2 ± 1.4 93.5 ± 1.9 33.1 ± 1.3 8.3 ± 0.9 117.2 ± 1.7 0.73 ± 0.04",
+      "pg": 1
+     },
+     {
+      "en": "47.4 ± 1.2 94.2 ± 2.2 33.4 ± 1.2 8.5 ± 0.8 117.6 ± 1.6 0.74 ± 0.03",
+      "zh": "47.4 ± 1.2 94.2 ± 2.2 33.4 ± 1.2 8.5 ± 0.8 117.6 ± 1.6 0.74 ± 0.03",
+      "pg": 1
+     },
+     {
+      "en": "47.7 ± 1.5 94.8 ± 2.0 33.9 ± 1.5 8.8 ± 0.9 118.1 ± 1.7 0.75 ± 0.04",
+      "zh": "47.7 ± 1.5 94.8 ± 2.0 33.9 ± 1.5 8.8 ± 0.9 118.1 ± 1.7 0.75 ± 0.04",
+      "pg": 1
+     },
+     {
+      "en": "47.4 ± 1.3 94.1 ± 2.1 33.4 ± 1.3 8.5 ± 0.9 117.5 ± 1.7 0.74 ± 0.04",
+      "zh": "47.4 ± 1.3 94.1 ± 2.1 33.4 ± 1.3 8.5 ± 0.9 117.5 ± 1.7 0.74 ± 0.04",
+      "pg": 1
+     },
+     {
+      "en": "aData are presented as mean ± standard deviation (SD) for continuous variables and as number (n) with percentage (%) for categorical variables. Environmental exposures were estimated using geocoded workplace addresses, averaged over three years, assigned to participants according to their workplaces, and summarized across participants. Concentrations of PM2.5, PM10, NO2, SO2, and O3 are expressed in μg/m3, whereas CO is expressed in mg/m3. Abbreviations: KDMAge, KDM Biological Age; NDVI, Normalized Difference Vegetation Index.",
+      "zh": "a連續變數資料以平均值 ± 標準差（standard deviation, SD）表示，類別變數則以人數（n）及百分比（%）表示。環境暴露量係利用地理編碼（geocoded）的工作場所地址進行估算，計算三年平均值，並根據參與者的工作地點分配給各參與者，再於參與者間進行彙總。PM2.5、PM10、NO2、SO2 和 O3 的濃度單位為 μg/m3，而 CO 的濃度單位為 mg/m3。縮寫：KDMAge，KDM 生物年齡（KDM Biological Age）；NDVI，常態化差值植被指數（Normalized Difference Vegetation Index）。",
+      "pg": 1
+     }
+    ],
+    "tbz": {
+     "Aging trajectory": "老化軌跡",
+     "Characteristics": "特徵",
+     "Slow aging (N = 3,832)": "緩慢老化 (N = 3,832)",
+     "Moderate aging (N = 5,875)": "中度老化 (N = 5,875)",
+     "Accelerated aging (N = 2,053)": "加速老化 (N = 2,053)",
+     "Overall (N = 11,760)": "整體 (N = 11,760)",
+     "Age (years; mean ± SD)": "年齡（歲；平均 ± SD）",
+     "Sex, n (%)": "性別，n (%)",
+     "Male": "男性",
+     "Female": "女性",
+     "Smoking, n (%)": "吸菸，n (%)",
+     "Never": "從未",
+     "Ever": "曾經",
+     "Drinking, n (%)": "飲酒，n (%)",
+     "Household income, RMB/YEAR, n (%)": "家戶收入，人民幣／年，n (%)",
+     "Major diseases, n (%)": "主要疾病，n (%)",
+     "Hypertension": "高血壓",
+     "Diabetes": "糖尿病",
+     "Hypothyroidism": "甲狀腺功能低下",
+     "Coronary heart disease": "冠狀動脈心臟病",
+     "Hyperlipidemia": "高血脂",
+     "Biological age": "生物年齡",
+     "KDMAge (years; mean ± SD)": "KDM 年齡（歲；平均 ± SD）",
+     "KDMAge acceleration": "KDM 年齡加速",
+     "Green space (NDVI, mean ± SD)": "綠地（NDVI，平均 ± SD）",
+     "Air pollution (mean ± SD)": "空氣污染（平均 ± SD）"
+    }
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "math-symbols.pdf",
+   "note": {
+    "para": 2,
+    "text": "看這裡：0 ≤ w ≤ 1 這類符號應該正常顯示，不會變成 ð、Þ、¼。"
+   },
+   "paper": {
+    "id": "smp-math",
+    "title": "範本 6：數學符號變亂碼（PR 18）",
+    "authors": "Pereira, P. et al.",
+    "journal": "mAbs（CC BY 4.0，節錄單頁）",
+    "year": "2025",
+    "doi": "10.1080/19420862.2025.2584935",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "candidates to maximize the probability that at least one of them will pass validation. We further require that these sequences be different from the ones included in the datasets used to train the models.",
+      "zh": "候選序列，使其中至少有一條通過驗證的機率達到最大。我們進一步要求這些序列必須不同於用來訓練模型的資料集所包含的序列。",
+      "pg": 1
+     },
+     {
+      "en": "In the following, we will focus on two main biophysical properties: solubility (sol) and affinity (aff). Our generative process incorporates the humanness of sequences through the distribution of natural antibodies pHUM (x), as given by an auto-regressive transformer previously trained on 558 million human heavy chain sequences from the OAS database.11,12 We define p(x) for our generative model to be as close as possible to pHUM (as measured by the Kullback-Leibler divergence) while maximizing the mean values of fsol and faff . This gives us the explicit expression:",
+      "zh": "以下我們將聚焦於兩項主要的生物物理性質：溶解度（solubility, sol）與親和力（affinity, aff）。我們的生成過程透過天然抗體的分布 pHUM (x) 納入序列的類人程度（humanness），該分布由一個自迴歸 transformer 給出，此模型先前以 OAS 資料庫中 5.58 億條人類重鏈序列訓練而成。11,12 我們將生成模型的 p(x) 定義為盡可能接近 pHUM（以 Kullback-Leibler 散度衡量），同時使 fsol 與 faff 的平均值達到最大。由此得到以下明確的表達式：",
+      "pg": 1
+     },
+     {
+      "en": "where Z is a normalization, T may be interpreted as a temperature controlling to cloneness to the Pareto front, and 0 ≤ w ≤ 1 is a weight controlling the importance of affinity versus solubility in the optimization.",
+      "zh": "其中 Z 為正規化常數，T 可解讀為控制與 Pareto 前緣接近程度的溫度，而 0 ≤ w ≤ 1 為權重，控制最佳化過程中親和力相對於溶解度的重要性。",
+      "pg": 1
+     },
+     {
+      "en": "We then use two energy-based generative methods to sample new heavy chain sequences from p(x) (Figure 1): Metropolis Hastings (MCMC) and the amortized Monte Carlo method GFlowNet.13,14 Markov Chain Monte Carlo (MCMC) is a method with theoretical guarantees of convergence, allowing exact sampling from the target distributions. It provides a valid baseline to compare with GFlowNet, a novel deep learning method with the potential to generate sequences faster than MCMC. GFlowNet has been shown empirically to generate better and more diverse amino acid sequence candidates than other generative methods, for example, on the task of generating new anti-microbial peptides.9 Details of these procedures are given in the Methods section.",
+      "zh": "接著，我們使用兩種以能量為基礎的生成方法，從 p(x) 中抽樣新的重鏈序列（圖 1）：Metropolis Hastings（MCMC）與攤銷式蒙地卡羅方法 GFlowNet。13,14 馬可夫鏈蒙地卡羅（Markov Chain Monte Carlo, MCMC）是一種在理論上保證收斂的方法，能從目標分布中精確抽樣。它提供了可與 GFlowNet 比較的有效基準；GFlowNet 是一種新穎的深度學習方法，有潛力比 MCMC 更快生成序列。實證顯示，GFlowNet 能比其他生成方法產生更好且更多樣的胺基酸序列候選，例如在生成新的抗微生物胜肽的任務上。9 這些程序的細節見「方法」一節。",
+      "pg": 1
+     },
+     {
+      "en": "Below, we apply this approach to generate optimized binders to the HR2 region of the SARS-CoV-2 spike protein peptide (CB-119) whose amino acid sequence is PDVDLGDISGINAS.",
+      "zh": "以下，我們應用此方法來生成針對 SARS-CoV-2 棘蛋白胜肽（CB-119）HR2 區域的最佳化結合物，其胺基酸序列為 PDVDLGDISGINAS。",
+      "pg": 1
+     },
+     {
+      "en": "Figure 1. Overview of the generative process. A. Our generative model generates the heavy chain sequence of an antibody undergoing lead optimization. The goal is to find a small number of mutations in the CDRs to improve affinity and solubility. B. For humaness, our predictive model is IGLM, an autoregressive transformer which outputs a log probability estimate of the input heavy chain being human. For solubility, we use a convolutional neural network that estimates the per-residue sasa and combines these estimates with hydrophobicity weights. For the affinity we use a Gaussian process in combination with a protein language model encoder. C Energy-based sampling is used to generate mutants of the wild-type sequence with up to dlim mutations. The closest sequences to the pareto front are selected for wet-lab validation.",
+      "zh": "圖 1. 生成過程概觀。A. 我們的生成模型產生正在進行先導最佳化之抗體的重鏈序列。目標是在 CDR 中找出少數突變，以改善親和力與溶解度。B. 在類人程度方面，我們的預測模型為 IGLM，這是一個自迴歸 transformer，會輸出輸入重鏈為人類序列的對數機率估計值。在溶解度方面，我們使用卷積神經網路估計每個殘基的 sasa，並將這些估計值與疏水性權重結合。在親和力方面，我們使用高斯過程，並結合蛋白質語言模型編碼器。C 以能量為基礎的抽樣用來生成野生型序列的突變體，最多含 dlim 個突變。最接近 Pareto 前緣的序列會被選出進行濕實驗驗證。",
+      "pg": 1
+     }
+    ]
+   }
+  }
+ ]
+}
