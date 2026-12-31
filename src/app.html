@@ -2111,6 +2111,15 @@ function layAnchors(en, zh) {
   const out = []; for (let i = top; i >= 0; i = pv[i]) out.unshift(ps[i]);
   return out.map(([e, z]) => [layKey(en.slice(0, e)).length / K, z]);
 }
+// 沒匯入的小標題（SUSCEPTIBLE SUBPOPULATIONS）碰巧和別段句子中間的字一樣（susceptible subpopulations）：大小寫不同就不是同一處，不蓋譯文、留原文
+const layCase = t => String(t || '').replace(/[ðÞþ¼½\ufffd]/g, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
+function layStray(m, en, key) {
+  const k = m.b.key; if (!k || k.length > 60 || m.s <= 0) return false;
+  const o = Math.round(m.s * key.length), at = key.indexOf(k, Math.max(0, o - 4)); if (at < 0 || at > o + 4) return false;
+  const a = layCase(m.b.ls.map(l => l.t).join(' ')), c = layCase(en); if (c.length !== key.length || a.length !== k.length) return false;
+  const b = c.slice(at, at + k.length); let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+  return a[0] !== b[0] || d > a.length * 0.3;
+}
 // 這一段的開頭或結尾有一小截沒有蓋譯文（「Abstract」這種短標題、黏在段尾的頁尾期刊名）：只略過譯文裡對應的那幾個字，不要連正文一起略過
 // 對不出來回傳 -1，照原本的方式切
 function layEdge(en, zh, f, tail) {
@@ -2799,7 +2808,7 @@ class Component extends DCLogic {
       const papers = await Promise.all(add.map(async x => {
         const blob = new Blob([await (await get('samples/' + x.pdf)).arrayBuffer()], { type: 'application/pdf' });
         await filePut(x.paper.id, blob);
-        return withMx(fromStore({ ...x.paper, file: { name: x.pdf, size: blob.size, pages: 1, at } }));
+        return withMx(fromStore({ ...x.paper, file: { name: x.pdf, size: blob.size, pages: x.pages || 1, at } }));
       }));
       const ids = new Set(papers.map(p => p.id)), nids = new Set(papers.map(p => 'n-' + p.id)), one = papers[0], pj = projOf(one)[0];
       const notes = add.map(x => ({ id: 'n-' + x.paper.id, paperId: x.paper.id, para: x.note.para, text: x.note.text, date }));
@@ -3234,7 +3243,7 @@ class Component extends DCLogic {
     // 頁首頁尾（期刊名、網址、頁碼）不蓋：舊的匯入可能把它們黏進段落尾巴
     // 圖裡的小標籤（窄窄的、只佔那段一小截）也不蓋：照比例切出來的幾個字對不上，留原文比較好讀
     const vp1 = page.getViewport({ scale: 1 }), H = vp1.height, PW = vp1.width;
-    const hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn)).filter(m => !(m.b.x1 - m.b.x0 < PW * 0.25 && m.e - m.s < 0.6));
+    const hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn)).filter(m => !layStray(m, cur.paras[m.k].en, pn[m.k])).filter(m => !(m.b.x1 - m.b.x0 < PW * 0.25 && m.e - m.s < 0.6));
     // 同一頁、同一段接連的區塊（例如跨欄）：前一塊的結尾就是後一塊的開頭，切點才不會重複或漏字
     const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
