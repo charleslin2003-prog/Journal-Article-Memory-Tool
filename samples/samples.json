@@ -2,6 +2,55 @@
  "samples": [
   {
    "v": 1,
+   "pages": 2,
+   "pdf": "heading-same-words.pdf",
+   "note": {
+    "para": 3,
+    "text": "看第 2 頁：粗體小標題應該顯示原文 SUSCEPTIBLE SUBPOPULATIONS（小標題目前不翻譯）。修正前，它會變成上一頁段落中間的幾個字（例如「34,」），因為上一頁的句子裡剛好有一樣的字。這一頁是仿照原論文版面自己寫的。"
+   },
+   "paper": {
+    "id": "smp-heading",
+    "title": "範本 7：小標題變成別段的字（PR 34）",
+    "authors": "論憶測試頁",
+    "journal": "自製範本",
+    "year": "2026",
+    "doi": "",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "Night noise in the city: a heading sample",
+      "zh": "城市夜間噪音：小標題範本",
+      "pg": 1
+     },
+     {
+      "en": "Sample page written for testing. Not a real article; the numbers are invented.",
+      "zh": "為了測試而寫的範本頁面，不是真實論文；數字皆為虛構。",
+      "pg": 1
+     },
+     {
+      "en": "The effect of night noise differs across the city because of differences in traffic volume, building type, and susceptible subpopulations.34,40 In the sample city, 18% of streets exceed 55 decibels after midnight, and most of them lie next to the ring road. Residents on these streets reported waking 2.4 times per night, compared with 1.1 times on quiet streets.41 Noise also travels between districts, so that 12% of the exposure in the old town comes from roads outside it.42",
+      "zh": "由於交通量、建築類型以及易受影響的次族群不同，夜間噪音的影響在城市各處有所差異。34,40 在範本城市中，18% 的街道在午夜後超過 55 分貝，其中多數緊鄰環狀道路。這些街道的居民自述每晚醒來 2.4 次，而安靜街道為 1.1 次。41 噪音也會在各區之間傳播，因此舊城區有 12% 的暴露來自區外的道路。42",
+      "pg": 1
+     },
+     {
+      "en": "Some residents are more likely than others to be harmed by the same level of noise, for example older adults and people who work night shifts.49 In the sample city, 31% of older adults sleep with the window open, which raises their exposure. The next section looks at age, sex and income in turn.50",
+      "zh": "在相同的噪音程度下，有些居民比其他人更容易受到傷害，例如年長者與夜班工作者。49 在範本城市中，31% 的年長者開窗睡覺，這會提高他們的暴露量。下一節依序探討年齡、性別與收入。50",
+      "pg": 2
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
    "pdf": "keywords-list.pdf",
    "note": {
     "para": 3,
