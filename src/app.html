@@ -1947,6 +1947,8 @@ async function pdfTexFix(data) {
 // ---- PDF 文字區塊：pdf.js 的文字項目 → 行 → 區塊（一欄裡同一段的連續幾行）。匯入切段落與版面對照共用 ----
 // name(fontName) 回傳字型名稱（畫過的頁才拿得到，用來判斷粗體、襯線）；拿不到就只看字級與縮排
 const PDF_END = t => /[.。!?！？:：]["”’)\]）]?$/.test(String(t || '').replace(/[\d,–—\-\s*†‡]+$/, '').replace(/\s+$/, ''));
+// 有層級編號的小標題（2.1.1. Overview of the study cohort）
+const HEAD_NUM = /^\s*\d+(?:\.\d+)+\.?\s+[A-Z][A-Za-z]/;
 function pdfBlocks(tc, T, name) {
   const fontOf = n => { const fam = (tc.styles[n] && tc.styles[n].fontFamily) || '', nm = name ? name(n) : '';
     return { serif: /serif/i.test(fam) && !/sans/i.test(fam) || /times|roman|serif|minion|georgia|garamond|cmr|nimbus ?rom|stix|charter|palatino|baskerville|caslon|mincho|song|ming/i.test(nm) && !/sans|arial|helv/i.test(nm), mono: /mono/i.test(fam) || /courier|mono|cmtt/i.test(nm), bold: /bold|black|heavy|semibold|demi|cmbx/i.test(nm) }; };
@@ -1974,6 +1976,8 @@ function pdfBlocks(tc, T, name) {
   for (const l of lines.filter(l => /[\p{L}\p{N}]/u.test(l.t))) {
     const b = blocks.find(b => { const L = b.ls[b.ls.length - 1], gap = (l.y - l.fh) - L.y, r = l.fh / L.fh;
       if (!(gap > -L.fh * 0.4 && gap < Math.max(L.fh, l.fh) * 0.95 && r > 0.92 && r < 1.09 && l.f.bold === L.f.bold && l.x1 > b.x0 - L.fh && l.x0 > b.x0 - L.fh * (b.ls.length === 1 ? 3 : 1) && l.x0 < b.x1 - L.fh * 2)) return false;
+      // 第三層小標題跟內文之間沒有空隙（Elsevier 的 2.1.1.）：下一行縮排就是內文開始，標題自己一塊
+      if (b.ls.length === 1 && HEAD_NUM.test(L.t) && L.t.trim().length < 90 && l.x0 - L.x0 > L.fh * 0.7) return false;
       // 新的一段：上一行句子結束，而且這行縮排，或上一行明顯沒寫滿
       if (PDF_END(L.t) && (l.x0 - b.x0 > L.fh * 0.7 || b.ls.length > 1 && L.x1 < b.x1 - L.fh * 2.5)) return false;
       return true; });
@@ -2000,26 +2004,48 @@ function layCells(l) {
 const tbNum = t => /\d/.test(t) && !/[A-Za-z]{2,}/.test(t.replace(/\b(?:n|N|SD|CI|IQR|OR|HR|RR|NA|vs)\b/g, ''));
 // 要翻譯的標籤：至少一個三個字母以上的英文字（PM2.5、NO2、CO 這類符號不翻）
 const tbLab = t => /[A-Za-zÀ-ɏ]{3,}/.test(t);
-function layTables(blocks) {
-  const ls = []; blocks.forEach(b => b.ls.forEach(l => ls.push(l))); ls.sort((a, b) => a.y - b.y);
+// 同一條基線上的行 → 一列
+function layRows(ls) {
   const rows = []; for (const l of ls) { const r = rows[rows.length - 1]; if (r && Math.abs(l.y - r.y) < Math.min(l.fh, r.f0) * 0.5) r.ls.push(l); else rows.push({ y: l.y, f0: l.fh, ls: [l] }); }
   rows.forEach(r => { r.cs = r.ls.flatMap(layCells).sort((a, b) => a.x0 - b.x0); r.fh = Math.max(...r.ls.map(l => l.fh)); const nn = r.cs.filter(c => tbNum(c.t)).length; r.num = nn; r.tab = r.cs.length >= 3 && (nn >= 1 || r.cs.every(c => c.t.length <= 40)) || r.cs.length === 2 && nn >= 1; });
+  return rows;
+}
+function layTables(blocks) {
+  const ls = []; blocks.forEach(b => b.ls.forEach(l => ls.push(l))); ls.sort((a, b) => a.y - b.y);
+  const rows = layRows(ls);
   const out = []; let run = null;
   const close = () => { if (run && run.rs.length >= 3 && run.rs.filter(r => r.num >= 2).length >= 2) out.push(run); run = null; };
   rows.forEach((r, i) => { if (!r.tab) return; if (run && r.y - run.rs[run.rs.length - 1].y > Math.max(r.fh, 6) * 4.5) close(); (run = run || { rs: [] }).rs.push(r); }); close();
-  return out.map(t => {
-    const cs = t.rs.flatMap(r => r.cs); let x0 = Math.min(...cs.map(c => c.x0)), x1 = Math.max(...cs.map(c => c.x1)), y0 = t.rs[0].y - t.rs[0].fh, y1 = t.rs[t.rs.length - 1].y + t.rs[t.rs.length - 1].fh * 0.3;
-    // 往上、往下接表頭與最後幾列：短短的、在表格寬度裡、離得近
-    const fit = r => r.cs.every(c => c.x0 >= x0 - r.fh && c.x1 <= x1 + r.fh && c.t.length <= 50 && !(r.cs.length === 1 && PDF_END(c.t) && c.t.length > 20));
-    for (let i = rows.indexOf(t.rs[0]) - 1; i >= 0 && rows[i].y > y0 - rows[i].fh * 1.6 && fit(rows[i]); i--) y0 = rows[i].y - rows[i].fh;
-    for (let i = rows.indexOf(t.rs[t.rs.length - 1]) + 1; i < rows.length && rows[i].y - rows[i].fh < y1 + rows[i].fh * 1.6 && fit(rows[i]); i++) y1 = rows[i].y + rows[i].fh * 0.3;
-    const inR = rows.filter(r => r.y >= y0 && r.y <= y1), lines = new Set(), cells = [];
-    inR.forEach(r => { r.ls.forEach(l => { const cx = (l.x0 + l.x1) / 2; if (cx >= x0 - 1 && cx <= x1 + 1) lines.add(l); });
-      const rc = r.cs.filter(c => lines.has(c.l)); rc.forEach((c, j) => cells.push({ ...c, first: j === 0, xr: j + 1 < rc.length ? rc[j + 1].x0 - c.fh * 0.6 : x1, lab: tbLab(c.t) && !tbNum(c.t) })); });
-    // 內文段落只是剛好挨著表格（大半的行在表格外）：整塊留給段落譯文
-    blocks.forEach(b => { const k = b.ls.filter(l => lines.has(l)).length; if (k && b.n >= 3 && k < b.n / 2) b.ls.forEach(l => lines.delete(l)); });
-    return { x0, x1, y0, y1, lines, cells: cells.filter(c => lines.has(c.l)) };
+  const res = out.map(t => layTabOf(t, rows, blocks));
+  return res.concat(layTwoCol(ls.filter(l => !res.some(t => t.lines.has(l))), blocks));
+}
+// 只有兩欄的表格（左邊列名、右邊一欄數字，常見的 Table 1）：可能擠在頁面的半邊，旁邊那半是內文，
+// 所以不能整頁一列一列看，要直接找「短標籤＋同一條基線上右邊的短數字」，左右都對齊、連續四列以上
+function layTwoCol(ls, blocks) {
+  const nums = ls.filter(l => l.t.trim().length <= 30 && tbNum(l.t)), prs = [];
+  nums.forEach(n => { const w = ls.filter(l => l !== n && l.x1 < n.x0 - n.fh && Math.abs(l.y - n.y) < n.fh * 0.35 && Math.abs(l.fh / n.fh - 1) < 0.08).sort((a, b) => b.x1 - a.x1)[0];
+    if (w && w.t.trim().length <= 50 && /[A-Za-z]{2,}/.test(w.t) && !tbNum(w.t)) prs.push({ l: w, n }); });
+  const gs = []; prs.sort((a, b) => a.n.y - b.n.y).forEach(p => {
+    const near = (a, b) => Math.abs(a.x0 - b.x0) < a.fh * 3 || Math.abs(a.x1 - b.x1) < a.fh || Math.abs(a.x0 + a.x1 - b.x0 - b.x1) < a.fh * 2;
+    const g = gs.find(g => { const q = g[g.length - 1]; return p.n.y - q.n.y < p.n.fh * 5 && Math.abs(p.l.x0 - g[0].l.x0) < p.l.fh * 3 && near(p.n, q.n); }); if (g) g.push(p); else gs.push([p]); });
+  return gs.filter(g => g.length >= 4).map(g => {
+    const x0 = Math.min(...g.map(p => p.l.x0)), x1 = Math.max(...g.map(p => p.n.x1)), fh = g[0].n.fh;
+    const rows = layRows(ls.filter(l => l.x0 > x0 - fh && l.x1 < x1 + fh * 2 && Math.abs(l.fh / fh - 1) < 0.08)), on = new Set(g.map(p => p.n));
+    return layTabOf({ rs: rows.filter(r => r.ls.some(l => on.has(l))) }, rows, blocks);
   });
+}
+function layTabOf(t, rows, blocks) {
+  const cs = t.rs.flatMap(r => r.cs); let x0 = Math.min(...cs.map(c => c.x0)), x1 = Math.max(...cs.map(c => c.x1)), y0 = t.rs[0].y - t.rs[0].fh, y1 = t.rs[t.rs.length - 1].y + t.rs[t.rs.length - 1].fh * 0.3;
+  // 往上、往下接表頭與最後幾列：短短的、在表格寬度裡、離得近
+  const fit = r => r.cs.every(c => c.x0 >= x0 - r.fh && c.x1 <= x1 + r.fh && c.t.length <= 50 && !(r.cs.length === 1 && PDF_END(c.t) && c.t.length > 20));
+  for (let i = rows.indexOf(t.rs[0]) - 1; i >= 0 && rows[i].y > y0 - rows[i].fh * 1.6 && fit(rows[i]); i--) y0 = rows[i].y - rows[i].fh;
+  for (let i = rows.indexOf(t.rs[t.rs.length - 1]) + 1; i < rows.length && rows[i].y - rows[i].fh < y1 + rows[i].fh * 1.6 && fit(rows[i]); i++) y1 = rows[i].y + rows[i].fh * 0.3;
+  const inR = rows.filter(r => r.y >= y0 && r.y <= y1), lines = new Set(), cells = [];
+  inR.forEach(r => { r.ls.forEach(l => { const cx = (l.x0 + l.x1) / 2; if (cx >= x0 - 1 && cx <= x1 + 1) lines.add(l); });
+    const rc = r.cs.filter(c => lines.has(c.l)); rc.forEach((c, j) => cells.push({ ...c, first: j === 0, xr: j + 1 < rc.length ? rc[j + 1].x0 - c.fh * 0.6 : x1, lab: tbLab(c.t) && !tbNum(c.t) })); });
+  // 內文段落只是剛好挨著表格（大半的行在表格外）：整塊留給段落譯文
+  blocks.forEach(b => { const k = b.ls.filter(l => lines.has(l)).length; if (k && b.n >= 3 && k < b.n / 2) b.ls.forEach(l => lines.delete(l)); });
+  return { x0, x1, y0, y1, lines, cells: cells.filter(c => lines.has(c.l)) };
 }
 // 表格的行從區塊裡拿掉（區塊的範圍、行數重算）：表格不跟段落譯文對齊，數字才不會被蓋掉或搬家
 function layNoTables(blocks, tabs) {
@@ -2123,7 +2149,7 @@ function layAnchors(en, zh) {
 const HEAD_ZH = { abstract: '摘要', articleinfo: '文章資訊', keywords: '關鍵詞', keyword: '關鍵詞', introduction: '前言', background: '背景', objective: '目的', objectives: '目的', aim: '目的', aims: '目的', method: '方法', methods: '方法', methodsandresults: '方法與結果', materialsandmethods: '材料與方法', methodsandmaterials: '材料與方法', studydesign: '研究設計', studypopulation: '研究族群', statisticalanalysis: '統計分析', statisticalanalyses: '統計分析', result: '結果', results: '結果', findings: '研究發現', interpretation: '詮釋', discussion: '討論', resultsanddiscussion: '結果與討論', limitations: '研究限制', strengthsandlimitations: '優勢與限制', conclusion: '結論', conclusions: '結論', references: '參考文獻', bibliography: '參考文獻', acknowledgements: '致謝', acknowledgments: '致謝', acknowledgement: '致謝', acknowledgment: '致謝', funding: '經費來源', sourcesoffunding: '經費來源', disclosures: '利益揭露', conflictofinterest: '利益衝突', conflictsofinterest: '利益衝突', declarationofcompetinginterest: '利益衝突聲明', competinginterests: '利益衝突', declarations: '聲明', dataavailability: '資料可用性', dataavailabilitystatement: '資料可用性聲明', authorcontributions: '作者貢獻', creditauthorshipcontributionstatement: 'CRediT 作者貢獻聲明', supplementarymaterial: '補充資料', supplementarydata: '補充資料', appendixasupplementarydata: '附錄 A. 補充資料', laysummary: '淺白摘要', graphicalabstract: '圖像摘要', nonstandardabbreviationsandacronyms: '非標準縮寫與字首縮寫', age: '年齡', sex: '性別' };
 const headText = b => b.ls.map(l => l.t).join(' ').replace(/\s+/g, ' ').replace(/^[■▪●•\s]+/, '').trim();
 // 前面的編號（2.1.）留著，後面的字對得到就用
-function headZh(t) { const m = /^((?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+)?(.*)$/.exec(t), z = HEAD_ZH[layKey(m[2])]; return z ? (m[1] || '') + z : ''; }
+function headZh(t) { const c = /^(Table|Fig(?:ure)?\.?)\s+(S?\d+)\.?$/i.exec(t); if (c) return (/^t/i.test(c[1]) ? '表 ' : '圖 ') + c[2]; const m = /^((?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+)?(.*)$/.exec(t), z = HEAD_ZH[layKey(m[2])]; return z ? (m[1] || '') + z : ''; }
 // 是不是小標題：短短一兩行、結尾不是句子，而且是粗體、全大寫、有編號，或是常見的標題；頁首頁尾、圖裡的小字、信箱網址不算
 function isHead(b, H, fs) {
   if (b.n > 3 || b.y1 < H * 0.07 || b.y0 > H * 0.9 || b.fs < fs * 0.85) return false;
@@ -2137,7 +2163,10 @@ function isHead(b, H, fs) {
 // 沒匯入的小標題（SUSCEPTIBLE SUBPOPULATIONS）碰巧和別段句子中間的字一樣（susceptible subpopulations）：大小寫不同就不是同一處，不蓋譯文、留原文
 const layCase = t => String(t || '').replace(/[ðÞþ¼½\ufffd]/g, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
 function layStray(m, en, key) {
-  const k = m.b.key; if (!k || k.length > 60 || m.s <= 0) return false;
+  const k = m.b.key; if (!k) return false;
+  // 有編號的小標題（2.1. Interpretable built environment features）：段落裡沒有連編號一起出現，就只是用了相同的字
+  if (m.b.n === 1 && HEAD_NUM.test(m.b.ls[0].t) && !key.includes(k)) return true;
+  if (k.length > 60 || m.s <= 0) return false;
   const o = Math.round(m.s * key.length), at = key.indexOf(k, Math.max(0, o - 4)); if (at < 0 || at > o + 4) return false;
   const a = layCase(m.b.ls.map(l => l.t).join(' ')), c = layCase(en); if (c.length !== key.length || a.length !== k.length) return false;
   const b = c.slice(at, at + k.length); let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
@@ -2149,8 +2178,10 @@ function layEdge(en, zh, f, tail) {
   const n = Math.round(f * layKey(en).length); let i = 0; for (let c = 0; i < en.length && c < n; i++) c += layKey(en[i]).length;
   if (tail) { const t = en.slice(i).trim(), z = zh.trimEnd(); return t.length > 3 && z.endsWith(t) ? z.length - t.length : -1; }
   if (n > 30 || !/^\s*[A-Z]/.test(en) || !/^[\s:.：]*[A-Z]/.test(en.slice(i))) return -1;
-  const m = /^\s*[\u4e00-\u9fff]{2,8}(?:\s*[:：]\s*|\s+)/.exec(zh); return m ? m[0].length : -1;
+  const m = (/^\s*(?:table|fig)/i.test(en) ? /^\s*[表圖图]\s*S?\d+\s*[.。:：]?\s*/ : /^\s*[\u4e00-\u9fff]{2,8}(?:\s*[:：]\s*|\s+)/).exec(zh); return m ? m[0].length : -1;
 }
+// 有編號的小標題和內文存在同一段（2.1.1. 研究世代概述＋內文）：標題的譯文到換行（或空白）為止；看不出來回傳 -1
+function layHeadCut(zh) { const m = /^\s*\d+(?:\.\d+)+\.?\s*(?:[^\n。]{2,50}\n|[^\s。，]{2,30}\s)\s*/.exec(zh); return m ? m[0].length : -1; }
 function layCut(zh, f, lim, anc, tol) {
   if (anc && anc.length && f > 0 && f < 1) {
     // 剛好切在對應點上：就切在那裡（右括號、標點跟著前一塊）
@@ -3266,14 +3297,14 @@ class Component extends DCLogic {
     // 頁首頁尾（期刊名、網址、頁碼）不蓋：舊的匯入可能把它們黏進段落尾巴
     // 圖裡的小標籤（窄窄的、只佔那段一小截）也不蓋：照比例切出來的幾個字對不上，留原文比較好讀
     const vp1 = page.getViewport({ scale: 1 }), H = vp1.height, PW = vp1.width;
-    const hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn)).filter(m => !layStray(m, cur.paras[m.k].en, pn[m.k])).filter(m => !(m.b.x1 - m.b.x0 < PW * 0.25 && m.e - m.s < 0.6));
+    const hits = blocks.filter(b => !(b.n === 1 && (b.y1 < H * 0.07 || b.y0 > H * 0.93))).flatMap(b => layPieces(b, cand, pn)).filter(m => !layStray(m, cur.paras[m.k].en, pn[m.k])).filter(m => !(m.b.x1 - m.b.x0 < PW * 0.25 && m.e - m.s < 0.6) || m.b.n === 1 && m.s < 0.01 && HEAD_NUM.test(m.b.ls[0].t));
     // 同一頁、同一段接連的區塊（例如跨欄）：前一塊的結尾就是後一塊的開頭，切點才不會重複或漏字
     const byP = {}; hits.forEach(m => (byP[m.k] = byP[m.k] || []).push(m));
     Object.entries(byP).forEach(([k, ms]) => { ms.sort((x, y) => x.s - y.s); for (let j = 1; j < ms.length; j++) if (ms[j].s - ms[j - 1].e < 0.08) ms[j].s = ms[j - 1].e;
       // 切點只算一次：相鄰兩塊共用同一個切點；找標點的範圍不超過較短那塊的四成（短短的標題不會吃掉一大截）
       const zh = cur.paras[k].zh || '', Z = zh.length, anc = layAnchors(cur.paras[k].en, zh), tol = 3 / Math.max(1, pn[k].length), len = m => Math.max(0, m.e - m.s) * Z;
       const en = cur.paras[k].en, h0 = zh && ms[0].s > 0 ? layEdge(en, zh, ms[0].s) : -1, t1 = zh && ms[ms.length - 1].e < 1 ? layEdge(en, zh, ms[ms.length - 1].e, true) : -1;
-      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : h0 >= 0 ? h0 : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = j + 1 === ms.length && t1 >= 0 ? t1 : layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (m.ce < m.cs) m.ce = m.cs; }); });
+      ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : h0 >= 0 ? h0 : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = j + 1 === ms.length && t1 >= 0 ? t1 : layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (!j && ms.length > 1 && m.b.n === 1 && m.s < 0.01 && HEAD_NUM.test(m.b.ls[0].t)) { const c = layHeadCut(zh); if (c > 0) m.ce = c; } if (m.ce < m.cs) m.ce = m.cs; }); });
     h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage,.ly-tbc,.ly-hd,.ly-tbbtn').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
     const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
     const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: 'var(--card)', dark: false }; };
