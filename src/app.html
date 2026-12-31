@@ -76,6 +76,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .ly-trb:hover{outline:1px solid oklch(0.6 0.1 200 / .55)}
 .ly-trb.ly-peek{opacity:0}
 .ly-tbc{position:absolute;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:var(--ink);z-index:2;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;padding:0 1px}
+.ly-hd{position:absolute;box-sizing:border-box;overflow:hidden;color:var(--ink);z-index:2;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
 .ly-tbc>span:first-child{position:relative}.ly-tbb{display:inline-block;width:0;height:0;vertical-align:baseline}
 .ly-tbbtn{position:absolute;z-index:6;transform:translate(-100%,-100%);border:1px solid var(--acc);background:var(--card);color:var(--acc-d);border-radius:5px;padding:2px 9px;font-size:12px;box-shadow:0 1px 4px rgba(29,27,24,.15)}
 .ly-miss{position:absolute;pointer-events:none;outline:1.5px dashed oklch(0.6 0.12 60);background:var(--k-ok-0-97-0-04-80-35);z-index:1}
@@ -1612,7 +1613,7 @@ const loadScript = src => scriptLoads[src] || (scriptLoads[src] = new Promise((o
   el.onerror = () => { delete scriptLoads[src]; el.remove(); fail(new Error('無法載入 Google 登入元件，請檢查網路')); };
   document.head.appendChild(el);
 }));
-const SYS_TBL = '你是學術論文翻譯。使用者會給一個 JSON 字串陣列，每個元素是論文表格裡的一個標籤（列名、欄名、分組名稱）。逐一翻譯成簡短的繁體中文（台灣學術用語）。縮寫、代號、單位、統計符號與數字（如 SD、n (%)、N = 3,832、KDMAge、NDVI、RMB/YEAR、PM2.5）照原樣保留。只回傳同樣長度的 JSON 字串陣列，不要其他文字。';
+const SYS_TBL = '你是學術論文翻譯。使用者會給一個 JSON 字串陣列，每個元素是論文表格裡的一個標籤（列名、欄名、分組名稱）或內文的小標題。逐一翻譯成簡短的繁體中文（台灣學術用語）。縮寫、代號、單位、統計符號與數字（如 SD、n (%)、N = 3,832、KDMAge、NDVI、RMB/YEAR、PM2.5）照原樣保留；小標題前面的編號（2.1.）保留；人名照原樣保留。只回傳同樣長度的 JSON 字串陣列，不要其他文字。';
 const SYS_TR = '你是學術論文翻譯。使用者會給一個 JSON 物件：title、abstract 是這篇論文的標題與摘要，before、after 是緊鄰的前後文，terms 是這篇已經用過的譯名，這些都只供理解，不要翻譯；paras 是要翻譯的段落，每個有編號 i 和原文 en（可能是任何語言）。把每一段翻譯成繁體中文（台灣學術用語）。\n'
   + '忠實：意思、語氣、確定程度都要和原文一致，不加強、不減弱、不增刪。推測、保留的說法要照樣保留，例如 has been suggested 譯「有研究認為可能」，不要譯成「已指出」「已證實」；may、might、could 譯「可能」；suggest 譯「顯示可能」或「暗示」；associated with 譯「與……相關」，不要譯成「導致」。否定、比較方向、數字與單位不能改變。\n'
   + '用詞：terms 裡有的詞一律照用，同一個詞從頭到尾用同一個譯名。醫學與流行病學論文裡，outcome 譯「結局」（不是「預後」），prognosis 才譯「預後」；shape of the association／exposure–response 指曲線的形狀，譯「關聯的曲線形狀」「暴露—反應曲線的形狀」。專有名詞在這篇首次出現時（terms 裡還沒有）於括號保留原文。\n'
@@ -1951,18 +1952,20 @@ function pdfBlocks(tc, T, name) {
     return { serif: /serif/i.test(fam) && !/sans/i.test(fam) || /times|roman|serif|minion|georgia|garamond|cmr|nimbus ?rom|stix|charter|palatino|baskerville|caslon|mincho|song|ming/i.test(nm) && !/sans|arial|helv/i.test(nm), mono: /mono/i.test(fam) || /courier|mono|cmtt/i.test(nm), bold: /bold|black|heavy|semibold|demi|cmbx/i.test(nm) }; };
   const lines = []; let ln = null;
   for (const it of tc.items) {
-    const str = it.str || ''; if (!str.trim()) { if (ln && str) ln.sp = true; if (it.hasEOL) ln = null; continue; }
+    const str = it.str || ''; if (!str.trim()) { if (ln && str) ln.sp = true; if (it.hasEOL && ln) ln.eol = true; continue; }
     const m = it.transform, a = T[0] * m[0] + T[2] * m[1], b = T[1] * m[0] + T[3] * m[1], c = T[0] * m[2] + T[2] * m[3], d = T[1] * m[2] + T[3] * m[3];
-    if (Math.abs(b) > 0.01 * Math.abs(a) + 0.01 || Math.abs(c) > 0.01 * Math.abs(d) + 0.01) { ln = null; continue; } // 旋轉的字（側邊浮水印、轉向的表格）不動
+    if (Math.abs(b) > 0.01 * Math.abs(a) + 0.01 || Math.abs(c) > 0.5 * Math.abs(d) + 0.01) { ln = null; continue; } // 旋轉的字（側邊浮水印、轉向的表格）不動；只是傾斜的字（用正體斜切出來的斜體，例如 P 值的 P）是內文，要留著，不然那一行會斷成兩塊
     const fh = Math.abs(d) || Math.abs(m[3]) || 10, x = T[0] * m[4] + T[2] * m[5] + T[4], y = T[1] * m[4] + T[3] * m[5] + T[5], w = Math.abs(it.width) || str.length * fh * 0.5;
     // 上標、下標（引用編號 ²²·²³、PM₂.₅）字比較小、位置高低不同，還是同一行
     // 項目符號（•、■）常用比較大的字級：不算進這一行的字級，行高、字級才會跟內文一樣
     const sym = !/[\p{L}\p{N}]/u.test(str), F = ln ? Math.max(ln.fh, fh) : fh, small = ln && fh < ln.fh * 0.85;
+    // pdf.js 在斜切的字（P 值的 P）前後會誤標「這行結束」：緊接在同一條基線上的字還是同一行
+    if (ln && ln.eol && !(Math.abs(y - ln.y) < F * 0.1 && x >= ln.x1 - F * 0.3 && x <= ln.x1 + F * 0.5)) ln = null;
     if (ln && x >= ln.x1 - F * 0.6 && x <= ln.x1 + F * 2.2 && (Math.abs(y - ln.y) < F * 0.45 || (small || ln.sym) && Math.abs(y - ln.y) < ln.fh * 0.75)) {
       ln.x1 = Math.max(ln.x1, x + w); ln.t += (ln.sp && !small ? ' ' : '') + str; ln.sg.push({ x0: x, x1: x + w, t: str }); if (!sym) { const f = fontOf(it.fontName); ln.nc += str.length; if (f.bold) ln.nb += str.length; }
       if (ln.sym && !sym) { ln.fh = fh; ln.y = y; ln.sym = false; ln.f = { ...fontOf(it.fontName) }; } else if (!small && !sym) ln.fh = Math.max(ln.fh, fh);
     } else { const f = fontOf(it.fontName); ln = { x0: x, x1: x + w, y, fh, t: str, f, sym, nc: sym ? 0 : str.length, nb: !sym && f.bold ? str.length : 0, sg: [{ x0: x, x1: x + w, t: str }] }; lines.push(ln); }
-    ln.sp = / $/.test(str) || !!it.hasEOL; if (it.hasEOL) ln = null;
+    ln.sp = / $/.test(str); ln.eol = !!it.hasEOL;
   }
   // 粗體看整行大部分的字（「Lay summary」開頭粗體、後面是內文的那一行不算粗體標題）
   lines.forEach(l => { if (l.nc) l.f = { ...l.f, bold: l.nb > l.nc / 2 }; });
@@ -2079,6 +2082,10 @@ function layPieces(b, cand, pn) {
   const ds = all.map(r => r.filter(d => Math.abs(d - mid) <= tol)).flat().sort((x, y) => x - y), d0 = ds[ds.length >> 1], d1 = d0 + L;
   let ps = ks.map((k, j) => { const a = Math.max(d0, st[j]), e = Math.min(d1, st[j] + pn[k].length); return e > a ? { k, a: a - d0, e: e - d0, s: (a - st[j]) / pn[k].length, f: (e - st[j]) / pn[k].length } : null; }).filter(Boolean);
   if (ps.length > 1) ps = ps.filter(q => q.e - q.a >= 12); if (!ps.length) return [];
+  // 區塊比段落多出一些字時，算出來的範圍會超到隔壁段：頭尾那一段的字要真的出現在區塊裡才算，多出來的行歸給旁邊那段
+  const real = q => { const t = pn[q.k].slice(Math.round(q.s * pn[q.k].length), Math.round(q.f * pn[q.k].length)); for (let o = 0; o + 10 <= t.length; o += 5) if (key.includes(t.slice(o, o + 10))) return true; return false; };
+  while (ps.length > 1 && !real(ps[ps.length - 1])) { ps.pop(); ps[ps.length - 1].e = L; }
+  while (ps.length > 1 && !real(ps[0])) { ps.shift(); ps[0].a = 0; }
   // 每一行歸給佔它最多字的那一段；每一段至少一行（行數不夠就只留字多的段）
   // 不在任何一段裡的行（例如沒翻譯的作者名字那一行）不蓋，留原文
   const lk = b.ls.map(l => layKey(l.t).length), c0 = []; lk.reduce((a, x, j) => (c0[j] = a, a + x), 0);
@@ -2110,6 +2117,22 @@ function layAnchors(en, zh) {
   ps.forEach((p, i) => { for (let j = 0; j < i; j++) if (ps[j][1] < p[1] && ps[j][0] < p[0] && L[j] + 1 > L[i]) { L[i] = L[j] + 1; pv[i] = j; } if (top < 0 || L[i] > L[top]) top = i; });
   const out = []; for (let i = top; i >= 0; i = pv[i]) out.unshift(ps[i]);
   return out.map(([e, z]) => [layKey(en.slice(0, e)).length / K, z]);
+}
+// ---- 版面對照的小標題：匯入時不到 60 個字的行不會存成段落，所以沒有譯文 ----
+// 常見的標題直接對照，不花 AI 額度；其他的跟表格標籤一起翻（存在 tbz）
+const HEAD_ZH = { abstract: '摘要', articleinfo: '文章資訊', keywords: '關鍵詞', keyword: '關鍵詞', introduction: '前言', background: '背景', objective: '目的', objectives: '目的', aim: '目的', aims: '目的', method: '方法', methods: '方法', methodsandresults: '方法與結果', materialsandmethods: '材料與方法', methodsandmaterials: '材料與方法', studydesign: '研究設計', studypopulation: '研究族群', statisticalanalysis: '統計分析', statisticalanalyses: '統計分析', result: '結果', results: '結果', findings: '研究發現', interpretation: '詮釋', discussion: '討論', resultsanddiscussion: '結果與討論', limitations: '研究限制', strengthsandlimitations: '優勢與限制', conclusion: '結論', conclusions: '結論', references: '參考文獻', bibliography: '參考文獻', acknowledgements: '致謝', acknowledgments: '致謝', acknowledgement: '致謝', acknowledgment: '致謝', funding: '經費來源', sourcesoffunding: '經費來源', disclosures: '利益揭露', conflictofinterest: '利益衝突', conflictsofinterest: '利益衝突', declarationofcompetinginterest: '利益衝突聲明', competinginterests: '利益衝突', declarations: '聲明', dataavailability: '資料可用性', dataavailabilitystatement: '資料可用性聲明', authorcontributions: '作者貢獻', creditauthorshipcontributionstatement: 'CRediT 作者貢獻聲明', supplementarymaterial: '補充資料', supplementarydata: '補充資料', appendixasupplementarydata: '附錄 A. 補充資料', laysummary: '淺白摘要', graphicalabstract: '圖像摘要', nonstandardabbreviationsandacronyms: '非標準縮寫與字首縮寫', age: '年齡', sex: '性別' };
+const headText = b => b.ls.map(l => l.t).join(' ').replace(/\s+/g, ' ').replace(/^[■▪●•\s]+/, '').trim();
+// 前面的編號（2.1.）留著，後面的字對得到就用
+function headZh(t) { const m = /^((?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+)?(.*)$/.exec(t), z = HEAD_ZH[layKey(m[2])]; return z ? (m[1] || '') + z : ''; }
+// 是不是小標題：短短一兩行、結尾不是句子，而且是粗體、全大寫、有編號，或是常見的標題；頁首頁尾、圖裡的小字、信箱網址不算
+function isHead(b, H, fs) {
+  if (b.n > 3 || b.y1 < H * 0.07 || b.y0 > H * 0.9 || b.fs < fs * 0.85) return false;
+  const t = headText(b); if (t.length < 3 || t.length > 160 || /@|https?:|doi|www\./i.test(t)) return false;
+  if (headZh(t)) return true;
+  if (/^\S{1,6}$/.test(t) && (t.match(/[A-Z]/g) || []).length > 1) return false; // CVD、NOx 這種縮寫
+  if (!/[A-Za-z]{3,}/.test(t) || /[.,;]$/.test(t) || /^(?:fig(?:ure)?|table)\b/i.test(t)) return false;
+  const L = t.replace(/[^A-Za-z]/g, ''), up = t.replace(/[^A-Z]/g, '').length;
+  return b.bold && L.length > t.length * 0.5 || L.length >= 8 && up > L.length * 0.9 || /^\d+(?:\.\d+)*\.?\s+[A-Z][A-Za-z]/.test(t) && b.n === 1 && t.length < 90;
 }
 // 沒匯入的小標題（SUSCEPTIBLE SUBPOPULATIONS）碰巧和別段句子中間的字一樣（susceptible subpopulations）：大小寫不同就不是同一處，不蓋譯文、留原文
 const layCase = t => String(t || '').replace(/[ðÞþ¼½\ufffd]/g, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
@@ -2165,7 +2188,7 @@ function dropRunning(pages) {
 }
 // 第 j 頁的頁首頁尾區塊：在頁面上下 8% 以內的單行區塊，數字換掉後在四成以上（至少三頁）的頁面都出現
 function runningBlocks(bks, j) {
-  const key = b => b.ls[0].t.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ''), edge = (b, H) => b.n === 1 && (b.y1 < H * 0.08 || b.y0 > H * 0.92);
+  const key = b => b.ls[0].t.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ''), edge = (b, H) => b.n === 1 && (b.y1 < H * 0.1 || b.y0 > H * 0.9);
   const pages = bks.filter(Boolean), need = Math.max(3, Math.ceil(pages.length * 0.4)), out = new Set(); if (pages.length < 3 || !bks[j]) return out;
   const cnt = new Map(); pages.forEach(x => new Set(x.bk.filter(b => edge(b, x.H)).map(key)).forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)));
   bks[j].bk.forEach(b => { if (edge(b, bks[j].H) && (cnt.get(key(b)) || 0) >= need) out.add(b); }); return out;
@@ -3251,7 +3274,7 @@ class Component extends DCLogic {
       const zh = cur.paras[k].zh || '', Z = zh.length, anc = layAnchors(cur.paras[k].en, zh), tol = 3 / Math.max(1, pn[k].length), len = m => Math.max(0, m.e - m.s) * Z;
       const en = cur.paras[k].en, h0 = zh && ms[0].s > 0 ? layEdge(en, zh, ms[0].s) : -1, t1 = zh && ms[ms.length - 1].e < 1 ? layEdge(en, zh, ms[ms.length - 1].e, true) : -1;
       ms.forEach((m, j) => { m.cs = j ? ms[j - 1].ce : h0 >= 0 ? h0 : layCut(zh, m.s, len(m) * 0.4, anc, tol); m.ce = j + 1 === ms.length && t1 >= 0 ? t1 : layCut(zh, m.e, Math.min(len(m), j + 1 < ms.length ? len(ms[j + 1]) : 1e9) * 0.4, anc, tol); if (m.ce < m.cs) m.ce = m.cs; }); });
-    h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage,.ly-tbc,.ly-tbbtn').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
+    h.querySelectorAll('.ly-trb,.ly-lnk,.ly-laybar,.ly-nbadge,.ly-miss,.ly-trpage,.ly-tbc,.ly-hd,.ly-tbbtn').forEach(x => x.remove()); el.querySelectorAll('.ly-omk').forEach(x => x.remove());
     const sc = p.W / page.getViewport({ scale: 1 }).width, kx = cv.width / p.W, cx = cv.getContext('2d', { willReadFrequently: true }), orig = el.querySelector('.ly-half[data-side="or"]');
     const bg = (x0, y0, x1, y1) => { let best = null, bl = -1; [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]].forEach(([x, y]) => { try { const d = cx.getImageData(Math.max(0, Math.min(cv.width - 1, Math.round(x * kx))), Math.max(0, Math.min(cv.height - 1, Math.round(y * kx))), 1, 1).data, l = d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11; if (l > bl) { bl = l; best = d; } } catch (e) {} }); return best ? { c: `rgb(${best[0]},${best[1]},${best[2]})`, dark: bl < 110 } : { c: 'var(--card)', dark: false }; };
     const made = [], miss = new Set();
@@ -3280,7 +3303,7 @@ class Component extends DCLogic {
       if (orig) { d.addEventListener('mouseenter', () => { const k = document.createElement('div'); k.className = 'ly-lnk'; k.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px`; orig.appendChild(k); d._lnk = k; }); d.addEventListener('mouseleave', () => { if (d._lnk) d._lnk.remove(); d._lnk = null; }); }
     }
     // 表格：數字留著原本的字，文字標籤（列名、欄名）蓋上中文；還沒翻的標籤這頁的段落翻好了就自動翻（一頁一次，很少 token）
-    const tneed = this.layTabs(i, h, cur, sc, bg);
+    const tneed = [...new Set([...this.layTabs(i, h, cur, sc, bg), ...this.layHeads(h, cur, sc, bg, blocks, hits, H)])];
     if (tneed.length && !miss.size && cur.paras.some(x => x.zh) && !(this._tbFail && this._tbFail.has(cur.id))) this.tblTr(cur.id, tneed);
     // 字放不下就縮小（最小到原字級的 55%），還是放不下才讓它往下多佔一點
     made.forEach(d => { let fs = d._fs; for (let k = 0; k < 12 && d.scrollHeight > d.clientHeight + 1 && fs > d._fs * 0.55; k++) { fs *= 0.93; d.style.fontSize = fs + 'px'; } if (d.scrollHeight > d.clientHeight + 1) d.classList.add('ly-fit-over'); });
@@ -3291,7 +3314,7 @@ class Component extends DCLogic {
     // 都翻好了：同一個位置放「重新翻譯這頁」（翻得不好、或是改過翻譯設定想重翻）
     else if (made.length) { const ks = [...new Set(made.map(d => +d.dataset.pi))], bt = document.createElement('button'); bt.className = 'ly-trpage ly-retr';
       bt.textContent = this.state.tAll === cur.id ? '翻譯中…' : '重新翻譯這頁'; bt.disabled = this.state.tAll === cur.id; bt.title = `重新翻譯這頁的 ${ks.length} 段`;
-      bt.addEventListener('click', e => { e.stopPropagation(); this.retranslate(cur.id, ks, `第 ${i} 頁`); }); h.appendChild(bt); }
+      bt.addEventListener('click', e => { e.stopPropagation(); if (this._tbFail) this._tbFail.delete(cur.id); this.retranslate(cur.id, ks, `第 ${i} 頁`); }); h.appendChild(bt); }
     // 有筆記的段落：在這頁它的第一個區塊右上角標 ✎ 和則數，滑過看內容，點一下打開筆記
     const nmap = {}; this.state.notes.forEach(n => { if (n.paperId === cur.id && n.para != null) (nmap[n.para] = nmap[n.para] || []).push(n); });
     const firstOf = {}; made.forEach(d => { const k = +d.dataset.pi; if (nmap[k] && !firstOf[k]) firstOf[k] = d; });
@@ -3299,6 +3322,19 @@ class Component extends DCLogic {
       bd.title = ns.map(n => '・' + String(n.text || '').slice(0, 120)).join('\n'); bd.setAttribute('aria-label', `第 ${+k + 1} 段有 ${ns.length} 則筆記，點一下打開`);
       bd.style.left = (parseFloat(d.style.left) + parseFloat(d.style.width) - 4) + 'px'; bd.style.top = (parseFloat(d.style.top) - 9) + 'px';
       bd.addEventListener('click', e => { e.stopPropagation(); this.layNote(+k, ns[0].id); }); h.appendChild(bd); });
+  }
+  // 畫一頁的小標題，回傳還沒翻譯的小標題（整篇都還沒翻的論文不畫，才不會只有標題是中文）
+  layHeads(h, cur, sc, bg, blocks, hits, H) {
+    if (!cur.paras.some(x => x.zh)) return [];
+    const tz = cur.tbz || {}, need = [], long = blocks.filter(b => b.n > 2).map(b => b.fs).sort((a, b) => a - b), fs = long.length ? long[long.length >> 1] : 0;
+    blocks.forEach(b => {
+      if (hits.some(m => m.b.x0 === b.x0 && m.b.y0 < b.y1 && m.b.y1 > b.y0) || !isHead(b, H, fs)) return;
+      const t = headText(b), z = headZh(t) || tz[t]; if (z == null) { need.push(t); return; } if (z === t) return;
+      const L = b.x0 * sc - 1, T = b.y0 * sc - 1, W = (b.x1 - b.x0) * sc + 2, hh = (b.y1 - b.y0) * sc + 2, col = bg(L - 2, T - 2, L + W + 2, T + hh + 2), d = document.createElement('div'); d.className = 'ly-hd'; d.title = t; d.textContent = z;
+      let f = Math.max(6, b.fs * sc * 0.96); d.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${hh}px;background:${col.c};font-size:${f}px;line-height:${Math.max(1.2, Math.min(1.7, b.pitch / b.fs))};font-weight:${b.bold ? 600 : 400};${b.serif ? "font-family:'Noto Serif TC','Songti TC','PMingLiU',serif;" : ''}${col.dark ? 'color:#fff;' : ''}`; h.appendChild(d);
+      for (let k = 0, f0 = f; k < 10 && (d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 2) && f > f0 * 0.6; k++) { f *= 0.93; d.style.fontSize = f + 'px'; }
+    });
+    return need;
   }
   // 畫一頁的表格標籤，回傳還沒翻譯的標籤
   layTabs(i, h, cur, sc, bg) {
@@ -3330,7 +3366,7 @@ class Component extends DCLogic {
       if (builtin) { const tr = await getTranslator('en'); out = []; for (const t of todo) out.push(await tr.translate(t)); }
       else { const r = await window.claude.complete({ tag: 'table', system: SYS_TBL, messages: [{ role: 'user', content: JSON.stringify(todo) }], max_tokens: 4000 }); const a = J(r);
         if (!Array.isArray(a) || a.length !== todo.length) throw new Error(r ? 'AI 回傳的格式不對，請再試一次' : 'AI 沒有回傳內容'); out = a.map(x => String(x == null ? '' : x).trim()); }
-    } catch (e) { (this._tbFail = this._tbFail || new Set()).add(pid); if (click && !(e && e.code === 'NO_KEY')) this.toast('表格翻譯失敗：' + ((e && e.message) || '請稍後再試')); }
+    } catch (e) { (this._tbFail = this._tbFail || new Set()).add(pid); if (click && !(e && e.code === 'NO_KEY')) this.toast('表格或小標題翻譯失敗：' + ((e && e.message) || '請稍後再試')); }
     todo.forEach(t => busy.delete(pid + '\u0001' + t));
     if (!out) { const p = this._pdf; if (p && p.pid === pid) this.layRepaint(); return false; }
     this.upd(pid, pp => ({ ...pp, tbz: { ...(pp.tbz || {}), ...Object.fromEntries(todo.map((t, j) => [t, out[j] || t])) } }));
@@ -3370,7 +3406,7 @@ class Component extends DCLogic {
   pdfDrop(i, el) {
     const p = this._pdf; if (!p || !p.live.has(i)) return; p.live.delete(i);
     if (el._task) { try { el._task.cancel(); } catch (e) {} el._task = null; }
-    el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; c.remove(); }); el.querySelectorAll('.ly-trb,.ly-lnk,.ly-tbc,.ly-tbbtn').forEach(x => x.remove()); el._cv = el._page = null;
+    el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; c.remove(); }); el.querySelectorAll('.ly-trb,.ly-lnk,.ly-tbc,.ly-hd,.ly-tbbtn').forEach(x => x.remove()); el._cv = el._page = null;
   }
   pdfZoomBy(d) { const z = this.state.pdfZoom || 1, k = PDF_ZOOM.indexOf(z), n = PDF_ZOOM[Math.max(0, Math.min(PDF_ZOOM.length - 1, (k < 0 ? 2 : k) + d))]; if (n !== z) this.setState(st => ({ pdfZoom: n, pdfGo: st.pdfPg, pdfGoPid: this._shown })); }
   // 之前匯入的論文（或貼上文字的）：附加同一份 PDF，順便對出每段的頁碼

@@ -2,11 +2,117 @@
  "samples": [
   {
    "v": 1,
+   "pdf": "short-headings.pdf",
+   "note": {
+    "para": 1,
+    "text": "看這裡：粗體小標題應該都是中文（前言、年長者的夜間交通與睡眠不足、各行政區之間的差異、結論）。修正前，不到 60 個字的小標題都留著英文，只有很長的標題有翻。"
+   },
+   "paper": {
+    "id": "smp-heads",
+    "title": "範本 9：小標題有些沒翻（PR 35）",
+    "authors": "論憶測試頁",
+    "journal": "自製範本",
+    "year": "2026",
+    "doi": "",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "tbz": {
+     "Quiet streets and sleep: a heading sample": "安靜街道與睡眠：小標題範本",
+     "NIGHT TRAFFIC AND SLEEP LOSS IN OLDER ADULTS": "年長者的夜間交通與睡眠不足",
+     "Differences Between Districts": "各行政區之間的差異"
+    },
+    "paras": [
+     {
+      "en": "Sample page written for testing. Not a real article; the numbers are invented.",
+      "zh": "為了測試而寫的範本頁面，不是真實論文；數字皆為虛構。",
+      "pg": 1
+     },
+     {
+      "en": "Many people sleep near busy roads, and the sample city is no exception. This page describes what changed after 14 streets were closed to night traffic in 2024.",
+      "zh": "許多人睡在繁忙道路旁，範本城市也不例外。本頁描述 2024 年有 14 條街道禁止夜間車輛通行後發生的變化。",
+      "pg": 1
+     },
+     {
+      "en": "Older adults on the closed streets woke 1.3 times per night, compared with 2.6 times before the change. Their average sleep grew by 27 minutes.",
+      "zh": "住在封閉街道的年長者每晚醒來 1.3 次，改變之前為 2.6 次。他們的平均睡眠時間增加了 27 分鐘。",
+      "pg": 1
+     },
+     {
+      "en": "The gain was largest in the old town, where houses stand close to the road, and smallest in the hill district, where 60% of homes face a garden.",
+      "zh": "改善幅度以房屋緊鄰道路的舊城區最大，以 60% 住家面向花園的山坡區最小。",
+      "pg": 1
+     },
+     {
+      "en": "Closing a few streets at night may help older adults sleep longer. The next step is to repeat the count in the winter, when windows stay closed.",
+      "zh": "夜間封閉少數街道，可能有助於年長者睡得更久。下一步是在窗戶緊閉的冬季重複這項計數。",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 1,
+   "pdf": "slanted-p-value.pdf",
+   "note": {
+    "para": 2,
+    "text": "看這裡：「交互作用＝0.012…」應該排在內文下面，不會疊在內文上。修正前，斜體的 P 讀不到，那一行斷成兩塊，譯文就疊在一起。這篇刻意保留修正前匯入的分段，所以那一句還是單獨一段；新匯入或按「重新辨識並翻譯」後會接回原句。"
+   },
+   "paper": {
+    "id": "smp-pvalue",
+    "title": "範本 8：譯文疊在內文上（PR 35）",
+    "authors": "論憶測試頁",
+    "journal": "自製範本",
+    "year": "2026",
+    "doi": "",
+    "folder": "修正範本",
+    "projects": [
+     "修正範本"
+    ],
+    "lang": "英文",
+    "tags": [
+     "範本"
+    ],
+    "keywords": [],
+    "cites": [],
+    "paras": [
+     {
+      "en": "Night noise and income: a P value sample",
+      "zh": "夜間噪音與收入：P 值範本",
+      "pg": 1
+     },
+     {
+      "en": "Sample page written for testing. Not a real article; the numbers are invented.",
+      "zh": "為了測試而寫的範本頁面，不是真實論文；數字皆為虛構。",
+      "pg": 1
+     },
+     {
+      "en": "Sleep loss was more common in districts with low average income, measured with the city income index, and similar results were seen for older adults.32 In the sample city, both night noise (8.2 points) and the income index (3.4 points) were related to waking at night after adjustment for age. The link between night noise and sleep loss was stronger in districts with the lowest income index ( data from the city planning office, the traffic department, and the public health bureau gives extra information beyond the income index because it also counts trees, parks, and road traffic on each street of the city.1",
+      "zh": "以城市收入指數（city income index）衡量，平均收入較低的行政區較常出現睡眠不足，年長者也有類似的結果。32 在範本城市中，經年齡調整後，夜間噪音（8.2 分）與收入指數（3.4 分）都與夜間醒來相關。在收入指數最低的行政區，夜間噪音與睡眠不足的關聯更強（來自都市計畫處（city planning office）、交通局（traffic department）與公共衛生局（public health bureau）的資料也計入每條街道的樹木、公園與車流量，因此提供了收入指數以外的額外資訊。1",
+      "pg": 1
+     },
+     {
+      "en": "interaction=0.012). The Street Comfort Score developed using",
+      "zh": "交互作用＝0.012）。使用……所建構的街道舒適度分數（Street Comfort Score）",
+      "pg": 1
+     }
+    ]
+   }
+  },
+  {
+   "v": 2,
    "pages": 2,
    "pdf": "heading-same-words.pdf",
    "note": {
     "para": 3,
-    "text": "看第 2 頁：粗體小標題應該顯示原文 SUSCEPTIBLE SUBPOPULATIONS（小標題目前不翻譯）。修正前，它會變成上一頁段落中間的幾個字（例如「34,」），因為上一頁的句子裡剛好有一樣的字。這一頁是仿照原論文版面自己寫的。"
+    "text": "看第 2 頁：粗體小標題應該是「易受影響的次族群」。修正前，它會變成上一頁段落中間的幾個字（例如「34,」），因為上一頁的句子裡剛好有一樣的字。這一頁是仿照原論文版面自己寫的。"
    },
    "paper": {
     "id": "smp-heading",
@@ -25,6 +131,9 @@
     ],
     "keywords": [],
     "cites": [],
+    "tbz": {
+     "SUSCEPTIBLE SUBPOPULATIONS": "易受影響的次族群"
+    },
     "paras": [
      {
       "en": "Night noise in the city: a heading sample",
